@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>陶瓷結構 3D 教具</title>
+<meta name="description" content="明志科技大學材料工程系 黃裕清老師｜半徑比與配位數、岩鹽、氯化銫、閃鋅礦、螢石、鈣鈦礦與間隙位置的 3D 互動教具">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 3D viewer (left) + control panel (right), stacked on phones; proof tab is a single reading column */
+:root{
+  --bg:#f3f5f6; --paper:#ffffff; --ink:#18232b; --muted:#5b6b75; --line:#d5dde2;
+  --accent:#b4531f; --accent-soft:#f6e4d9; --steel:#2f5d78; --steel-soft:#e1ecf2;
+  --ok:#2c7a4b; --ok-soft:#e1f2e7; --bad:#b3261e; --bad-soft:#fbe5e3;
+  --f-display:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11181d; --paper:#18222a; --ink:#e3eaee; --muted:#93a4ae; --line:#2c3a44;
+  --accent:#e58a52; --accent-soft:#3a2518; --steel:#7fb2d0; --steel-soft:#1c2f3b;
+  --ok:#6cc58f; --ok-soft:#173326; --bad:#f08a80; --bad-soft:#3a1d1b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181d; --paper:#18222a; --ink:#e3eaee; --muted:#93a4ae; --line:#2c3a44;
+  --accent:#e58a52; --accent-soft:#3a2518; --steel:#7fb2d0; --steel-soft:#1c2f3b;
+  --ok:#6cc58f; --ok-soft:#173326; --bad:#f08a80; --bad-soft:#3a1d1b; color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding-block:20px 56px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:14px;display:grid;gap:2px}
+.back{font-size:.88rem;color:var(--steel);text-decoration:none;width:max-content}
+.back:hover{text-decoration:underline}
+.course{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:6px 0 0}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;margin:2px 0;text-wrap:balance}
+.byline{font-size:.88rem;color:var(--muted)}
+.byline b{color:var(--ink)}
+nav.tabs{display:flex;gap:0;margin:16px 0 14px;border:1.5px solid var(--ink);width:max-content;max-width:100%;overflow-x:auto}
+nav.tabs button{all:unset;cursor:pointer;padding:7px 14px;font-size:.92rem;font-weight:500;white-space:nowrap;border-right:1px solid var(--line)}
+nav.tabs button:last-child{border-right:0}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
+.viewer{position:relative;height:min(74vh,660px);min-height:380px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font:600 12.5px/1.25 var(--f-mono);color:var(--ink);background:color-mix(in srgb,var(--paper) 78%,transparent);padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb.ac{color:var(--accent)} .lb.st{color:var(--steel)} .lb.ok{color:var(--ok)} .lb.mu{color:var(--muted);font-weight:400}
+.lb.big{font-size:15px}
+.vtools{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 16px)}
+.vbtn{all:unset;cursor:pointer;font-size:.8rem;padding:3px 10px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
+.vbtn:hover{border-color:var(--steel)}
+.vbtn[aria-pressed="true"]{background:var(--steel);border-color:var(--steel);color:var(--paper)}
+.vbtn:focus-visible{outline:2px solid var(--accent)}
+.hint{position:absolute;right:8px;bottom:6px;font-size:.74rem;color:var(--muted);pointer-events:none}
+.nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted)}
+
+.panel{background:var(--paper);border:1px solid var(--line);padding:14px 16px;display:grid;gap:14px;min-width:0}
+.ph{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);max-width:100%;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;font-size:.84rem;padding:4px 11px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible{outline:2px solid var(--accent)}
+.bigidx{font-family:var(--f-mono);font-weight:600;font-size:2rem;color:var(--accent);line-height:1.2;font-variant-numeric:tabular-nums}
+.bigidx.st{color:var(--steel)}
+.ob{text-decoration:overline;text-decoration-thickness:1.5px}
+.stps{display:flex;flex-wrap:wrap;gap:8px 14px}
+.stp{display:flex;align-items:center;gap:4px}
+.stp .sl{font-family:var(--f-mono);font-size:.9rem;color:var(--muted);width:1.1em;text-align:right}
+.sb{all:unset;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);font-size:1.05rem;background:var(--bg)}
+.sb:hover{border-color:var(--steel)}
+.sb:focus-visible{outline:2px solid var(--accent)}
+.sv{font-family:var(--f-mono);font-weight:600;font-size:1.15rem;min-width:2em;text-align:center}
+.sv.auto{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:.85rem;padding:2px 9px;border:1px solid var(--line);background:var(--bg)}
+.chip:hover{border-color:var(--steel)}
+.chip:focus-visible{outline:2px solid var(--accent)}
+.tgs{display:grid;gap:6px}
+.tg{display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}
+.tg input{accent-color:var(--accent);width:16px;height:16px}
+.selrow{display:flex;align-items:center;gap:8px;font-size:.9rem}
+select,.tin{font:inherit;font-size:.92rem;padding:4px 8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.tin{font-family:var(--f-mono);width:6.5em}
+.tin:focus,select:focus{outline:none;border-color:var(--accent)}
+.introw{display:grid;grid-template-columns:auto auto auto;gap:6px 10px;align-items:center;justify-content:start}
+.introw label{font-family:var(--f-mono);font-size:.88rem;color:var(--muted)}
+.steps{background:var(--steel-soft);padding:12px 14px;font-size:.9rem;line-height:1.65}
+.steps ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.steps b{color:var(--steel)}
+.mono{font-family:var(--f-mono)}
+.note{font-size:.84rem;color:var(--muted);margin:0}
+.warn{background:var(--bad-soft);border-left:3px solid var(--bad);padding:8px 12px;font-size:.88rem}
+.quiz{border:1.5px solid var(--accent);padding:12px 14px;display:grid;gap:10px}
+.qacts{display:flex;flex-wrap:wrap;gap:8px}
+.b{all:unset;cursor:pointer;font-size:.86rem;font-weight:500;padding:5px 14px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)}
+.b.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fb{padding:8px 12px;font-size:.9rem}
+.fb.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.fb.no{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.score{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+
+.pchip{all:unset;cursor:pointer;font-size:.86rem;padding:3px 12px;border:1.5px solid var(--line);background:var(--bg)}
+.pchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.pchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pbar{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.82rem;color:var(--muted);margin-bottom:-8px}
+.pprog{height:4px;background:var(--line)}.pprog i{display:block;height:100%;background:var(--accent)}
+.qtag{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;color:var(--accent);border:1px solid var(--accent);padding:0 8px;width:max-content}
+.numrow{display:flex;align-items:center;gap:8px;font-family:var(--f-mono)}
+.numrow .tin{width:9em;font-size:1.05rem}
+.steps .toolink{margin-top:10px}
+/* proof */
+.proof{max-width:780px}
+.proof h2{font-family:var(--f-display);font-weight:900;font-size:1.35rem;margin:34px 0 4px;text-wrap:balance}
+.proof h2:first-child{margin-top:6px}
+.proof .en{font-family:var(--f-display);color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.pstep{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.pstep .n{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.pstep .t{font-weight:700}
+.pstep p{margin:2px 0 0}
+.eq{font-family:var(--f-mono);font-weight:600;color:var(--steel);background:var(--steel-soft);padding:6px 10px;margin:6px 0 0;overflow-x:auto;white-space:nowrap;display:block}
+.box{background:var(--paper);border:1px solid var(--line);padding:14px;margin-top:12px}
+.box svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;color:var(--ink)}
+.readout{font-size:.9rem;line-height:1.7;margin-top:8px}
+.pv svg text{fill:currentColor;font-family:var(--f-mono);font-size:13px}
+.tbl{overflow-x:auto}
+table.cmp{border-collapse:collapse;min-width:420px;font-size:.92rem}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:6px 12px;text-align:left;font-family:var(--f-mono)}
+table.cmp thead th{font-family:var(--f-body);font-size:.8rem;color:var(--muted);border-bottom:1.5px solid var(--ink)}
+.mcq{display:grid;gap:6px;margin-top:8px}
+.opt{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);cursor:pointer;background:var(--paper)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)} .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt input{accent-color:var(--accent)}
+.toolink{display:inline-block;margin-top:8px;font-size:.88rem;color:var(--steel)}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+
+@media (max-width:880px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .viewer{height:56vh;min-height:320px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.nl{display:block;width:100%;height:auto;color:var(--ink);user-select:none}
+.nl rect{cursor:pointer}
+.nl text{fill:currentColor;font-family:var(--f-mono);font-size:11px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rv{font-family:var(--f-mono);font-weight:600;font-size:1.6rem;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.2}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:.9rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+table.cnt{border-collapse:collapse;width:100%;font-size:.84rem}
+table.cnt th,table.cnt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center;font-family:var(--f-mono)}
+table.cnt th{font-family:var(--f-body);font-weight:500;color:var(--muted);font-size:.76rem}
+table.cnt td:first-child{text-align:left}
+.shell{font-size:.88rem;line-height:1.6}
+</style>
+<script src="game.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="./?ch=12">← 回到講義第 12 章</a>
+    <p class="course">Introduction to Materials Science and Engineering</p>
+    <h1>陶瓷晶體結構 3D 互動教具</h1>
+    <div class="byline">明志科技大學 材料工程系　<b>黃裕清 老師</b>　｜　對照課本 §12.2</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="教具單元">
+    <button role="tab" data-tab="ratio">半徑比與配位數</button>
+    <button role="tab" data-tab="struct">晶體結構</button>
+    <button role="tab" data-tab="practice">練習</button>
+  </nav>
+
+  <section class="stage" id="stage">
+    <div class="viewer" id="viewer">
+      <canvas id="cv" aria-label="可旋轉的 3D 晶體結構圖"></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="vtools" id="vtools"></div>
+      <div class="hint">拖曳旋轉・滾輪或雙指縮放</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <footer>明志科技大學 材料工程系 黃裕清 老師｜材料科學與工程導論 互動教具・離子半徑取自課本表 12.3</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f3=(x,d=3)=>(+x.toFixed(d)).toString();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const dark=()=>document.documentElement.dataset.theme==="dark"||(document.documentElement.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
+
+/* ================= 資料 ================= */
+const SQ2=Math.SQRT2,SQ3=Math.sqrt(3);
+/* 配位多面體：陰離子中心的方向（單位向量），臨界半徑比 */
+const CNS={
+  2:{name:"直線",crit:0,dirs:[[0,0,1],[0,0,-1]],why:"兩個陰離子夾著陽離子，任何大小的陽離子都放得下。",rel:"—",view:[1,0,0]},
+  3:{name:"平面三角形",crit:2/SQ3-1,dirs:[[1,0,0],[-.5,SQ3/2,0],[-.5,-SQ3/2,0]],
+     why:"三個陰離子彼此接觸，排成邊長 2r<sub>A</sub> 的正三角形。中心到頂點 = 2r<sub>A</sub>/√3，要等於 r<sub>A</sub> + r<sub>C</sub>。",rel:"r<sub>A</sub> + r<sub>C</sub> = 2r<sub>A</sub>/√3　→　r<sub>C</sub>/r<sub>A</sub> = 2/√3 − 1 = 0.155",view:[0,0,1]},
+  4:{name:"四面體",crit:Math.sqrt(1.5)-1,dirs:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(x=>x/SQ3)),
+     why:"四面體的四個頂點是立方體的 4 個隔角。陰離子沿立方體面對角線接觸：√2 s = 2r<sub>A</sub>；中心到頂點是半條體對角線 √3 s/2。",rel:"r<sub>A</sub> + r<sub>C</sub> = √3 s/2 = √(3/2) r<sub>A</sub>　→　r<sub>C</sub>/r<sub>A</sub> = √(3/2) − 1 = 0.225",view:[1,0,0]},
+  6:{name:"八面體",crit:SQ2-1,dirs:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],
+     why:"從上往下看，赤道上的 4 個陰離子排成正方形，邊長 2r<sub>A</sub>。正方形的對角線穿過陽離子：2r<sub>A</sub> + 2r<sub>C</sub> = 2√2 r<sub>A</sub>。",rel:"2r<sub>A</sub> + 2r<sub>C</sub> = 2√2 r<sub>A</sub>　→　r<sub>C</sub>/r<sub>A</sub> = √2 − 1 = 0.414",view:[0,0,1]},
+  8:{name:"立方體",crit:SQ3-1,dirs:[[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]].map(v=>v.map(x=>x/SQ3)),
+     why:"8 個陰離子在立方體角落，沿邊接觸：邊長 = 2r<sub>A</sub>。體對角線穿過陽離子：2r<sub>A</sub> + 2r<sub>C</sub> = √3 × 2r<sub>A</sub>。",rel:"2r<sub>A</sub> + 2r<sub>C</sub> = 2√3 r<sub>A</sub>　→　r<sub>C</sub>/r<sub>A</sub> = √3 − 1 = 0.732",view:[1,-1,0]}
+};
+const CNL=[2,3,4,6,8];
+const predCN=r=>{let c=2;CNL.forEach(n=>{if(r>=CNS[n].crit-1e-9)c=n});return c};
+const PRESETS=[
+  ["Si⁴⁺ ／ O²⁻（SiO₂）",.040,.140,"SiO₄ 四面體：矽酸鹽的基本單元。"],
+  ["Zn²⁺ ／ S²⁻（ZnS）",.060,.184,"閃鋅礦：四面體配位。"],
+  ["Al³⁺ ／ O²⁻（Al₂O₃）",.053,.140,"預測是 4，但剛玉中的 Al³⁺ 其實是 6 配位：半徑比只是近似規則。"],
+  ["Ti⁴⁺ ／ O²⁻（TiO₂、BaTiO₃）",.061,.140,"TiO₆ 八面體：金紅石與鈣鈦礦的骨架。"],
+  ["Mg²⁺ ／ O²⁻（MgO）",.072,.140,"岩鹽結構。"],
+  ["Na⁺ ／ Cl⁻（NaCl）",.102,.181,"岩鹽結構。"],
+  ["Ca²⁺ ／ F⁻（CaF₂）",.100,.133,"螢石：Ca²⁺ 被 8 個 F⁻ 包圍。"],
+  ["Cs⁺ ／ Cl⁻（CsCl）",.170,.181,"氯化銫結構。"],
+  ["K⁺ ／ Cl⁻（KCl）",.138,.181,"預測是 8，但 KCl 實際是岩鹽結構（6 配位）。"]
+];
+
+/* 結構：各離子在晶胞中的分數座標（0 ≤ x < 1），晶格常數由接觸條件算 */
+const FCC=[[0,0,0],[.5,.5,0],[.5,0,.5],[0,.5,.5]];
+const TET=[];for(const x of[.25,.75])for(const y of[.25,.75])for(const z of[.25,.75])TET.push([x,y,z]);
+const OCT=[[.5,.5,.5],[.5,0,0],[0,.5,0],[0,0,.5]];
+const COLS={A:"#e07b39",B:"#3f9e5a",X:"#3d7fc4",P:"#8a5cc8",O:"#d64545",T:"#1f9e8f"};
+const ST={
+  nacl:{name:"岩鹽結構（NaCl 型）",short:"岩鹽 NaCl",type:"AX",
+    sp:{A:{base:OCT,sign:1,col:"A"},X:{base:FCC,sign:-1,col:"X"}},
+    comps:[["NaCl","Na⁺","Cl⁻",.102,.181],["MgO","Mg²⁺","O²⁻",.072,.140],["FeO","Fe²⁺","O²⁻",.077,.140],["NiO","Ni²⁺","O²⁻",.069,.140],["KBr","K⁺","Br⁻",.138,.196]],
+    a:(rA,rX)=>2*(rA+rX),aTxt:"a = 2(r<sub>C</sub> + r<sub>A</sub>)　（沿晶胞邊接觸）",
+    info:"陰離子排成 FCC，陽離子填入<b>全部的八面體間隙</b>（也可以看成兩套互相穿插的 FCC）。陽、陰離子的配位數都是 6，r<sub>C</sub>/r<sub>A</sub> 在 0.414–0.732 之間。",
+    cn:"陽離子 6・陰離子 6",per:"4 個 AX"},
+  cscl:{name:"氯化銫結構（CsCl 型）",short:"氯化銫 CsCl",type:"AX",
+    sp:{A:{base:[[.5,.5,.5]],sign:1,col:"A"},X:{base:[[0,0,0]],sign:-1,col:"X"}},
+    comps:[["CsCl","Cs⁺","Cl⁻",.170,.181],["CsBr","Cs⁺","Br⁻",.170,.196],["CsI","Cs⁺","I⁻",.170,.220]],
+    a:(rA,rX)=>2*(rA+rX)/SQ3,aTxt:"√3 a = 2(r<sub>C</sub> + r<sub>A</sub>)　（沿體對角線接觸）",
+    info:"陰離子在簡單立方的角落，陽離子在體心，配位數都是 8，r<sub>C</sub>/r<sub>A</sub> &gt; 0.732。注意它<b>不是 BCC</b>：體心和角落是不同的離子，所以晶格是簡單立方。",
+    cn:"陽離子 8・陰離子 8",per:"1 個 AX"},
+  zns:{name:"閃鋅礦結構（ZnS 型）",short:"閃鋅礦 ZnS",type:"AX",
+    sp:{A:{base:[[.25,.25,.25],[.75,.75,.25],[.75,.25,.75],[.25,.75,.75]],sign:1,col:"A"},X:{base:FCC,sign:-1,col:"X"}},
+    comps:[["ZnS","Zn²⁺","S²⁻",.060,.184]],
+    a:(rA,rX)=>4*(rA+rX)/SQ3,aTxt:"√3 a / 4 = r<sub>C</sub> + r<sub>A</sub>　（沿體對角線 ¼ 處接觸）",
+    info:"陰離子排成 FCC，陽離子填入<b>一半的四面體間隙</b>，配位數都是 4。鍵結的共價性很高；GaAs、SiC 也是這種結構。把兩種原子換成同一種，就是鑽石立方（Si、Ge、鑽石）。",
+    cn:"陽離子 4・陰離子 4",per:"4 個 AX"},
+  caf2:{name:"螢石結構（CaF₂ 型）",short:"螢石 CaF₂",type:"AX₂",
+    sp:{A:{base:FCC,sign:1,col:"A"},X:{base:TET,sign:-1,col:"X"}},
+    comps:[["CaF₂","Ca²⁺","F⁻",.100,.133]],
+    a:(rA,rX)=>4*(rA+rX)/SQ3,aTxt:"√3 a / 4 = r<sub>C</sub> + r<sub>A</sub>",
+    info:"Ca²⁺ 排成 FCC，F⁻ 填入<b>全部 8 個四面體間隙</b>。也可以看成 F⁻ 排成簡單立方、Ca²⁺ 佔據一半的立方體中心。陰陽離子數 2 : 1，所以配位數是 1 : 2。UO₂、ZrO₂（立方相）也是螢石型；陰陽離子對調就是反螢石（Li₂O）。",
+    cn:"Ca²⁺ 8・F⁻ 4",per:"4 個 CaF₂"},
+  perov:{name:"鈣鈦礦結構（ABX₃ 型）",short:"鈣鈦礦 ABX₃",type:"ABX₃",
+    sp:{P:{base:[[0,0,0]],sign:1,col:"P"},B:{base:[[.5,.5,.5]],sign:1,col:"A"},X:{base:[[.5,.5,0],[.5,0,.5],[0,.5,.5]],sign:-1,col:"X"}},
+    comps:[["BaTiO₃","Ba²⁺","Ti⁴⁺","O²⁻",.136,.061,.140],["CaTiO₃","Ca²⁺","Ti⁴⁺","O²⁻",.100,.061,.140],["CH₃NH₃PbI₃","CH₃NH₃⁺","Pb²⁺","I⁻",.217,.119,.220]],
+    info:"A 在角落、B 在體心、X 在面心。B 被 6 個 X 包成 <b>BX₆ 八面體</b>，八面體以頂點相連成三維骨架；A 位在八面體之間的大空隙，被 12 個 X 包圍。",
+    cn:"A 12・B 6・X 2（B）",per:"1 個 ABX₃"},
+  sites:{name:"陰離子 FCC 密堆積與間隙位置",short:"FCC 間隙",type:"sites",
+    sp:{X:{base:FCC,sign:-1,col:"X"},O:{base:OCT,sign:1,col:"O",site:1},T:{base:TET,sign:1,col:"T",site:1}},
+    comps:[["O²⁻ 密堆積","八面體位置","四面體位置",.140]],
+    info:"陰離子密堆積時留下兩種間隙：<b>八面體位置</b>（晶胞中心與 12 條邊的中點）和<b>四面體位置</b>（8 個 ¼ 立方體的中心）。陽離子填入哪一種、填多少，就決定了結構。",
+    cn:"八面體位置 6・四面體位置 4",per:"4 個陰離子、4 個八面體位置、8 個四面體位置"}
+};
+const ORDER=["nacl","cscl","zns","caf2","perov","sites"];
+/* 每個結構的離子名稱、顏色、半徑（nm）與晶格常數 */
+function curComp(){const st=ST[S.st.k];return st.comps[clamp(S.st.c,0,st.comps.length-1)]}
+function ions(){const k=S.st.k,c=curComp();
+  if(k==="perov")return{P:{lab:c[1],r:c[4],col:COLS.P},B:{lab:c[2],r:c[5],col:COLS.A},X:{lab:c[3],r:c[6],col:COLS.X}};
+  if(k==="sites")return{X:{lab:"O²⁻",r:c[3],col:COLS.X},O:{lab:"八面體位置",r:(SQ2-1)*c[3],col:COLS.O},T:{lab:"四面體位置",r:(Math.sqrt(1.5)-1)*c[3],col:COLS.T}};
+  return{A:{lab:c[1],r:c[3],col:COLS.A},X:{lab:c[2],r:c[4],col:COLS.X}}}
+function latA(){const k=S.st.k,c=curComp();if(k==="perov")return 2*(c[5]+c[6]);if(k==="sites")return 2*SQ2*c[3];return ST[k].a(c[3],c[4])}
+
+/* ================= 狀態 ================= */
+const S={tab:"ratio",
+  ratio:{cn:6,r:.5,op:.55,pre:-1},
+  st:{k:"nacl",c:0,size:"hard",clip:false,ext:false,show:"all",poly:"none",bonds:true,sites:"both"},
+  pr:{q:null,tries:0,done:false}};
+let score={ok:0,n:0};try{score=JSON.parse(localStorage.getItem("ceram-score"))||score}catch(e){}
+const saveScore=()=>{try{localStorage.setItem("ceram-score",JSON.stringify(score))}catch(e){}};
+
+/* ================= 3D ================= */
+const HAS3D=typeof THREE!=="undefined";
+let renderer,scene,camera,dyn;let labels=[],lbEls=[];
+const view={theta:.55,phi:1.2,r:4.4,target:null,W:1,H:1};
+let autoRot=false,rafAuto=0;
+const V=(x,y,z)=>new THREE.Vector3(y,z,x); /* 晶體座標 (x 朝向觀看者、y 向右、z 向上) → three.js */
+let COL={};
+function readColors(){COL={ink:css("--ink"),muted:css("--muted"),line:css("--line"),accent:css("--accent"),steel:css("--steel"),ok:css("--ok"),bad:css("--bad"),paper:css("--paper")}}
+function init3D(){
+  if(!HAS3D){$("viewer").insertAdjacentHTML("beforeend",'<div class="nogl">3D 繪圖程式沒有載入成功。請確認網路連線後重新整理頁面。</div>');return}
+  const cv=$("cv");
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$("viewer").insertAdjacentHTML("beforeend",'<div class="nogl">這台裝置的瀏覽器不支援 3D 繪圖（WebGL）。請換一個瀏覽器或裝置。</div>');renderer=null;return}
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.localClippingEnabled=true;
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(32,1,.05,200);
+  scene.add(new THREE.AmbientLight(0xffffff,.62));const dl=new THREE.DirectionalLight(0xffffff,.62);dl.position.set(3,6,5);scene.add(dl);
+  const dl2=new THREE.DirectionalLight(0xffffff,.22);dl2.position.set(-4,-2,-3);scene.add(dl2);
+  dyn=new THREE.Group();scene.add(dyn);view.target=new THREE.Vector3();
+  new ResizeObserver(resize).observe($("viewer"));resize();
+  const ptrs=new Map();let pinch=null;
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});stopAuto()});
+  cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);
+    if(ptrs.size===1){view.theta-=(e.clientX-p.x)*.009;view.phi=clamp(view.phi-(e.clientY-p.y)*.009,.03,Math.PI-.03)}
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)view.r=clamp(view.r*pinch/d,view.rMin||1,view.rMax||40);pinch=d}
+    render()});
+  const end=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  cv.addEventListener("wheel",e=>{e.preventDefault();view.r=clamp(view.r*Math.exp(e.deltaY*.0012),view.rMin||1,view.rMax||40);render()},{passive:false});
+}
+function resize(){if(!renderer)return;const v=$("viewer");view.W=v.clientWidth;view.H=v.clientHeight;renderer.setSize(view.W,view.H,false);camera.aspect=view.W/Math.max(1,view.H);camera.updateProjectionMatrix();render()}
+function render(){if(!renderer)return;const t=view.target;
+  camera.position.set(t.x+view.r*Math.sin(view.phi)*Math.sin(view.theta),t.y+view.r*Math.cos(view.phi),t.z+view.r*Math.sin(view.phi)*Math.cos(view.theta));
+  camera.lookAt(t);renderer.render(scene,camera);placeLabels()}
+function placeLabels(){labels.forEach((l,i)=>{const el=lbEls[i];if(!el)return;const v=l.p.clone().project(camera);if(v.z>1){el.style.display="none";return}el.style.display="";
+  const x=(v.x+1)/2*view.W+(l.dx||0),y=(1-v.y)/2*view.H+(l.dy||0);el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`})}
+function flushLabels(){$("labels").innerHTML=labels.map(l=>`<div class="lb ${l.cls||""}">${l.html}</div>`).join("");lbEls=[...$("labels").children]}
+function lab(p,html,cls="",dx=0,dy=0){labels.push({p,html,cls,dx,dy})}
+function startAuto(){autoRot=true;const step=()=>{if(!autoRot)return;view.theta+=.006;render();rafAuto=requestAnimationFrame(step)};rafAuto=requestAnimationFrame(step);syncVtools()}
+function stopAuto(){if(!autoRot)return;autoRot=false;cancelAnimationFrame(rafAuto);syncVtools()}
+function tweenTo(th,ph,r){stopAuto();if(reduceMotion){view.theta=th;view.phi=ph;if(r)view.r=r;render();return}
+  const s={th:view.theta,ph:view.phi,r:view.r},t0=performance.now();let d=((th-s.th)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;
+  const step=t=>{const k=Math.min(1,(t-t0)/480),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;view.theta=s.th+d*e;view.phi=s.ph+(ph-s.ph)*e;view.r=s.r+((r||s.r)-s.r)*e;render();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function lookAlong(v3,r){const d=v3.clone().normalize();tweenTo(Math.atan2(d.x,d.z),clamp(Math.acos(clamp(d.y,-1,1)),.03,Math.PI-.03),r)}
+
+/* 基本圖元 */
+let CLIP=null;
+function mat(color,op=1,clip=false){return new THREE.MeshLambertMaterial({color,transparent:op<1,opacity:op,depthWrite:op>=.99,clippingPlanes:clip&&CLIP?CLIP:null,side:clip&&CLIP?THREE.DoubleSide:THREE.FrontSide})}
+function clear(){dyn.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});dyn.clear();labels=[]}
+function seg(a,b,color,o={}){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const op=o.op??1;
+  const m=o.dash?new THREE.LineDashedMaterial({color,dashSize:o.ds||.06,gapSize:o.gs||.04,transparent:op<1,opacity:op}):new THREE.LineBasicMaterial({color,transparent:op<1,opacity:op});
+  const l=new THREE.Line(g,m);if(o.dash)l.computeLineDistances();dyn.add(l);return l}
+function rod(a,b,color,r=.012,op=1){const d=b.clone().sub(a),len=d.length();if(len<1e-6)return;const me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),mat(color,op));
+  me.position.copy(a).addScaledVector(d,.5);me.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());dyn.add(me)}
+function ball(p,r,color,op=1,clip=false,seg2=28){const me=new THREE.Mesh(new THREE.SphereGeometry(r,seg2,Math.round(seg2*.7)),mat(color,op,clip));me.position.copy(p);dyn.add(me);return me}
+function poly(pts,color,op=.3,outline=null){if(pts.length<3)return;
+  const c=pts.reduce((s,p)=>s.add(p),new THREE.Vector3()).multiplyScalar(1/pts.length);let n=null;
+  for(let i=0;i<pts.length&&!n;i++)for(let j=i+1;j<pts.length&&!n;j++){const x=pts[i].clone().sub(c).cross(pts[j].clone().sub(c));if(x.length()>1e-7)n=x.normalize()}
+  if(!n)return;const p0=pts.find(p=>p.distanceTo(c)>1e-7);const u=p0.clone().sub(c).normalize(),w=n.clone().cross(u);
+  const s=pts.map(p=>({p,a:Math.atan2(p.clone().sub(c).dot(w),p.clone().sub(c).dot(u))})).sort((a,b)=>a.a-b.a).map(o=>o.p);
+  const pos=[];for(let i=0;i<s.length;i++){const a=s[i],b=s[(i+1)%s.length];pos.push(c.x,c.y,c.z,a.x,a.y,a.z,b.x,b.y,b.z)}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  dyn.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false})));
+  if(outline)dyn.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...s,s[0]]),new THREE.LineBasicMaterial({color:outline})))}
+/* 凸包：把配位多面體的每個面找出來 */
+function hull(P){const F=new Map(),n=P.length;if(n<3)return[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++){let nr=P[j].clone().sub(P[i]).cross(P[k].clone().sub(P[i]));if(nr.length()<1e-6)continue;nr.normalize();
+    let d=nr.dot(P[i]),pos=0,neg=0;const on=[];for(let m=0;m<n;m++){const s=nr.dot(P[m])-d;if(s>1e-5)pos++;else if(s<-1e-5)neg++;else on.push(m)}
+    if(pos&&neg)continue;if(nr.x<-1e-9||(Math.abs(nr.x)<1e-9&&(nr.y<-1e-9||(Math.abs(nr.y)<1e-9&&nr.z<0)))){nr.negate();d=-d}
+    const key=[nr.x,nr.y,nr.z,d].map(v=>Math.round(v*1e4)).join();if(!F.has(key))F.set(key,on)}
+  return[...F.values()].map(ix=>ix.map(i=>P[i]))}
+function boxEdges(lo,hi){const e=[];const L=[[lo[0],hi[0]],[lo[1],hi[1]],[lo[2],hi[2]]];
+  for(const y of L[1])for(const z of L[2])e.push([[lo[0],y,z],[hi[0],y,z]]);
+  for(const x of L[0])for(const z of L[2])e.push([[x,lo[1],z],[x,hi[1],z]]);
+  for(const x of L[0])for(const y of L[1])e.push([[x,y,lo[2]],[x,y,hi[2]]]);return e}
+
+/* ================= 半徑比 ================= */
+function buildRatio(){const R=S.ratio,C=CNS[R.cn],rho=R.r,D=Math.max(1+rho,1+C.crit);
+  const an=C.dirs.map(d=>new THREE.Vector3(...d).multiplyScalar(D)).map(v=>V(v.x,v.y,v.z));
+  const O=V(0,0,0);const touchA=rho<=C.crit+1e-9;
+  ball(O,rho,COLS.A,1,false,32);
+  an.forEach(p=>ball(p,1,COLS.X,R.op,false,36));
+  /* 推導用的輔助線 */
+  const g=COL.ink;
+  if(R.cn===3){for(let i=0;i<3;i++)seg(an[i],an[(i+1)%3],g);seg(O,an[0],COL.accent,{dash:true})}
+  if(R.cn===4){const h=D/SQ3;const cube=boxEdges([-h,-h,-h],[h,h,h]);cube.forEach(([a,b])=>seg(V(...a),V(...b),COL.muted,{dash:true,op:.8}));
+    for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)seg(an[i],an[j],g);seg(O,an[0],COL.accent,{dash:true})}
+  if(R.cn===6){const q=[an[0],an[2],an[1],an[3]];for(let i=0;i<4;i++)seg(q[i],q[(i+1)%4],g);seg(an[0],an[1],COL.accent,{dash:true});seg(an[2],an[3],COL.muted,{dash:true,op:.6})}
+  if(R.cn===8){const h=D/SQ3;boxEdges([-h,-h,-h],[h,h,h]).forEach(([a,b])=>seg(V(...a),V(...b),g));seg(an[0],an[7],COL.accent,{dash:true})}
+  if(R.cn===2)seg(an[0],an[1],COL.accent,{dash:true});
+  /* 接觸點 */
+  if(touchA&&R.cn>2){for(let i=0;i<an.length;i++)for(let j=i+1;j<an.length;j++)if(an[i].distanceTo(an[j])<2.001)ball(an[i].clone().add(an[j]).multiplyScalar(.5),.07,COL.ok)}
+  if(!touchA||Math.abs(D-1-rho)<1e-6)an.forEach(p=>{if(p.length()-1-rho<1e-6)ball(p.clone().normalize().multiplyScalar(rho),.06,COL.accent)});
+  lab(O,"陽離子","ac",0,0);lab(an[0].clone().multiplyScalar(1+1.15/D),"陰離子","st");
+  const gap=D-1-rho;if(gap>.004)lab(an[0].clone().normalize().multiplyScalar(rho+gap/2),`空隙 ${f3(gap,2)} r<sub>A</sub>`,"mu",0,-14);
+  view.target=V(0,0,0);view.rMin=2;view.rMax=40}
+function ratioPanel(){const R=S.ratio,C=CNS[R.cn],rho=R.r,pc=predCN(rho);const nxt=CNL[CNL.indexOf(R.cn)+1];
+  return `<div><p class="ph">配位多面體</p><div class="seg">${CNL.map(n=>`<button aria-pressed="${R.cn===n}" data-cn="${n}">${n}・${CNS[n].name}</button>`).join("")}</div></div>
+  <div><p class="ph">半徑比 r<sub>C</sub> / r<sub>A</sub>（拖曳滑桿）</p><div class="rv" id="rvv">${f3(rho)}</div>
+   <input type="range" id="rr" min="0.05" max="1" step="0.005" value="${rho}" aria-label="半徑比"></div>
+  <div id="rdyn" style="display:grid;gap:14px">${ratioDyn()}</div>`}
+function ratioDyn(){const R=S.ratio,C=CNS[R.cn],rho=R.r,pc=predCN(rho);const nxt=CNL[CNL.indexOf(R.cn)+1];
+  const stable=rho>=C.crit-1e-9;const tooBig=nxt&&rho>=CNS[nxt].crit-1e-9;
+  const st=!stable?`<div class="fb no"><b>不穩定。</b>陽離子太小：陰離子彼此先碰在一起，陽離子在中間的空隙裡晃動，碰不到周圍的陰離子。這種情況會改採<b>較低</b>的配位數。</div>`
+    :tooBig?`<div class="fb ok"><b>放得下，但還有餘裕。</b>陽離子夠大，可以撐開更多陰離子：r<sub>C</sub>/r<sub>A</sub> 已超過 ${f3(CNS[nxt].crit)}，傾向採用<b>配位數 ${pc}</b>。</div>`
+    :`<div class="fb ok"><b>穩定。</b>陽離子與 ${R.cn} 個陰離子都接觸，陰離子彼此稍微分開。這正是配位數 ${R.cn} 的範圍。</div>`;
+  const pre=PRESETS[R.pre];
+  return `<div>${nlSVG(rho,R.cn)}
+   <div class="note">點數線上的區段可以直接切換配位數。依半徑比預測：<b>配位數 ${pc}</b>（${CNS[pc].name}）。</div></div>
+  ${st}
+  <div><p class="ph">真實離子（表 12.3）</p><select id="pre" style="width:100%"><option value="-1">自己拉滑桿…</option>${PRESETS.map((p,i)=>`<option value="${i}" ${R.pre===i?"selected":""}>${p[0]}　${f3(p[1]/p[2])}</option>`).join("")}</select>
+   ${pre?`<p class="note" style="margin-top:6px">r<sub>C</sub> = ${pre[1]} nm、r<sub>A</sub> = ${pre[2]} nm → ${f3(pre[1]/pre[2])}。${pre[3]}</p>`:""}</div>
+  <div class="steps"><b>為什麼臨界值是 ${f3(C.crit)}？</b><br>${C.why}<div class="eq" style="margin-top:8px;white-space:normal">${C.rel}</div>${R.cn>2?`<button class="b ghost" id="dview" style="margin-top:10px">轉到推導用的視角</button>`:""}</div>
+  <div><p class="ph">陰離子透明度</p><input type="range" id="op" min="0.12" max="1" step="0.02" value="${R.op}" aria-label="陰離子透明度"></div>
+  <table class="cmp" style="min-width:0;width:100%"><thead><tr><th>配位數</th><th>r<sub>C</sub>/r<sub>A</sub></th><th>形狀</th></tr></thead><tbody>
+   ${CNL.map((n,i)=>`<tr style="${n===pc?"background:var(--accent-soft)":""}"><td>${n}</td><td>${i?f3(CNS[n].crit):"0"} – ${CNL[i+1]?f3(CNS[CNL[i+1]].crit):"1.0"}</td><td>${CNS[n].name}</td></tr>`).join("")}</tbody></table>`}
+function nlSVG(rho,cn){const W=340,x=v=>12+v*316,cols=["#9aa5ad","#c9a227","#2f9e8f","#3d7fc4","#8a5cc8"];
+  let s=`<svg class="nl" viewBox="0 0 ${W} 72" role="img" aria-label="半徑比數線">`;
+  CNL.forEach((n,i)=>{const a=i?CNS[n].crit:0,b=CNL[i+1]?CNS[CNL[i+1]].crit:1;
+    s+=`<rect data-cnr="${n}" x="${x(a)}" y="10" width="${x(b)-x(a)}" height="20" fill="${cols[i]}" opacity="${n===cn?1:.38}"><title>配位數 ${n}</title></rect><text x="${(x(a)+x(b))/2}" y="24" text-anchor="middle" style="fill:#fff;font-weight:600;pointer-events:none">${n}</text>`;
+    if(i)s+=`<text x="${x(a)}" y="${i===2?58:44}" text-anchor="middle">${f3(a)}</text>`});
+  s+=`<text x="${x(0)}" y="44" text-anchor="middle">0</text><text x="${x(1)}" y="44" text-anchor="middle">1</text>`;
+  s+=`<path d="M${x(rho)} 34 l-6 10 h12 z" style="fill:var(--accent)"/><line x1="${x(rho)}" x2="${x(rho)}" y1="6" y2="34" style="stroke:var(--ink);stroke-width:2"/></svg>`;return s}
+
+/* ================= 晶體結構 ================= */
+function genIons(lo,hi){const st=ST[S.st.k],out=[];
+  for(const key in st.sp){const sp=st.sp[key];sp.base.forEach(b=>{for(let i=Math.floor(lo)-1;i<=Math.ceil(hi);i++)for(let j=Math.floor(lo)-1;j<=Math.ceil(hi);j++)for(let k=Math.floor(lo)-1;k<=Math.ceil(hi);k++){
+    const q=[b[0]+i,b[1]+j,b[2]+k];if(q.every(v=>v>=lo-1e-6&&v<=hi+1e-6))out.push({s:key,q,sign:sp.sign,site:!!sp.site})}})}
+  return out}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function visible(s){const sh=S.st.show,st=ST[S.st.k];if(S.st.k==="sites"){if(s==="O")return S.st.sites!=="tet";if(s==="T")return S.st.sites!=="oct";return true}
+  if(sh==="cat")return st.sp[s].sign>0;if(sh==="an")return st.sp[s].sign<0;return true}
+function buildStruct(){const st=ST[S.st.k],L=S.st.ext?2:1,I=ions(),a=latA(),hard=S.st.size==="hard";
+  const rad=s=>{const r=I[s].r/a;return hard?r:Math.max(.045,r*.32)};
+  const pad=1e-4;CLIP=S.st.clip?[new THREE.Plane(new THREE.Vector3(1,0,0),pad),new THREE.Plane(new THREE.Vector3(-1,0,0),L+pad),new THREE.Plane(new THREE.Vector3(0,1,0),pad),new THREE.Plane(new THREE.Vector3(0,-1,0),L+pad),new THREE.Plane(new THREE.Vector3(0,0,1),pad),new THREE.Plane(new THREE.Vector3(0,0,-1),L+pad)]:null;
+  for(let i=0;i<L;i++)for(let j=0;j<L;j++)for(let k=0;k<L;k++){const main=!i&&!j&&!k;boxEdges([i,j,k],[i+1,j+1,k+1]).forEach(([p,q])=>seg(V(...p),V(...q),main?COL.ink:COL.muted,{op:main?1:.5}))}
+  const disp=genIons(0,L),ext=genIons(-1,L+1);
+  const polyOn=S.st.poly!=="none"&&st.sp[S.st.poly];const dimOp=polyOn?.28:1;
+  /* 配位多面體 */
+  let center=null,nb=[];
+  if(polyOn){const ps=S.st.poly,mid=[L/2,L/2,L/2];center=disp.filter(o=>o.s===ps).sort((x,y)=>dist(x.q,mid)-dist(y.q,mid))[0];
+    if(center){const opp=ext.filter(o=>o.sign!==center.sign&&!o.site);const dm=Math.min(...opp.map(o=>dist(o.q,center.q)));nb=opp.filter(o=>dist(o.q,center.q)<dm*1.05+1e-6)}}
+  const isNb=o=>nb.some(n=>n.q.every((v,i)=>Math.abs(v-o.q[i])<1e-6)&&n.s===o.s);
+  const isC=o=>center&&o.s===center.s&&o.q.every((v,i)=>Math.abs(v-center.q[i])<1e-6);
+  const sOp=S.st.k==="sites"&&hard?.4:1;
+  disp.forEach(o=>{if(!visible(o.s)||isNb(o)||isC(o))return;ball(V(...o.q),rad(o.s),I[o.s].col,o.site?.9*dimOp:dimOp*sOp,S.st.clip)});
+  if(center){ball(V(...center.q),rad(center.s),I[center.s].col,1,false);
+    nb.forEach(n=>{ball(V(...n.q),rad(n.s),I[n.s].col,hard?.55:1,false);rod(V(...center.q),V(...n.q),COL.accent,.014)});
+    const P=nb.map(n=>V(...n.q));hull(P).forEach(f=>poly(f,COL.accent,.16,COL.accent))}
+  /* 鍵（球棍模式）*/
+  if(!hard&&S.st.bonds&&S.st.k!=="sites"){const cat=disp.filter(o=>o.sign>0&&visible(o.s)),an=disp.filter(o=>o.sign<0&&visible(o.s));
+    let dm=Infinity;ext.filter(o=>o.sign>0).forEach(c=>ext.filter(o=>o.sign<0).forEach(x=>{const d=dist(c.q,x.q);if(d<dm&&d>1e-6)dm=d}));
+    cat.forEach(c=>an.forEach(x=>{if(dist(c.q,x.q)<dm*1.05)rod(V(...c.q),V(...x.q),COL.muted,.01,polyOn?.3:.8)}))}
+  view.target=V(L/2,L/2,L/2);view.rMin=1.2;view.rMax=20;
+  return{center,nb,disp}}
+function countCell(){const st=ST[S.st.k],I=ions(),cell=genIons(0,1),rows=[];
+  for(const key in st.sp){const c={c:0,e:0,f:0,i:0};cell.filter(o=>o.s===key).forEach(o=>{const b=o.q.filter(v=>Math.abs(v)<1e-6||Math.abs(v-1)<1e-6).length;if(b===3)c.c++;else if(b===2)c.e++;else if(b===1)c.f++;else c.i++});
+    rows.push([I[key].lab,I[key].col,c,c.c/8+c.e/4+c.f/2+c.i])}
+  return rows}
+const ff=v=>v===Math.round(v)?String(v):f3(v,3);
+function shellTxt(center){if(!center)return"";const st=ST[S.st.k],I=ions(),ext=genIons(-1,3);
+  const opp=ext.filter(o=>o.sign!==center.sign&&!o.site).map(o=>({s:o.s,d:dist(o.q,center.q)})).sort((a,b)=>a.d-b.d);
+  if(!opp.length)return"";const dm=opp[0].d,g=new Map();opp.filter(o=>o.d<dm*1.75).forEach(o=>{const k=o.s+"|"+o.d.toFixed(3);g.set(k,(g.get(k)||0)+1)});
+  return [...g.entries()].map(([k,n])=>{const[s,d]=k.split("|");return `${n} 個 ${I[s].lab}，距離 ${f3(+d)} a`}).join("；")}
+function structPanel(info){const st=ST[S.st.k],I=ions(),a=latA(),c=curComp(),P=S.st,isS=P.k==="sites";
+  const rows=countCell();
+  let lat="";if(P.k==="perov"){const t=(c[4]+c[6])/(SQ2*(c[5]+c[6]));
+    lat=`a = 2(r<sub>B</sub> + r<sub>X</sub>) = 2(${c[5]} + ${c[6]}) = <b>${f3(a,4)} nm</b><br>容忍因子 t = (r<sub>A</sub> + r<sub>X</sub>) / [√2 (r<sub>B</sub> + r<sub>X</sub>)] = <b>${f3(t,3)}</b>　${t>1.0?"（A 太大，會扭曲成六方相）":t<.8?"（A 太小，不易形成鈣鈦礦）":t<.9?"（A 稍小，八面體會傾斜、對稱降低）":"（接近理想立方鈣鈦礦）"}${c[1].includes("NH")?"<br><span class='note'>CH₃NH₃⁺ 是有機陽離子，半徑取等效值。</span>":""}`}
+  else if(isS)lat=`a = 2√2 r<sub>A</sub> = ${f3(a,4)} nm（以 O²⁻ 0.140 nm 為例）<br>八面體位置可容納 r ≤ 0.414 r<sub>A</sub> = ${f3(I.O.r,3)} nm；四面體位置 r ≤ 0.225 r<sub>A</sub> = ${f3(I.T.r,3)} nm`;
+  else lat=`${st.aTxt}<br>= <b>${f3(a,4)} nm</b>（r<sub>C</sub> = ${c[3]}、r<sub>A</sub> = ${c[4]} nm，r<sub>C</sub>/r<sub>A</sub> = ${f3(c[3]/c[4])}）`;
+  const spKeys=Object.keys(st.sp).filter(k=>!isS||k!=="X"),polyOpts=spKeys.map(k=>[k,isS?(k==="X"?"陰離子":I[k].lab):I[k].lab]);
+  return `<div><p class="ph">結構</p><div class="seg">${ORDER.map(k=>`<button aria-pressed="${P.k===k}" data-st="${k}">${ST[k].short}</button>`).join("")}</div></div>
+  <div><div style="font-weight:700;font-size:1.05rem">${st.name}</div>
+   ${st.comps.length>1?`<div class="selrow" style="margin-top:6px">化合物 <select id="comp">${st.comps.map((x,i)=>`<option value="${i}" ${i===P.c?"selected":""}>${x[0]}</option>`).join("")}</select></div>`:""}
+   <div class="lg" style="margin-top:8px">${Object.keys(I).map(k=>`<span><i class="dot" style="background:${I[k].col}"></i>${I[k].lab}${isS&&k!=="X"?"":` ${f3(I[k].r)} nm`}</span>`).join("")}</div></div>
+  <div class="steps">${st.info}<dl class="kv" style="margin-top:8px"><dt>配位數</dt><dd>${st.cn}</dd><dt>每個晶胞</dt><dd>${st.per}</dd></dl></div>
+  <div class="steps">${lat}</div>
+  <div class="tgs">
+   <div class="selrow">球的大小 <span class="seg"><button aria-pressed="${P.size==="hard"}" data-size="hard">實際大小</button><button aria-pressed="${P.size==="ball"}" data-size="ball">縮小（看鍵結）</button></span></div>
+   ${isS?`<div class="selrow">間隙 <span class="seg"><button aria-pressed="${P.sites==="both"}" data-sites="both">全部</button><button aria-pressed="${P.sites==="oct"}" data-sites="oct">八面體</button><button aria-pressed="${P.sites==="tet"}" data-sites="tet">四面體</button></span></div>`
+     :`<div class="selrow">顯示 <span class="seg"><button aria-pressed="${P.show==="all"}" data-show="all">全部</button><button aria-pressed="${P.show==="cat"}" data-show="cat">只看陽離子</button><button aria-pressed="${P.show==="an"}" data-show="an">只看陰離子</button></span></div>`}
+   <div class="selrow">配位多面體 <select id="poly"><option value="none">不顯示</option>${polyOpts.map(([k,t])=>`<option value="${k}" ${P.poly===k?"selected":""}>看 ${t} 的配位</option>`).join("")}</select></div>
+   ${P.poly!=="none"&&info.center?`<p class="note shell">選中晶胞中央的${esc(I[info.center.s].lab)}：最近鄰 <b>${info.nb.length}</b> 個（橘色多面體）。由近到遠：${shellTxt(info.center)}。</p>`:""}
+   <label class="tg"><input type="checkbox" id="clip" ${P.clip?"checked":""}>只顯示晶胞內的部分（看角落 ⅛、面心 ½）</label>
+   <label class="tg"><input type="checkbox" id="ext" ${P.ext?"checked":""}>延伸成 2 × 2 × 2 個晶胞</label>
+   ${P.size==="ball"&&!isS?`<label class="tg"><input type="checkbox" id="bonds" ${P.bonds?"checked":""}>畫出最近的陽–陰離子鍵</label>`:""}
+  </div>
+  <div><p class="ph">一個晶胞內數一數</p><table class="cnt"><thead><tr><th>離子</th><th>角落 ×⅛</th><th>邊 ×¼</th><th>面 ×½</th><th>內部 ×1</th><th>合計</th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td><i class="dot" style="background:${r[1]};width:10px;height:10px"></i> ${r[0]}</td><td>${r[2].c||"–"}</td><td>${r[2].e||"–"}</td><td>${r[2].f||"–"}</td><td>${r[2].i||"–"}</td><td><b>${ff(r[3])}</b></td></tr>`).join("")}</tbody></table>
+   <p class="note" style="margin-top:6px">勾選「只顯示晶胞內的部分」，就能看到角落的離子只有 ⅛ 在晶胞裡。</p></div>`}
+
+/* ================= 練習 ================= */
+const PION=[["Na⁺",.102],["K⁺",.138],["Cs⁺",.170],["Mg²⁺",.072],["Ca²⁺",.100],["Ba²⁺",.136],["Fe²⁺",.077],["Ni²⁺",.069],["Mn²⁺",.067],["Al³⁺",.053],["Si⁴⁺",.040],["Ti⁴⁺",.061]];
+const PAN=[["F⁻",.133],["Cl⁻",.181],["Br⁻",.196],["I⁻",.220],["O²⁻",.140],["S²⁻",.184]];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const QT=[
+  ()=>{let c,x,r;do{c=pick(PION);x=pick(PAN);r=c[1]/x[1]}while(r>=1||CNL.some(n=>Math.abs(r-CNS[n].crit)<.015));const ans=String(predCN(r));
+    return{tag:"半徑比 → 配位數",q:`${c[0]}（${c[1]} nm）被 ${x[0]}（${x[1]} nm）包圍。依半徑比預測配位數是多少？`,opts:shuf(["3","4","6","8"]),ans,
+      sol:`r<sub>C</sub>/r<sub>A</sub> = ${c[1]} / ${x[1]} = ${f3(r)}，落在 ${CNS[ans].crit?f3(CNS[ans].crit):"0"}–${CNL[CNL.indexOf(+ans)+1]?f3(CNS[CNL[CNL.indexOf(+ans)+1]].crit):"1"} → 配位數 ${ans}（${CNS[ans].name}）`,
+      go:()=>{S.ratio.r=+f3(r);S.ratio.cn=+ans;S.ratio.pre=-1;setTab("ratio")}}},
+  ()=>{const s=pick([["NaCl","Na⁺","Cl⁻",.102,.181,"nacl"],["MgO","Mg²⁺","O²⁻",.072,.140,"nacl"],["NiO","Ni²⁺","O²⁻",.069,.140,"nacl"],["CsCl","Cs⁺","Cl⁻",.170,.181,"cscl"],["CsBr","Cs⁺","Br⁻",.170,.196,"cscl"],["ZnS","Zn²⁺","S²⁻",.060,.184,"zns"]]);
+    const O={nacl:"岩鹽（NaCl 型）",cscl:"氯化銫（CsCl 型）",zns:"閃鋅礦（ZnS 型）"},r=s[3]/s[4];
+    return{tag:"判斷 AX 結構",q:`${s[0]}：r(${s[1]}) = ${s[3]} nm、r(${s[2]}) = ${s[4]} nm。依半徑比，它最可能是哪一種 AX 結構？`,opts:shuf(Object.values(O)),ans:O[s[5]],
+      sol:`r<sub>C</sub>/r<sub>A</sub> = ${f3(r)} → 配位數 ${predCN(r)} → ${O[s[5]]}`,go:()=>{S.st.k=s[5];S.st.c=Math.max(0,ST[s[5]].comps.findIndex(x=>x[0]===s[0]));S.st.poly="A";setTab("struct")}}},
+  ()=>{const k=pick(["nacl","cscl","zns","caf2","perov"]),N={nacl:"4",cscl:"1",zns:"4",caf2:"4",perov:"1"},F={nacl:"NaCl",cscl:"CsCl",zns:"ZnS",caf2:"CaF₂",perov:"BaTiO₃"};
+    return{tag:"數晶胞",q:`${ST[k].name}的一個單位晶胞中，含有幾個 ${F[k]} 單元？`,opts:["1","2","4","8"],ans:N[k],
+      sol:countSol(k),go:()=>{S.st.k=k;S.st.c=0;S.st.clip=true;S.st.poly="none";setTab("struct")}}},
+  ()=>{const it=pick([["nacl","A","Na⁺","6"],["nacl","X","Cl⁻","6"],["cscl","A","Cs⁺","8"],["zns","A","Zn²⁺","4"],["zns","X","S²⁻","4"],["caf2","A","Ca²⁺","8"],["caf2","X","F⁻","4"],["perov","B","Ti⁴⁺","6"],["perov","P","Ba²⁺","12"]]);
+    return{tag:"配位數",q:`在${ST[it[0]].name}中，${it[2]} 的配位數（最近鄰的異號離子數）是多少？`,opts:shuf(["4","6","8","12"]).sort((a,b)=>a-b),ans:it[3],
+      sol:`在 3D 圖中選「看 ${it[2]} 的配位」，可以數到 ${it[3]} 個最近鄰（${({4:"四面體",6:"八面體",8:"立方體",12:"截角立方體（立方八面體）"})[it[3]]}）。`,go:()=>{S.st.k=it[0];S.st.c=0;S.st.poly=it[1];S.st.clip=false;setTab("struct")}}},
+  ()=>{const it=pick([["岩鹽結構（NaCl）中，Na⁺ 位在 Cl⁻ FCC 排列的哪裡？","全部的八面體位置","nacl"],["閃鋅礦（ZnS）中，Zn²⁺ 位在 S²⁻ FCC 排列的哪裡？","一半的四面體位置","zns"],["螢石（CaF₂）中，F⁻ 位在 Ca²⁺ FCC 排列的哪裡？","全部的四面體位置","caf2"]]);
+    return{tag:"間隙位置",q:it[0],opts:shuf(["全部的八面體位置","一半的八面體位置","全部的四面體位置","一半的四面體位置"]),ans:it[1],
+      sol:"陰離子（或陽離子）FCC 每晶胞有 4 個八面體位置、8 個四面體位置。對照「FCC 間隙」看看每種位置在哪裡。",go:()=>{S.st.k=it[2];S.st.c=0;S.st.poly="none";setTab("struct")}}},
+  ()=>{const s=pick([["NaCl","Na⁺","Cl⁻",.102,.181,"nacl"],["MgO","Mg²⁺","O²⁻",.072,.140,"nacl"],["FeO","Fe²⁺","O²⁻",.077,.140,"nacl"],["CsCl","Cs⁺","Cl⁻",.170,.181,"cscl"],["CsI","Cs⁺","I⁻",.170,.220,"cscl"]]),a=ST[s[5]].a(s[3],s[4]);
+    return{tag:"晶格常數",num:true,q:`${s[0]} 為${ST[s[5]].name}，r(${s[1]}) = ${s[3]} nm、r(${s[2]}) = ${s[4]} nm。晶格常數 a 是多少 nm？`,ans:a,
+      sol:`${ST[s[5]].aTxt}<br>a = ${f3(a,4)} nm`,go:()=>{S.st.k=s[5];S.st.c=Math.max(0,ST[s[5]].comps.findIndex(x=>x[0]===s[0]));S.st.size="hard";S.st.poly="none";setTab("struct")}}}
+];
+function countSol(k){const keep=S.st.k;S.st.k=k;const save=S.st.c;S.st.c=0;const r=countCell();S.st.k=keep;S.st.c=save;
+  return r.map(x=>`${x[0]}：${x[2].c?x[2].c+" × ⅛":""}${x[2].e?(x[2].c?" + ":"")+x[2].e+" × ¼":""}${x[2].f?((x[2].c||x[2].e)?" + ":"")+x[2].f+" × ½":""}${x[2].i?((x[2].c||x[2].e||x[2].f)?" + ":"")+x[2].i:""} = ${ff(x[3])}`).join("<br>")}
+function newQ(){S.pr={q:pick(QT)(),tries:0,done:false,fb:""}}
+function practicePanel(){const P=S.pr,q=P.q;
+  return `<div class="pbar"><span>答對 ${score.ok} / ${score.n}</span><span>每答對一題都能累積修為</span></div>
+  <div class="quiz"><span class="qtag">${q.tag}</span><div>${q.q}</div>
+   ${q.num?`<div class="numrow"><input class="tin" id="pin" inputmode="decimal" autocomplete="off" ${P.done?"disabled":""}> nm</div>`
+     :`<div class="mcq">${q.opts.map(o=>`<label class="opt ${P.done&&o===q.ans?"right":""} ${P.done&&P.sel===o&&o!==q.ans?"wrong":""}"><input type="radio" name="po" value="${esc(o)}" ${P.done?"disabled":""} ${P.sel===o?"checked":""}> ${o}</label>`).join("")}</div>`}
+   ${P.fb}
+   <div class="qacts">${P.done?`<button class="b" id="pnext">下一題</button>`:`<button class="b" id="pchk">送出</button>`}<button class="b ghost" id="pgo">在 3D 圖中看</button></div></div>
+  <p class="note">題目隨機出：半徑比、AX 結構判斷、數晶胞、配位數、間隙位置、晶格常數。</p>`}
+function pCheck(){const P=S.pr,q=P.q;if(P.done)return;let ok;
+  if(q.num){const v=parseFloat(String($("pin").value).replace(/[^\d.eE+-]/g,""));if(!isFinite(v))return;ok=Math.abs(v-q.ans)<=q.ans*.01;P.sel=v}
+  else{const c=document.querySelector('input[name="po"]:checked');if(!c)return;P.sel=c.value;ok=c.value===q.ans}
+  P.tries++;
+  if(ok||P.tries>=2){P.done=true;score.n++;if(ok)score.ok++;saveScore();
+    if(ok&&window.GAME&&GAME.state().sid)GAME.miller(true,P.tries===1);
+    if(!ok&&window.GAME&&GAME.state().sid)GAME.wrong({id:"ce-"+q.tag+"-"+Date.now()});
+    P.fb=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"答對了！":"正確答案："+(q.num?f3(q.ans,4)+" nm":q.ans)}</b><br>${q.sol}</div>`}
+  else P.fb=`<div class="fb no">再想想看（還有一次機會）。可以按「在 3D 圖中看」找線索。</div>`;
+  renderPanel()}
+
+/* ================= 介面 ================= */
+const VT={ratio:[["auto","自動旋轉"],["dv","推導視角"],["reset","重設"]],struct:[["v100","沿 [100] 看"],["v110","沿 [110] 看"],["v111","沿 [111] 看"],["auto","自動旋轉"],["reset","重設"]]};
+function syncVtools(){const t=S.tab==="practice"?"struct":S.tab;$("vtools").innerHTML=(VT[t]||[]).map(([k,l])=>`<button class="vbtn" data-vt="${k}" ${k==="auto"?`aria-pressed="${autoRot}"`:""}>${l}</button>`).join("")}
+$("vtools").addEventListener("click",e=>{const b=e.target.closest("[data-vt]");if(!b)return;const k=b.dataset.vt;
+  if(k==="auto"){autoRot?stopAuto():startAuto();return}if(k==="reset"){resetView(true);return}if(k==="dv"){derivView();return}
+  const d={v100:[1,0,0],v110:[1,1,0],v111:[1,1,1]}[k];lookAlong(V(...d),view.r)});
+function derivView(){const C=CNS[S.ratio.cn];lookAlong(V(...C.view),view.r)}
+function resetView(anim){const st=S.tab!=="ratio",L=S.st.ext?2:1;const r=st?(L===2?7.6:4.4):(Math.max(1+S.ratio.r,1+CNS[S.ratio.cn].crit)+1)*5.4;
+  const asp=view.W/Math.max(1,view.H);const rr=r*(asp<1?1/Math.max(.5,asp):1);
+  if(anim)tweenTo(.55,1.2,rr);else{view.theta=.55;view.phi=1.2;view.r=rr}}
+function rebuild(){if(!renderer)return;readColors();clear();let info={};
+  if(S.tab==="ratio")buildRatio();else info=buildStruct();
+  flushLabels();render();return info}
+function renderPanel(){const info=S.tab==="ratio"?{}:(S._info||{});
+  $("panel").innerHTML=S.tab==="ratio"?ratioPanel():S.tab==="struct"?structPanel(info):practicePanel()}
+function refresh(keepView=true){S._info=rebuild()||{};renderPanel();if(!keepView)resetView(false);render()}
+$("panel").addEventListener("click",e=>{const t=e.target;let b;
+  if((b=t.closest("[data-cn]"))){S.ratio.cn=+b.dataset.cn;S.ratio.pre=-1;refresh();resetView(true);return}
+  if((b=t.closest("[data-cnr]"))){const n=+b.dataset.cnr,i=CNL.indexOf(n),lo=i?CNS[n].crit:0,hi=CNL[i+1]?CNS[CNL[i+1]].crit:1;S.ratio.cn=n;if(S.ratio.r<lo||S.ratio.r>=hi)S.ratio.r=+((lo+hi)/2).toFixed(3);S.ratio.pre=-1;refresh();resetView(true);return}
+  if(t.id==="dview"){derivView();return}
+  if((b=t.closest("[data-st]"))){S.st.k=b.dataset.st;S.st.c=0;S.st.poly="none";S.st.show="all";refresh();resetView(true);return}
+  for(const k of["size","show","sites"])if((b=t.closest(`[data-${k}]`))){S.st[k]=b.dataset[k];refresh();return}
+  if(t.id==="pchk"){pCheck();return}if(t.id==="pnext"){newQ();renderPanel();return}if(t.id==="pgo"){S.pr.q.go();return}});
+$("panel").addEventListener("input",e=>{const t=e.target;
+  if(t.id==="rr"){S.ratio.r=+t.value;S.ratio.pre=-1;rebuild();$("rvv").textContent=f3(S.ratio.r);$("rdyn").innerHTML=ratioDyn();return}
+  if(t.id==="op"){S.ratio.op=+t.value;rebuild();return}});
+$("panel").addEventListener("change",e=>{const t=e.target;
+  if(t.id==="pre"){const i=+t.value;S.ratio.pre=i;if(i>=0){const p=PRESETS[i];S.ratio.r=+(p[1]/p[2]).toFixed(3);S.ratio.cn=predCN(S.ratio.r)}refresh();resetView(true);return}
+  if(t.id==="comp"){S.st.c=+t.value;refresh();return}
+  if(t.id==="poly"){S.st.poly=t.value;refresh();return}
+  if(t.id==="clip"||t.id==="ext"||t.id==="bonds"){S.st[t.id]=t.checked;refresh();if(t.id==="ext")resetView(true);return}});
+$("panel").addEventListener("keydown",e=>{if(e.target.id==="pin"&&e.key==="Enter"){e.preventDefault();pCheck()}});
+const HASH={ratio:["ratio"],practice:["practice"],nacl:["struct","nacl"],cscl:["struct","cscl"],zns:["struct","zns"],caf2:["struct","caf2"],perov:["struct","perov"],sites:["struct","sites"],struct:["struct"]};
+function setTab(t){S.tab=t;try{history.replaceState(null,"","#"+(t==="struct"?S.st.k:t))}catch(e){}
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));stopAuto();
+  if(t==="practice"&&!S.pr.q)newQ();
+  syncVtools();if(renderer)resize();S._info=rebuild()||{};renderPanel();resetView(false);render()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>rebuild());
+init3D();
+{const h=(location.hash||"").slice(1),m=HASH[h]||["ratio"];if(m[1])S.st.k=m[1];if(h==="practice")newQ();setTab(m[0])}
+if(window.GAME)GAME.init({mount:document.querySelector("header.top")});
+</script>
+</body>
+</html>
