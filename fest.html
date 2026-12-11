@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>渡劫前夕・期末衝刺祭｜材料科學與工程導論</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#f3f5f6;--paper:#fff;--ink:#18232b;--muted:#5b6b75;--line:#d5dde2;--accent:#b4531f;--accent-soft:#f6e4d9;--steel:#2f5d78;--steel-soft:#e1ecf2;--ok:#2c7a4b;--ok-soft:#e1f2e7;--bad:#b3261e;--bad-soft:#fbe5e3;--gold:#b8860b;
+ --f-display:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;--f-body:"Noto Sans TC","IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11181d;--paper:#18222a;--ink:#e3eaee;--muted:#93a4ae;--line:#2c3a44;--accent:#e58a52;--accent-soft:#3a2518;--steel:#7fb2d0;--steel-soft:#1c2f3b;--ok:#6cc58f;--ok-soft:#173326;--bad:#f08a80;--bad-soft:#3a1d1b;--gold:#e0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11181d;--paper:#18222a;--ink:#e3eaee;--muted:#93a4ae;--line:#2c3a44;--accent:#e58a52;--accent-soft:#3a2518;--steel:#7fb2d0;--steel-soft:#1c2f3b;--ok:#6cc58f;--ok-soft:#173326;--bad:#f08a80;--bad-soft:#3a1d1b;--gold:#e0b84a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:20px}
+.course{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;margin:4px 0}
+.back{font-size:.9rem;color:var(--steel)}
+h2{font-family:var(--f-display);font-size:1.25rem;margin:24px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.muted{color:var(--muted);font-size:.9rem}
+.b{font:inherit;font-size:.92rem;font-weight:600;padding:7px 16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:6px;cursor:pointer}
+.b.ghost{background:transparent;color:var(--ink)}.b.acc{background:var(--accent);border-color:var(--accent)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+input,textarea{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-width:0}
+input:focus,textarea:focus{outline:2px solid var(--steel);border-color:var(--steel)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-right:6px}
+.tag.tq{color:var(--steel)}.tag.ts{color:var(--accent)}
+.stat{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+.q .no{font-family:var(--f-mono);font-weight:700;color:var(--accent);margin-right:6px}
+.q p{margin:0 0 10px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;cursor:pointer}
+.opt:hover{background:var(--steel-soft)}
+.opt input{margin-top:6px}
+.unit{margin-left:6px;color:var(--muted)}
+.fmt{font-size:.8rem;color:var(--muted);margin-top:4px}
+.res{margin-top:10px;padding:10px 12px;border-radius:6px;font-size:.92rem;white-space:pre-line}
+.res.ok{background:var(--ok-soft)}.res.bad{background:var(--bad-soft)}
+.res b{display:block}
+.timer{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:0 0 8px 8px;display:flex;justify-content:space-between;font-family:var(--f-mono)}
+.timer.low{background:var(--bad)}
+.score{font-family:var(--f-display);font-size:2.6rem;font-weight:900;line-height:1}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.role{border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:var(--paper);text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.role:hover,.role.on{border-color:var(--accent)}
+.role .ic{font-size:2rem}
+.map{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.node{padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);font-size:.82rem}
+.node.done{background:var(--ok-soft);border-color:var(--ok)}.node.cur{background:var(--accent);border-color:var(--accent);color:#fff}
+.story{background:var(--steel-soft);border-left:4px solid var(--steel);padding:12px 14px;border-radius:6px;margin:10px 0}
+.story .who{font-weight:700;color:var(--steel)}
+.hp{height:16px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#7b1fa2,var(--bad));transition:width 1s}
+.treasure{text-align:center;padding:24px 16px}
+.treasure .big{font-size:4rem;line-height:1.2}
+.tier{display:inline-block;padding:2px 14px;border-radius:999px;font-weight:700;color:#fff}
+.t-傳說{background:linear-gradient(90deg,#b8860b,#e0b84a)}.t-史詩{background:#7b1fa2}.t-稀有{background:#2f5d78}.t-普通{background:#6b7a84}
+.err{color:var(--bad);font-weight:600}
+.coll{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.slot{border:1.5px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:.85rem}
+.slot.has{border-style:solid;border-color:var(--gold);background:var(--accent-soft)}
+.slot .sic{font-size:1.6rem;line-height:1.3}.slot .sn{font-weight:700}
+.slot .sd{color:var(--muted);font-size:.8rem}
+.role .rt{font-weight:700;color:var(--accent);margin:4px 0}
+.role:disabled{opacity:.5;cursor:not-allowed}
+.hide{display:none!important}
+</style>
+<style>
+.hero{position:relative;overflow:hidden;border-radius:14px;padding:22px 20px;margin:0 0 14px;color:#fff;background:radial-gradient(120% 140% at 85% -10%,#ffcf5a 0,#e2551d 32%,#7b1fa2 70%,#2a0f45 100%)}
+.hero h2{margin:0;padding-right:60px;font-size:clamp(1.4rem,4.5vw,2rem);font-weight:900;letter-spacing:.02em}
+.hero p{margin:6px 0 0;opacity:.95}
+.hero .cd{display:inline-flex;gap:6px;align-items:baseline;margin-top:10px;background:rgba(0,0,0,.28);padding:6px 12px;border-radius:999px;font-weight:700}
+.hero .cd b{font-family:var(--f-mono);font-size:1.5rem}
+.hero .bolt{position:absolute;right:14px;top:6px;font-size:3.6rem;opacity:.85;animation:fl 2.6s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+.note{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:.92rem}
+.wallet{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font-size:.9rem;white-space:nowrap}
+.chip b{font-family:var(--f-mono)}
+.chip.big{border-color:var(--gold);font-size:1.02rem}
+.chip.gr{border-color:var(--accent);background:var(--accent-soft)}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--line);margin:16px 0 4px;scrollbar-width:none}
+.tabs button{font:inherit;font-weight:700;font-size:.93rem;padding:8px 12px;border:none;background:none;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs .dot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.72rem;margin-left:4px;padding:0 4px}
+.qtag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:4px;padding:0 6px;margin-right:6px;background:var(--steel-soft);color:var(--steel)}
+.qtag.re{background:var(--bad-soft);color:var(--bad)}
+.rounds{display:flex;gap:6px;margin:8px 0}
+.rounds span{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}
+.rounds span.d{background:var(--ok);border-color:var(--ok);color:#fff}
+.gain{font-family:var(--f-mono);font-size:.92rem;line-height:1.9}
+.gain .tot{font-size:1.4rem;font-weight:700;color:var(--gold)}
+/* 風火輪 */
+.wheelbox{position:relative;width:min(340px,86vw);margin:10px auto}
+.wheelbox svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+#wg{transform-origin:200px 200px;transition:transform 4.2s cubic-bezier(.12,.72,.08,1)}
+.pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:2rem;line-height:1;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.wheelbox .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a21a 60%,#8a5a00);color:#4a2c00;font:inherit;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.wheelbox .hub:disabled{filter:grayscale(.7);cursor:not-allowed}
+.center{text-align:center}
+/* 抽獎 */
+.ptab{width:100%;border-collapse:collapse;font-size:.9rem}
+.ptab th,.ptab td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+.ptab td.n{font-family:var(--f-mono);white-space:nowrap;text-align:right}
+.tier{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:700;color:#fff;font-size:.8rem;white-space:nowrap}
+.t-傳說{background:linear-gradient(90deg,#b8860b,#e0b84a)}.t-史詩{background:#7b1fa2}.t-稀有{background:#2f5d78}.t-普通{background:#6b7a84}.t-搞笑{background:#c2185b}
+.pity{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0}
+.pity i{display:block;height:100%;background:linear-gradient(90deg,#2f5d78,#7b1fa2)}
+.cards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:16px 0}
+.card3{width:150px;height:210px;perspective:900px;cursor:pointer}
+.card3 .in{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.card3.open .in{transform:rotateY(180deg)}
+.card3 .f,.card3 .b2{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center}
+.card3 .b2{background:repeating-linear-gradient(45deg,#3b1a5a,#3b1a5a 8px,#4b2470 8px,#4b2470 16px);color:#ffd76a;font-size:2.4rem;border:3px solid #e0b84a}
+.card3 .f{transform:rotateY(180deg);background:var(--paper);border:3px solid var(--line)}
+.card3 .f .ic{font-size:2.6rem;line-height:1.2}.card3 .f .nm{font-weight:800;margin:6px 0 2px;line-height:1.3}.card3 .f .ds{font-size:.75rem;color:var(--muted);line-height:1.35}
+.card3.tl .f{border-color:#e0b84a;box-shadow:0 0 22px #ffcf5a}.card3.te .f{border-color:#7b1fa2;box-shadow:0 0 14px #b062d6}.card3.tr .f{border-color:#2f5d78}.card3.tj .f{border-color:#c2185b}
+.boom{position:fixed;pointer-events:none;font-size:1.8rem;z-index:99;animation:boom 1.8s ease-out forwards}
+@keyframes boom{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(var(--r));opacity:0}}
+/* 魔王 */
+.boss{text-align:center;padding:18px 14px;border-radius:14px;background:linear-gradient(180deg,#1b1030,#3a1450 60%,#5a1a3a);color:#f3e6ff;position:relative;overflow:hidden}
+.boss .face{font-size:5rem;line-height:1.1;animation:shake 3s ease-in-out infinite}
+.boss.down .face{animation:none;filter:grayscale(1);opacity:.6}
+@keyframes shake{0%,90%,100%{transform:translate(0)}92%{transform:translate(-4px,2px)}94%{transform:translate(4px,-2px)}96%{transform:translate(-3px,0)}}
+.boss h3{margin:4px 0;font-size:1.3rem}
+.bhp{height:22px;border-radius:11px;background:rgba(255,255,255,.18);overflow:hidden;margin:10px 0 4px;position:relative}
+.bhp i{display:block;height:100%;background:linear-gradient(90deg,#ff5a5a,#ffb02e);transition:width 1.2s}
+.bhp span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:.82rem;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.boss .say{font-style:italic;opacity:.9;margin:8px 0}
+.rank{width:100%;border-collapse:collapse;font-size:.92rem}
+.rank td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.rank tr.me td{background:var(--accent-soft);font-weight:700}
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.slot{border:1.5px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:.85rem}
+.slot.has{border-style:solid;border-color:#c2185b;background:var(--paper)}
+.slot .sic{font-size:1.6rem;line-height:1.3}.slot .sn{font-weight:700}.slot .sd{color:var(--muted);font-size:.78rem}
+select{font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+.hist{font-size:.85rem}.hist td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.rules h3{font-size:1.05rem;margin:16px 0 4px}.rules li{margin:3px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><p class="course">Introduction to Materials Science and Engineering</p><h1>渡劫前夕・期末衝刺祭</h1><a class="back" href="./">← 回練習簿</a></header>
+ <div class="hero"><div class="bolt">⚡</div><h2>九霄雷劫將至，諸位道友速速修煉！</h2><p id="hsub">載入中…</p><div class="cd" id="cd"></div></div>
+ <div id="who" class="card"></div>
+ <div id="wal"></div>
+ <nav class="tabs" id="tabs"></nav>
+ <main id="main"><p class="muted">載入中…</p></main>
+</div>
+<script src="game.js"></script>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxdty7M2R94i6-U_0SKF-ca8I1tQ-ROGE60gInag7uyXEYP-uLg_hzRAgEi5BRMfxsYjg/exec";
+const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function me(){const wb=ls.get("matsci-wb-v4",null),p=wb&&wb.prog||{};const o=ls.get("matsci-exam-me",{});return {sid:(p.sid||o.sid||"").trim(),sname:(p.sname||o.sname||"").trim()}}
+function whoUI(){const m=me();$("who").innerHTML=m.sid?`<div class="row"><span>道友：<b>${esc(m.sid)}</b> ${esc(m.sname)}</span><button class="b ghost" id="chg">更換</button></div>`
+ :`<div class="row"><b>請先輸入學號與姓名</b><input id="isid" placeholder="學號" style="width:9em"><input id="iname" placeholder="姓名" style="width:7em"><button class="b" id="ok">確定</button></div>`;
+ if(m.sid)$("chg").onclick=()=>{ls.set("matsci-exam-me",{});const wb=ls.get("matsci-wb-v4",null);if(wb&&wb.prog){wb.prog.sid="";wb.prog.sname="";ls.set("matsci-wb-v4",wb)}whoUI();load()};
+ else $("ok").onclick=()=>{const s=$("isid").value.trim(),n=$("iname").value.trim();if(!s||!n){alert("學號與姓名都要填");return}ls.set("matsci-exam-me",{sid:s,sname:n});const wb=ls.get("matsci-wb-v4",null);if(wb&&wb.prog&&!wb.prog.sid){wb.prog.sid=s;wb.prog.sname=n;ls.set("matsci-wb-v4",wb)}whoUI();if(window.GAME&&GAME.refreshUser)GAME.refreshUser();load()}}
+let cbn=0;function call(params){return new Promise(res=>{const cb="__fs"+(++cbn)+"_"+Date.now();const u=new URL(API);const m=me();Object.entries(Object.assign({action:"quiz",cb,u:m.sid,name:m.sname},params)).forEach(([k,v])=>u.searchParams.set(k,v));
+ const s=document.createElement("script");let done=false;const fin=v=>{if(done)return;done=true;delete window[cb];s.remove();res(v)};
+ window[cb]=t=>{let r=null;try{r=JSON.parse(t)}catch(e){}fin(r||{err:"伺服器回應格式錯誤"})};s.onerror=()=>fin({err:"連線失敗，請檢查網路後再試"});setTimeout(()=>fin({err:"連線逾時，請再試一次"}),30000);s.src=u.toString();document.head.appendChild(s)})}
+function parseNum(raw){let s=String(raw).trim().replace(/[，,\s]/g,"").replace(/[−–—]/g,"-").replace(/[×xX*]10\^?/,"e").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g,m=>m.replace(/⁻/g,"-").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)));if(/^e/i.test(s))s="1"+s;const x=Number(s);return s===""?NaN:x}
+const md=s=>{const m=String(s).match(/(\d+)-(\d+)-(\d+)/);return m?(+m[2])+"/"+(+m[3]):s};
+const WCOL=["#e2551d","#7b1fa2","#2f5d78","#b8860b","#2c7a4b","#c2185b","#5b6b75","#d48806","#1f6f8b"];
+
+let V=null,TAB=(location.hash||"#sprint").slice(1);
+const TABS=[["sprint","⚡ 每日衝刺"],["wheel","🎡 風火輪"],["draw","🧧 佛心大抽獎"],["boss","👹 討伐魔王"],["bag","🎒 戰利品"],["rule","📜 規則"]];
+function tabsUI(){const d=V&&V.me;const dot={sprint:d&&V.active&&!d.cur&&d.roundsToday<V.cfg.rounds?V.cfg.rounds-d.roundsToday:0,wheel:d?d.spins:0,draw:d?(d.free+Math.floor(d.stone/V.cfg.price)):0};
+ $("tabs").innerHTML=TABS.map(([k,t])=>`<button data-t="${k}" class="${k===TAB?"on":""}">${t}${dot[k]?`<span class="dot">${dot[k]}</span>`:""}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;history.replaceState(null,"","#"+TAB);tabsUI();show()})}
+function heroUI(){if(!V)return;const c=V.cfg,today=V.today,left=Math.round((Date.parse(c.exam)-Date.parse(today))/864e5);
+ $("hsub").innerHTML=`活動期間 ${md(c.start)}～${md(c.end)}　每天衝刺、轉風火輪、抽佛心大獎，全班合力擊退期末心魔。${V.phase==="before"?`<br><b>${md(c.start)} 正式開始！</b>${V.test?"（測試帳號可先試玩）":""}`:V.phase==="after"?"<br><b>活動已結束，祝考試順利！</b>":""}`;
+ $("cd").innerHTML=left>0?`距離期末考 <b>${left}</b> 天`:left===0?"<b>今天期末考，加油！</b>":"期末考辛苦了";}
+function walUI(){if(!V||!V.me){$("wal").innerHTML="";return}const d=V.me,c=V.cfg;
+ $("wal").innerHTML=`${c.dblNow?`<div class="note">🎆 <b>跨年後衝刺加倍中！</b>（${md(c.dblA)}～${md(c.dblB)}）衝刺靈石與魔王傷害 ×2，風火輪每天兩轉。煙火看完了，收心念書吧！</div>`:c.dblA>V.today?`<div class="note">🎆 預告：${md(c.dblA)}～${md(c.dblB)} 跨年後衝刺，靈石與魔王傷害全部 ×2！</div>`:""}
+ <div class="wallet"><span class="chip big">💎 靈石 <b id="wst">${d.stone}</b></span><span class="chip">🔥 衝刺連續 <b>${d.streak}</b> 天</span>${d.grade?`<span class="chip gr">${esc(d.grade.ic)} 已獲得 <b>期末 +${d.grade.val}</b></span>`:""}
+ <span class="chip" title="下一輪衝刺靈石 ×2">🔥 雙倍符 <b>${d.dbl}</b></span><span class="chip" title="下一輪衝刺傷害 ×3">⚡ 暴擊符 <b>${d.crit}</b></span><span class="chip">🎫 加考券 <b>${d.extra}</b></span><span class="chip">🎟️ 免費抽 <b>${d.free}</b></span></div>`}
+async function load(){const m=me();whoUI();if(!m.sid){$("main").innerHTML=`<p class="muted">輸入學號後就能參加期末衝刺祭。</p>`;$("hsub").textContent="每天衝刺、轉風火輪、抽佛心大獎，全班合力擊退期末心魔。輸入學號就能加入！";$("cd").style.display="none";V=null;walUI();tabsUI();return}
+ const r=await call({op:"fest"});if(r.err){$("main").innerHTML=`<p class="err">${esc(r.err)}</p><button class="b" onclick="load()">重試</button>`;return}
+ V=r;$("cd").style.display="";heroUI();walUI();tabsUI();show()}
+async function refresh(){const r=await call({op:"fest"});if(!r.err){V=r;walUI();tabsUI()}}
+function show(){if(!V)return;({sprint,wheel,draw,boss,bag,rule}[TAB]||sprint)()}
+const closed=()=>!V.active?`<div class="note">${V.phase==="before"?`活動 ${md(V.cfg.start)} 才開始，先看看規則和獎品吧！`:V.phase==="after"?"活動已經結束。":"老師目前暫停了活動。"}</div>`:"";
+
+/* ---------- 每日衝刺 ---------- */
+function qHTML(q,no){return `<div class="q" id="q-${q.k}"><p><span class="no">${no}</span><span class="qtag ${q.re?"re":""}">${q.re?"🔁 錯題重練":"第 "+q.ch+" 章"}</span>${esc(q.s).replace(/\n/g,"<br>")}</p>${q.t==="mc"?q.o.map((o,i)=>`<label class="opt"><input type="radio" name="r-${q.k}" value="${i}"><span>(${"ABCD"[i]}) ${esc(o)}</span></label>`).join("")
+ :`<div class="row"><input id="i-${q.k}" inputmode="decimal" autocomplete="off" style="width:12em" aria-label="答案"><span class="unit">${esc(q.u)}</span></div><div class="fmt">可輸入 0.0123、1.23e-2 或 1.23×10^-2</div>`}<div class="out"></div></div>`}
+function getAns(qs){const a={},bad=[];qs.forEach(q=>{if(q.t==="mc"){const c=document.querySelector(`input[name="r-${CSS.escape(q.k)}"]:checked`);if(c)a[q.k]=+c.value}else{const v=$("i-"+q.k).value.trim();if(v){const x=parseNum(v);if(isNaN(x))bad.push(q.k);else a[q.k]=x}}});return {a,bad}}
+function fill(qs,a){qs.forEach(q=>{if(!(q.k in a))return;if(q.t==="mc"){const c=document.querySelector(`input[name="r-${CSS.escape(q.k)}"][value="${a[q.k]}"]`);if(c)c.checked=true}else{const e=$("i-"+q.k);if(e)e.value=a[q.k]}})}
+function sprint(){const d=V.me,c=V.cfg;
+ $("main").innerHTML=`${closed()}<h2>⚡ 每日衝刺</h2><p>每天最多 ${c.rounds} 輪，每輪 5 題，題目從第 3 章（3-E 之後）、第 4 章、第 6 章、第 12 章（12-A～12-F）隨機出。以前答錯的題型會以「🔁 錯題重練」回來找你，答對靈石加倍。</p>
+ <div class="rounds">${Array.from({length:c.rounds},(_,i)=>`<span class="${i<d.roundsToday-(d.cur?1:0)?"d":""}">${i<d.roundsToday-(d.cur?1:0)?"✓":i+1}</span>`).join("")}<span style="border:none;width:auto" class="muted">今天第 ${Math.min(d.roundsToday+(d.cur?0:1),c.rounds)} 輪</span></div>
+ <div class="card"><div class="gain">答對一題 <b>+${c.per}</b> 靈石・錯題重練答對 <b>+${c.perR}</b>・全對再 <b>+5</b>・每天第一輪連續加成 <b>+2×天數</b>（最多 +10）${d.dbl>0?"<br>🔥 下一輪會自動使用<b>雙倍符</b>":""}${d.crit>0?"<br>⚡ 下一輪會自動使用<b>暴擊符</b>":""}<br>你目前有 <b>${d.wrong}</b> 個錯題題型等著重練</div></div>
+ <p><button class="b acc" id="go" ${!V.active||(!d.cur&&d.roundsToday>=c.rounds)?"disabled":""}>${d.cur?"繼續這一輪":d.roundsToday>=c.rounds?"今天的衝刺完成了，明天再來":"開始第 "+(d.roundsToday+1)+" 輪衝刺"}</button></p>
+ ${d.roundsToday>=c.rounds&&!d.cur?`<p class="muted">今天做得很好！${d.spins?"記得去轉 🎡 風火輪。":""}</p>`:""}`;
+ const g=$("go");if(g)g.onclick=startRound}
+async function startRound(){$("main").innerHTML=`<p class="muted">雷劫降下題目中…</p>`;const r=await call({op:"fest_sprint"});
+ if(r.err){$("main").innerHTML=`<p class="err">${esc(r.err)}</p><button class="b" onclick="load()">返回</button>`;return}
+ const dk="fs-draft-"+r.id;
+ $("main").innerHTML=`<div id="stg"><h2>⚡ 第 ${r.n} 輪衝刺 <span class="muted" style="font-size:.9rem">（今天共 ${r.rounds} 輪）</span></h2>${r.boost||r.dbl?`<div class="note">${r.dbl?"🎆 跨年加倍 ×2　":""}${/雙倍/.test(r.boost)?"🔥 雙倍符生效　":""}${/暴擊/.test(r.boost)?"⚡ 暴擊符生效":""}</div>`:""}
+  ${r.qs.map((q,i)=>qHTML(q,(i+1)+".")).join("")}<div class="row" style="margin-top:12px"><button class="b acc" id="sub">交卷</button><span class="muted" id="msg">不限時，可以翻講義。交卷後立刻看到詳解。</span></div></div>`;
+ fill(r.qs,ls.get(dk,{}));$("stg").addEventListener("input",()=>ls.set(dk,getAns(r.qs).a));$("stg").addEventListener("change",()=>ls.set(dk,getAns(r.qs).a));
+ let sent=false;$("sub").onclick=async()=>{if(sent)return;const {a,bad}=getAns(r.qs);if(bad.length){alert("有答案不是數字，請檢查");bad.forEach(k=>$("i-"+k).style.borderColor="var(--bad)");return}
+  const blank=r.qs.length-Object.keys(a).length;if(!confirm(blank?`還有 ${blank} 題沒作答，確定交卷？`:"確定交卷？"))return;
+  sent=true;$("sub").disabled=true;$("msg").textContent="批改中…";let res=null;
+  for(let t=0;t<3&&!(res&&res.ok);t++){res=await call({op:"fest_submit",id:r.id,ans:JSON.stringify(a)});if(res&&res.err&&/已經交卷/.test(res.err))break}
+  if(!res||res.err){sent=false;$("sub").disabled=false;$("msg").innerHTML=`<span class="err">${esc(res&&res.err||"交卷失敗")}，請再按一次</span>`;return}
+  ls.del(dk);res.res.forEach(x=>{const el=document.querySelector(`#q-${CSS.escape(x.k)} .out`);if(el)el.innerHTML=`<div class="res ${x.ok?"ok":"bad"}"><b>${x.ok?"✓ 答對":"✗ 答錯"}　正確答案：${esc(x.ans)}</b>${esc(x.sol||"")}</div>`;document.querySelectorAll(`#q-${CSS.escape(x.k)} input`).forEach(i=>i.disabled=true)});
+  if(window.GAME)res.res.forEach(x=>{if(x.ok)GAME.answer({ok:true,id:"fest:"+r.id+":"+x.k,first:true,practice:!!x.re,wasWrong:!!x.re})});
+  const p=res.parts;$("sub").remove();
+  $("msg").outerHTML=`<div class="card" style="width:100%"><div class="row"><span class="score">${res.correct}/${res.total}</span><span>題答對</span></div>
+   <div class="gain">答對 ${p.base?`+${p.base}`:"0"}${p.full?`　全對 +${p.full}`:""}${p.streak?`　連續 ${p.streakDays} 天 +${p.streak}`:""}${p.mul>1?`　×${p.mul}${p.dbl?"（跨年加倍）":""}`:""}<br>本輪得到 <span class="tot">💎 ${res.stone}</span>　對魔王造成 <b>⚔️ ${res.dmg}</b> 點傷害${p.dmul>1?`（×${p.dmul}）`:""}</div>
+   <p class="muted" style="margin:6px 0">魔王剩 ${res.boss.pct}% 血量。今天已完成 ${res.me.roundsToday}/${res.me.rounds} 輪。</p>
+   <div class="row">${res.me.roundsToday<res.me.rounds?`<button class="b acc" id="again">再來一輪</button>`:""}${res.me.spins?`<button class="b" id="tow">🎡 去轉風火輪（${res.me.spins}）</button>`:""}<button class="b ghost" id="back">回到衝刺</button></div></div>`;
+  await refresh();const ag=$("again");if(ag)ag.onclick=startRound;const tw=$("tow");if(tw)tw.onclick=()=>{TAB="wheel";tabsUI();show()};$("back").onclick=()=>show()}}
+
+/* ---------- 風火輪 ---------- */
+let rot=0;
+function wheel(){const d=V.me,L=V.wheel,n=L.length,R=180,C=200;
+ const seg=(i)=>{const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2,x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1),am=(i+.5)/n*360;
+  return `<path d="M${C},${C} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${WCOL[i%WCOL.length]}" stroke="#fff" stroke-width="2"/><text transform="rotate(${am} ${C} ${C}) translate(${C} ${C-R+46})" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-family="Noto Sans TC,sans-serif">${esc(L[i]).split(" ").map((t,j)=>`<tspan x="0" dy="${j?20:0}">${t}</tspan>`).join("")}</text>`};
+ $("main").innerHTML=`${closed()}<h2>🎡 歡樂無敵風火輪</h2><p>每天完成一輪衝刺，就能免費轉一次${V.cfg.dblNow?"（跨年加倍期間每天兩次）":""}。轉到「再轉一次」可以繼續轉！</p>
+  <div class="wheelbox"><div class="pin">🔻</div><svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="194" fill="#2a0f45"/><g id="wg" style="transform:rotate(${rot}deg)">${L.map((_,i)=>seg(i)).join("")}</g>${Array.from({length:18},(_,i)=>{const a=i/18*2*Math.PI;return `<circle cx="${(200+188*Math.cos(a)).toFixed(1)}" cy="${(200+188*Math.sin(a)).toFixed(1)}" r="4" fill="#ffd76a"/>`}).join("")}</svg><button class="hub" id="spin" ${d.spins>0&&V.active?"":"disabled"}>轉！</button></div>
+  <p class="center"><b>剩餘次數：<span id="sl">${d.spins}</span></b>${d.spins?"":d.roundsToday?"　今天轉完了，明天再來！":"　先去完成一輪 ⚡ 每日衝刺"}</p><p class="center" id="wres" style="min-height:2em;font-size:1.2rem;font-weight:700"></p>`;
+ let busy=false;$("spin").onclick=async()=>{if(busy)return;busy=true;$("spin").disabled=true;$("wres").textContent="";const r=await call({op:"fest_spin"});
+  if(r.err){$("wres").innerHTML=`<span class="err">${esc(r.err)}</span>`;busy=false;return}
+  const per=360/n,target=360-(r.idx*per+per/2)+(Math.random()-.5)*per*.6;rot=rot-(rot%360)+360*6+target;$("wg").style.transform=`rotate(${rot}deg)`;
+  setTimeout(async()=>{$("wres").innerHTML=r.eff==="搞笑"?"😵 轉到頭暈……什麼都沒有。明天再來！":`🎉 ${esc(r.label)}${r.eff==="再轉"?"！再轉一次！":r.eff==="免費抽"?"！去抽佛心大獎吧！":""}`;if(r.eff==="免費抽"||r.val>=60)burst(["🎉","✨","💎"]);
+   V.me.stone=r.me.stone;V.me.spins=r.me.spins;V.me.dbl=r.me.dbl;V.me.crit=r.me.crit;V.me.free=r.me.free;$("sl").textContent=r.me.spins;walUI();tabsUI();busy=false;$("spin").disabled=!(r.me.spins>0)},4300)}}
+
+/* ---------- 抽獎 ---------- */
+function draw(){const d=V.me,c=V.cfg,p=V.pool;const can=d.free+Math.floor(d.stone/c.price);
+ const tiers=["傳說","史詩","稀有","普通","搞笑"];const jk=p.filter(x=>x.tier==="搞笑"),jp=jk.reduce((a,x)=>a+x.pct,0);
+ $("main").innerHTML=`${closed()}<h2>🧧 老師佛心來著大抽獎</h2><p>每抽 <b>${c.price}</b> 靈石（有免費抽獎券會先用券）。最大獎：<b>期末考 +5 分</b>！</p>
+  <div class="card" id="pc"><b>保底進度</b>：已連續 ${d.sincePity} 抽沒出稀有以上，${c.pity-d.sincePity<=1?"<b>下一抽保證稀有以上！</b>":`再 ${c.pity-d.sincePity} 抽必出稀有以上`}<div class="pity"><i style="width:${Math.min(100,d.sincePity/(c.pity-1)*100)}%"></i></div>
+   ${d.grade?`<div style="margin-top:6px">你已獲得 ${esc(d.grade.ic)} <b>${esc(d.grade.name)}</b>${d.grade.val<5?"，之後抽到傳說會自動升級成 +5。":"，成績獎已經到頂，之後不會再抽到成績獎（機率自動分給其他獎品）。"}</div>`:""}</div>
+  <div class="row center" style="justify-content:center;margin:14px 0"><button class="b acc" id="d1" ${can>=1&&V.active?"":"disabled"}>抽 1 次${d.free?"（用券）":`（${c.price}）`}</button><button class="b" id="d5" ${can>=5&&V.active?"":"disabled"}>抽 5 次（${c.price*5}）</button></div>
+  <div id="cards"></div>
+  <h2>獎品與機率</h2><table class="ptab"><thead><tr><th>等級</th><th>獎品</th><th style="text-align:right">機率</th><th style="text-align:right">剩餘</th></tr></thead><tbody>
+  ${p.filter(x=>x.tier!=="搞笑").map(x=>`<tr><td><span class="tier t-${x.tier}">${x.tier}</span></td><td>${x.ic} <b>${esc(x.name)}</b><div class="muted" style="font-size:.8rem">${esc(x.desc)}</div></td><td class="n">${x.pct}%</td><td class="n">${x.stock===null?"不限":`${x.left}<span class="muted"> / ${x.stock}</span>${x.rel<x.stock?`<div class="muted" style="font-size:.72rem">本週釋出 ${x.rel}</div>`:""}`}</td></tr>`).join("")}
+  <tr><td><span class="tier t-搞笑">搞笑</span></td><td>${jk.map(x=>x.ic).join(" ")} <b>${jk.length} 種搞笑寶物</b><div class="muted" style="font-size:.8rem">偏無用，但可以收集圖鑑（看「🎒 戰利品」）。</div></td><td class="n">${Math.round(jp*10)/10}%</td><td class="n">不限</td></tr></tbody></table>
+  <p class="muted">限量獎品抽完就沒了；${p.some(x=>x.rel!==null&&x.rel<x.stock)?"限量獎品分週釋出，最後一週也還搶得到。":""}成績獎每人只算最高一件。抽獎結果由伺服器決定，老師可以在試算表查到每一筆。</p>`;
+ const go=async n=>{$("d1").disabled=$("d5").disabled=true;$("cards").innerHTML=`<p class="center muted">老師正在掏口袋…</p>`;const r=await call({op:"fest_draw",n});
+  if(r.err){$("cards").innerHTML=`<p class="err center">${esc(r.err)}</p>`;$("d1").disabled=$("d5").disabled=false;return}
+  const cls={"傳說":"tl","史詩":"te","稀有":"tr","搞笑":"tj"};
+  $("cards").innerHTML=`<div class="cards">${r.got.map((g,i)=>`<div class="card3 ${cls[g.tier]||""}" data-i="${i}"><div class="in"><div class="b2">?</div><div class="f"><span class="tier t-${g.tier}">${g.tier}${g.pity?"・保底":""}</span><div class="ic">${g.ic}</div><div class="nm">${esc(g.name)}</div><div class="ds">${esc(g.desc)}${g.upgraded?`<br><b>（由「${esc(g.upgraded)}」升級）</b>`:""}</div></div></div></div>`).join("")}</div><p class="center muted" id="tap">點卡片翻開（或等它自己翻）</p>`;
+  const flip=el=>{if(el.classList.contains("open"))return;el.classList.add("open");const g=r.got[+el.dataset.i];if(g.tier==="傳說")burst(["🏆","🎉","✨","💰","⚡"],40);else if(g.tier==="史詩")burst(["📜","✨","🎉"],18)};
+  document.querySelectorAll(".card3").forEach((el,i)=>{el.onclick=()=>flip(el);setTimeout(()=>flip(el),900+i*650)});
+  Object.assign(V.me,r.me);walUI();tabsUI();const pc=$("pc");if(pc){const c2=V.cfg,d2=V.me;pc.innerHTML=`<b>保底進度</b>：已連續 ${d2.sincePity} 抽沒出稀有以上，${c2.pity-d2.sincePity<=1?"<b>下一抽保證稀有以上！</b>":`再 ${c2.pity-d2.sincePity} 抽必出稀有以上`}<div class="pity"><i style="width:${Math.min(100,d2.sincePity/(c2.pity-1)*100)}%"></i></div>${d2.grade?`<div style="margin-top:6px">你已獲得 ${esc(d2.grade.ic)} <b>${esc(d2.grade.name)}</b></div>`:""}`}setTimeout(()=>{const t=$("tap");if(t)t.innerHTML=`<button class="b" id="again2">再抽</button>`;const a=$("again2");if(a)a.onclick=()=>{refresh().then(draw)}},900+r.got.length*650+400)};
+ $("d1").onclick=()=>go(1);$("d5").onclick=()=>go(5)}
+function burst(ems,n){n=n||14;for(let i=0;i<n;i++){const e=document.createElement("div");e.className="boom";e.textContent=ems[i%ems.length];e.style.left=(window.innerWidth/2)+"px";e.style.top=(window.innerHeight/2)+"px";e.style.setProperty("--dx",((Math.random()-.5)*window.innerWidth*.9)+"px");e.style.setProperty("--dy",((Math.random()-.6)*window.innerHeight*.8)+"px");e.style.setProperty("--r",(Math.random()*720-360)+"deg");document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}}
+
+/* ---------- 魔王 ---------- */
+function boss(){const b=V.boss,d=V.me,p=b.pct;
+ const say=b.down?"「不……不可能……你們竟然全都準備好了……」雷劫已渡！":p>75?"「哈哈哈！期末將至，你們的講義還沒翻開吧？」":p>50?"「哼，有點本事……但第 6 章的應力應變你們算得出來嗎？」":p>25?"「可惡……米勒指標、配位數……怎麼都會了！」":"「住手！再答對幾題我就要散了！」";
+ $("main").innerHTML=`<h2>👹 全班討伐：${esc(b.name)}</h2><div class="boss ${b.down?"down":""}"><div class="face">${b.down?"💥":"👹"}</div><h3>${esc(b.name)}</h3><div class="bhp"><i style="width:${p}%"></i><span>${b.left} / ${b.hp}（${p}%）</span></div><div class="say">${say}</div>
+  <div>${b.down?`🎉 <b>全班獲得：${esc(b.reward)}</b>`:`打倒牠，<b>全班獲得：${esc(b.reward)}</b>`}</div></div>
+  <div class="card"><b>怎麼打？</b>活動期間，每日衝刺答對一題扣 1 滴血（錯題重練扣 2 滴、暴擊符 ×3、跨年加倍 ×2）；小考和修仙闖關答對的題目也算傷害。<br>目前已有 <b>${b.n}</b> 位道友出手，共造成 <b>${b.dmg}</b> 點傷害。你造成 <b>${d.dmg}</b> 點${b.rank?`，排第 <b>${b.rank}</b> 名`:""}。</div>
+  <h2>⚔️ 傷害排行榜</h2>${b.top.length?`<table class="rank"><tbody>${b.top.map((x,i)=>`<tr class="${x.me?"me":""}"><td>${["🥇","🥈","🥉"][i]||i+1}</td><td>${esc(x.name)}</td><td style="text-align:right;font-family:var(--f-mono)">${x.dmg}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">還沒有人出手，你來當第一刀！</p>`}`}
+
+/* ---------- 戰利品 ---------- */
+function bag(){const d=V.me,c=V.cfg,qz=V.quizzes||[];
+ $("main").innerHTML=`<h2>🎒 我的戰利品</h2><div class="card">${d.grade?`<div style="font-size:1.1rem">${esc(d.grade.ic)} <b>${esc(d.grade.name)}</b>　<span class="muted">期末考成績加分，老師的試算表已自動記錄</span></div>`:`<div class="muted">還沒有抽到成績獎。繼續衝刺、繼續抽！</div>`}
+  <div class="gain" style="margin-top:8px">累計得到 💎 ${d.earned}・衝刺 ${d.days} 天 ${d.rounds} 輪・答對 ${d.correct} 題・修正錯題 ${d.fixed} 個・抽獎 ${d.draws} 次</div></div>
+  <h2>🎫 使用小考加考券</h2>${d.extra>0?`<div class="card"><p style="margin-top:0">你有 <b>${d.extra}</b> 張。選一份小考（闖關要選門派），就能多一次作答機會；每份最多加考 ${c.maxExtra} 次。</p>
+   <div class="row"><select id="uq">${qz.map(q=>`<option value="${q.code}">${esc(q.name)}</option>`).join("")}</select><select id="ur" class="hide"></select><button class="b acc" id="use">使用</button></div><p id="umsg"></p></div>`:`<p class="muted">目前沒有加考券（佛心大抽獎的稀有獎）。</p>`}
+  <h2>😂 搞笑寶物圖鑑（${V.coll.filter(x=>x.n).length}/${V.coll.length}）</h2><div class="coll">${V.coll.map(x=>`<div class="slot ${x.n?"has":""}"><div class="sic">${x.n?x.ic:"❔"}</div><div class="sn">${x.n?esc(x.name):"？？？"}${x.n>1?` ×${x.n}`:""}</div><div class="sd">${x.n?esc(x.desc):"還沒抽到"}</div></div>`).join("")}</div>
+  <h2>📜 最近紀錄</h2>${V.hist.length?`<table class="hist">${V.hist.map(h=>`<tr><td class="muted">${new Date(h.t).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(h.type)}</td><td>${esc(h.ic)} ${esc(h.label)}</td><td style="text-align:right;font-family:var(--f-mono)">${h.delta?(h.delta>0?"+":"")+h.delta:""}</td></tr>`).join("")}</table>`:`<p class="muted">還沒有紀錄。</p>`}`;
+ if(d.extra>0){const uq=$("uq"),ur=$("ur");const upd=()=>{const q=qz.find(x=>x.code===uq.value);if(q&&q.roles){ur.classList.remove("hide");ur.innerHTML=q.roles.map(r=>`<option value="${r.key}">${r.ic} ${esc(r.name)}</option>`).join("")}else ur.classList.add("hide")};uq.onchange=upd;upd();
+  $("use").onclick=async()=>{const q=qz.find(x=>x.code===uq.value);if(!confirm(`把一張加考券用在「${q.name}」${q.roles?"（"+ur.options[ur.selectedIndex].text+"）":""}？`))return;$("use").disabled=true;
+   const r=await call({op:"fest_use",code:uq.value,role:q.roles?ur.value:""});$("use").disabled=false;$("umsg").innerHTML=r.err?`<span class="err">${esc(r.err)}</span>`:`✅ ${esc(r.msg)}。<a href="exam.html?ch=${q.ch}">前往作答 →</a>`;if(!r.err){V.me.extra=r.me.extra;walUI();setTimeout(bag,2500)}}}}
+
+/* ---------- 規則 ---------- */
+function rule(){const c=V.cfg,b=V.boss;
+ $("main").innerHTML=`<div class="rules"><h2>📜 期末衝刺祭規則</h2>
+ <h3>活動時間</h3><ul><li>${md(c.start)}～${md(c.end)}，期末考 ${md(c.exam)}。</li><li>🎆 ${md(c.dblA)}～${md(c.dblB)} 跨年後衝刺：衝刺靈石、魔王傷害 ×2，風火輪每天兩轉。</li></ul>
+ <h3>💎 靈石怎麼來（只能靠念書）</h3><ul><li>每日衝刺：每天最多 ${c.rounds} 輪、每輪 5 題。答對 +${c.per}，錯題重練答對 +${c.perR}，全對 +5，每天第一輪連續加成 +2×連續天數（最多 +10）。</li>
+  <li>活動期間完成小考或修仙闖關：每 5 分換 1 靈石（考 80 分得 16 靈石）。</li><li>風火輪、抽獎的靈石回饋。</li><li>靈石是另外發的，<b>抽獎花靈石不會扣你的修為與經驗值</b>，平時成績不受影響。</li></ul>
+ <h3>🎡 風火輪</h3><ul><li>每天完成一輪衝刺可以免費轉一次。可能轉到靈石、雙倍符、暴擊符、免費抽獎券或再轉一次。</li></ul>
+ <h3>🧧 佛心大抽獎</h3><ul><li>每抽 ${c.price} 靈石。連續 ${c.pity} 抽沒出稀有以上，第 ${c.pity} 抽保證稀有以上。</li><li>成績獎每人只算最高一件：已有 +2 的人抽到傳說會升級成 +5（+2 名額還給獎池）；已有 +5 的人不會再抽到成績獎。</li><li>限量獎品分週釋出、抽完為止。</li><li>小考加考券：任選一份小考或闖關的一個門派多一次作答機會，成績照樣取最高。</li></ul>
+ <h3>👹 全班討伐魔王</h3><ul><li>魔王血量 ${b.hp}。衝刺答對一題扣 1 滴（錯題重練 2 滴）；活動期間小考、闖關答對的題目也算。</li><li>打倒魔王：<b>${esc(b.reward)}</b>。</li></ul>
+ <h3>⚖️ 公平原則</h3><ul><li>出題、批改、轉盤、抽獎都在伺服器進行並記錄，老師可以逐筆查核。</li><li>請用自己的學號；冒用他人學號，相關獎勵一律取消。</li></ul></div>`}
+
+if(window.GAME)GAME.init({mount:document.querySelector("header.top")});
+load();
+</script>
+</body>
+</html>
