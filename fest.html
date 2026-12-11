@@ -180,8 +180,8 @@ function heroUI(){if(!V)return;const c=V.cfg,today=V.today,left=Math.round((Date
  $("cd").innerHTML=left>0?`距離期末考 <b>${left}</b> 天`:left===0?"<b>今天期末考，加油！</b>":"期末考辛苦了";}
 function walUI(){if(!V||!V.me){$("wal").innerHTML="";return}const d=V.me,c=V.cfg;
  $("wal").innerHTML=`${c.dblNow?`<div class="note">🎆 <b>跨年後衝刺加倍中！</b>（${md(c.dblA)}～${md(c.dblB)}）衝刺靈石與魔王傷害 ×2，風火輪每天兩轉。煙火看完了，收心念書吧！</div>`:c.dblA>V.today?`<div class="note">🎆 預告：${md(c.dblA)}～${md(c.dblB)} 跨年後衝刺，靈石與魔王傷害全部 ×2！</div>`:""}
- <div class="wallet"><span class="chip big">💎 靈石 <b id="wst">${d.stone}</b></span><span class="chip">🔥 衝刺連續 <b>${d.streak}</b> 天</span>${d.grade?`<span class="chip gr">${esc(d.grade.ic)} 已獲得 <b>期末 +${d.grade.val}</b></span>`:""}
- <span class="chip" title="下一輪衝刺靈石 ×2">🔥 雙倍符 <b>${d.dbl}</b></span><span class="chip" title="下一輪衝刺傷害 ×3">⚡ 暴擊符 <b>${d.crit}</b></span><span class="chip">🎫 加考券 <b>${d.extra}</b></span><span class="chip">🎟️ 免費抽 <b>${d.free}</b></span></div>`}
+ <div class="wallet"><span class="chip big">💎 靈石 <b id="wst">${d.stone}</b></span><span class="chip">🔥 衝刺連續 <b>${d.streak}</b> 天</span>${d.bonus?`<span class="chip gr">🎓 期末加分 <b>+${d.bonus}</b></span>`:""}
+ <span class="chip" title="下一輪衝刺靈石 ×2">🔥 雙倍符 <b>${d.dbl}</b></span><span class="chip" title="下一輪衝刺傷害 ×3">⚡ 暴擊符 <b>${d.crit}</b></span><span class="chip" title="期末考 +1 分卡">🍀 +1 卡 <b>${d.cards}/${c.cardMax}</b></span><span class="chip">🎟️ 免費抽 <b>${d.free}</b></span></div>`}
 async function load(){const m=me();whoUI();if(!m.sid){$("main").innerHTML=`<p class="muted">輸入學號後就能參加期末衝刺祭。</p>`;$("hsub").textContent="每天衝刺、轉風火輪、抽佛心大獎，全班合力擊退期末心魔。輸入學號就能加入！";$("cd").style.display="none";V=null;walUI();tabsUI();return}
  const r=await call({op:"fest"});if(r.err){$("main").innerHTML=`<p class="err">${esc(r.err)}</p><button class="b" onclick="load()">重試</button>`;return}
  V=r;$("cd").style.display="";heroUI();walUI();tabsUI();show()}
@@ -238,23 +238,24 @@ function wheel(){const d=V.me,L=V.wheel,n=L.length,R=180,C=200;
 /* ---------- 抽獎 ---------- */
 function draw(){const d=V.me,c=V.cfg,p=V.pool;const can=d.free+Math.floor(d.stone/c.price);
  const tiers=["傳說","史詩","稀有","普通","搞笑"];const jk=p.filter(x=>x.tier==="搞笑"),jp=jk.reduce((a,x)=>a+x.pct,0);
- $("main").innerHTML=`${closed()}<h2>🧧 老師佛心來著大抽獎</h2><p>每抽 <b>${c.price}</b> 靈石（有免費抽獎券會先用券）。最大獎：<b>期末考 +5 分</b>！</p>
+ $("main").innerHTML=`${closed()}<h2>🧧 老師佛心來著大抽獎</h2><p>每抽 <b>${c.price}</b> 靈石（有免費抽獎券會先用券）。最大獎：<b>期末考 +5 分</b>！傳說、史詩只算最高一件，可以再加上最多 ${c.cardMax} 張「+1 分卡」，每人抽獎加分最多 ${c.bonusMax} 分。</p>
   <div class="card" id="pc"><b>保底進度</b>：已連續 ${d.sincePity} 抽沒出稀有以上，${c.pity-d.sincePity<=1?"<b>下一抽保證稀有以上！</b>":`再 ${c.pity-d.sincePity} 抽必出稀有以上`}<div class="pity"><i style="width:${Math.min(100,d.sincePity/(c.pity-1)*100)}%"></i></div>
-   ${d.grade?`<div style="margin-top:6px">你已獲得 ${esc(d.grade.ic)} <b>${esc(d.grade.name)}</b>${d.grade.val<5?"，之後抽到傳說會自動升級成 +5。":"，成績獎已經到頂，之後不會再抽到成績獎（機率自動分給其他獎品）。"}</div>`:""}</div>
+   <div style="margin-top:6px">${bonusLine(d,c)}</div></div>
   <div class="row center" style="justify-content:center;margin:14px 0"><button class="b acc" id="d1" ${can>=1&&V.active?"":"disabled"}>抽 1 次${d.free?"（用券）":`（${c.price}）`}</button><button class="b" id="d5" ${can>=5&&V.active?"":"disabled"}>抽 5 次（${c.price*5}）</button></div>
   <div id="cards"></div>
   <h2>獎品與機率</h2><table class="ptab"><thead><tr><th>等級</th><th>獎品</th><th style="text-align:right">機率</th><th style="text-align:right">剩餘</th></tr></thead><tbody>
   ${p.filter(x=>x.tier!=="搞笑").map(x=>`<tr><td><span class="tier t-${x.tier}">${x.tier}</span></td><td>${x.ic} <b>${esc(x.name)}</b><div class="muted" style="font-size:.8rem">${esc(x.desc)}</div></td><td class="n">${x.pct}%</td><td class="n">${x.stock===null?"不限":`${x.left}<span class="muted"> / ${x.stock}</span>${x.rel<x.stock?`<div class="muted" style="font-size:.72rem">本週釋出 ${x.rel}</div>`:""}`}</td></tr>`).join("")}
   <tr><td><span class="tier t-搞笑">搞笑</span></td><td>${jk.map(x=>x.ic).join(" ")} <b>${jk.length} 種搞笑寶物</b><div class="muted" style="font-size:.8rem">偏無用，但可以收集圖鑑（看「🎒 戰利品」）。</div></td><td class="n">${Math.round(jp*10)/10}%</td><td class="n">不限</td></tr></tbody></table>
-  <p class="muted">限量獎品抽完就沒了；${p.some(x=>x.rel!==null&&x.rel<x.stock)?"限量獎品分週釋出，最後一週也還搶得到。":""}成績獎每人只算最高一件。抽獎結果由伺服器決定，老師可以在試算表查到每一筆。</p>`;
+  <p class="muted">限量獎品抽完就沒了；${p.some(x=>x.rel!==null&&x.rel<x.stock)?"限量獎品分週釋出，最後一週也還搶得到。":""}傳說、史詩每人只算最高一件；+1 分卡每人最多 ${c.cardMax} 張；抽獎加分合計最多 ${c.bonusMax} 分。保底只保「稀有」等級（+1 分卡或雙倍符），不保傳說、史詩。抽獎結果由伺服器決定，老師可以在試算表查到每一筆。</p>`;
  const go=async n=>{$("d1").disabled=$("d5").disabled=true;$("cards").innerHTML=`<p class="center muted">老師正在掏口袋…</p>`;const r=await call({op:"fest_draw",n});
   if(r.err){$("cards").innerHTML=`<p class="err center">${esc(r.err)}</p>`;$("d1").disabled=$("d5").disabled=false;return}
-  const cls={"傳說":"tl","史詩":"te","稀有":"tr","搞笑":"tj"};
+  const cls={"傳說":"tl","史詩":"te","稀有":"tr","搞笑":"tj"};if(r.got.some(g=>g.eff==="加分"))setTimeout(()=>burst(["🍀","✨"],12),900);
   $("cards").innerHTML=`<div class="cards">${r.got.map((g,i)=>`<div class="card3 ${cls[g.tier]||""}" data-i="${i}"><div class="in"><div class="b2">?</div><div class="f"><span class="tier t-${g.tier}">${g.tier}${g.pity?"・保底":""}</span><div class="ic">${g.ic}</div><div class="nm">${esc(g.name)}</div><div class="ds">${esc(g.desc)}${g.upgraded?`<br><b>（由「${esc(g.upgraded)}」升級）</b>`:""}</div></div></div></div>`).join("")}</div><p class="center muted" id="tap">點卡片翻開（或等它自己翻）</p>`;
   const flip=el=>{if(el.classList.contains("open"))return;el.classList.add("open");const g=r.got[+el.dataset.i];if(g.tier==="傳說")burst(["🏆","🎉","✨","💰","⚡"],40);else if(g.tier==="史詩")burst(["📜","✨","🎉"],18)};
   document.querySelectorAll(".card3").forEach((el,i)=>{el.onclick=()=>flip(el);setTimeout(()=>flip(el),900+i*650)});
-  Object.assign(V.me,r.me);walUI();tabsUI();const pc=$("pc");if(pc){const c2=V.cfg,d2=V.me;pc.innerHTML=`<b>保底進度</b>：已連續 ${d2.sincePity} 抽沒出稀有以上，${c2.pity-d2.sincePity<=1?"<b>下一抽保證稀有以上！</b>":`再 ${c2.pity-d2.sincePity} 抽必出稀有以上`}<div class="pity"><i style="width:${Math.min(100,d2.sincePity/(c2.pity-1)*100)}%"></i></div>${d2.grade?`<div style="margin-top:6px">你已獲得 ${esc(d2.grade.ic)} <b>${esc(d2.grade.name)}</b></div>`:""}`}setTimeout(()=>{const t=$("tap");if(t)t.innerHTML=`<button class="b" id="again2">再抽</button>`;const a=$("again2");if(a)a.onclick=()=>{refresh().then(draw)}},900+r.got.length*650+400)};
+  Object.assign(V.me,r.me);walUI();tabsUI();const pc=$("pc");if(pc){const c2=V.cfg,d2=V.me;pc.innerHTML=`<b>保底進度</b>：已連續 ${d2.sincePity} 抽沒出稀有以上，${c2.pity-d2.sincePity<=1?"<b>下一抽保證稀有以上！</b>":`再 ${c2.pity-d2.sincePity} 抽必出稀有以上`}<div class="pity"><i style="width:${Math.min(100,d2.sincePity/(c2.pity-1)*100)}%"></i></div><div style="margin-top:6px">${bonusLine(d2,c2)}</div>`}setTimeout(()=>{const t=$("tap");if(t)t.innerHTML=`<button class="b" id="again2">再抽</button>`;const a=$("again2");if(a)a.onclick=()=>{refresh().then(draw)}},900+r.got.length*650+400)};
  $("d1").onclick=()=>go(1);$("d5").onclick=()=>go(5)}
+function bonusLine(d,c){return `你的抽獎期末加分：<b>+${d.bonus}</b>（${d.grade?esc(d.grade.ic)+" "+esc(d.grade.name)+"、":""}🍀 +1 卡 ${Math.min(d.cards,c.cardMax)} 張）${d.bonus>=c.bonusMax?"，已達上限 "+c.bonusMax+" 分，之後只會抽到其他獎品。":"，上限 "+c.bonusMax+" 分。"}`}
 function burst(ems,n){n=n||14;for(let i=0;i<n;i++){const e=document.createElement("div");e.className="boom";e.textContent=ems[i%ems.length];e.style.left=(window.innerWidth/2)+"px";e.style.top=(window.innerHeight/2)+"px";e.style.setProperty("--dx",((Math.random()-.5)*window.innerWidth*.9)+"px");e.style.setProperty("--dy",((Math.random()-.6)*window.innerHeight*.8)+"px");e.style.setProperty("--r",(Math.random()*720-360)+"deg");document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}}
 
 /* ---------- 魔王 ---------- */
@@ -262,15 +263,15 @@ function boss(){const b=V.boss,d=V.me,p=b.pct;
  const say=b.down?"「不……不可能……你們竟然全都準備好了……」雷劫已渡！":p>75?"「哈哈哈！期末將至，你們的講義還沒翻開吧？」":p>50?"「哼，有點本事……但第 6 章的應力應變你們算得出來嗎？」":p>25?"「可惡……米勒指標、配位數……怎麼都會了！」":"「住手！再答對幾題我就要散了！」";
  $("main").innerHTML=`<h2>👹 全班討伐：${esc(b.name)}</h2><div class="boss ${b.down?"down":""}"><div class="face">${b.down?"💥":"👹"}</div><h3>${esc(b.name)}</h3><div class="bhp"><i style="width:${p}%"></i><span>${b.left} / ${b.hp}（${p}%）</span></div><div class="say">${say}</div>
   <div>${b.down?`🎉 <b>全班獲得：${esc(b.reward)}</b>`:`打倒牠，<b>全班獲得：${esc(b.reward)}</b>`}</div></div>
-  <div class="card"><b>怎麼打？</b>活動期間，每日衝刺答對一題扣 1 滴血（錯題重練扣 2 滴、暴擊符 ×3、跨年加倍 ×2）；小考和修仙闖關答對的題目也算傷害。<br>目前已有 <b>${b.n}</b> 位道友出手，共造成 <b>${b.dmg}</b> 點傷害。你造成 <b>${d.dmg}</b> 點${b.rank?`，排第 <b>${b.rank}</b> 名`:""}。</div>
+  <div class="card"><b>怎麼打？</b>活動期間，每日衝刺答對一題扣 1 滴血（錯題重練扣 2 滴、暴擊符 ×3、跨年加倍 ×2）；小考和修仙闖關答對的題目也算傷害。<br>目前已有 <b>${b.n}</b> 位道友出手，共造成 <b>${b.dmg}</b> 點傷害。你造成 <b>${d.dmg}</b> 點${b.cap>0?`（每人最多計 ${b.cap} 點${d.dmg>=b.cap?"，你已經打滿了！去催同學一起打":""}）`:""}${b.rank?`，排第 <b>${b.rank}</b> 名`:""}。</div>
   <h2>⚔️ 傷害排行榜</h2>${b.top.length?`<table class="rank"><tbody>${b.top.map((x,i)=>`<tr class="${x.me?"me":""}"><td>${["🥇","🥈","🥉"][i]||i+1}</td><td>${esc(x.name)}</td><td style="text-align:right;font-family:var(--f-mono)">${x.dmg}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">還沒有人出手，你來當第一刀！</p>`}`}
 
 /* ---------- 戰利品 ---------- */
 function bag(){const d=V.me,c=V.cfg,qz=V.quizzes||[];
- $("main").innerHTML=`<h2>🎒 我的戰利品</h2><div class="card">${d.grade?`<div style="font-size:1.1rem">${esc(d.grade.ic)} <b>${esc(d.grade.name)}</b>　<span class="muted">期末考成績加分，老師的試算表已自動記錄</span></div>`:`<div class="muted">還沒有抽到成績獎。繼續衝刺、繼續抽！</div>`}
+ $("main").innerHTML=`<h2>🎒 我的戰利品</h2><div class="card">${d.bonus?`<div style="font-size:1.1rem">🎓 抽獎期末加分 <b>+${d.bonus}</b>　<span class="muted">${d.grade?esc(d.grade.ic)+" "+esc(d.grade.name)+"・":""}🍀 +1 卡 ${Math.min(d.cards,c.cardMax)} 張・老師的試算表已自動記錄</span></div>`:`<div class="muted">還沒有抽到期末加分。繼續衝刺、繼續抽！</div>`}
   <div class="gain" style="margin-top:8px">累計得到 💎 ${d.earned}・衝刺 ${d.days} 天 ${d.rounds} 輪・答對 ${d.correct} 題・修正錯題 ${d.fixed} 個・抽獎 ${d.draws} 次</div></div>
-  <h2>🎫 使用小考加考券</h2>${d.extra>0?`<div class="card"><p style="margin-top:0">你有 <b>${d.extra}</b> 張。選一份小考（闖關要選門派），就能多一次作答機會；每份最多加考 ${c.maxExtra} 次。</p>
-   <div class="row"><select id="uq">${qz.map(q=>`<option value="${q.code}">${esc(q.name)}</option>`).join("")}</select><select id="ur" class="hide"></select><button class="b acc" id="use">使用</button></div><p id="umsg"></p></div>`:`<p class="muted">目前沒有加考券（佛心大抽獎的稀有獎）。</p>`}
+  ${d.extra>0?`<h2>🎫 使用小考加考券</h2>`:""}${d.extra>0?`<div class="card"><p style="margin-top:0">你有 <b>${d.extra}</b> 張。選一份小考（闖關要選門派），就能多一次作答機會；每份最多加考 ${c.maxExtra} 次。</p>
+   <div class="row"><select id="uq">${qz.map(q=>`<option value="${q.code}">${esc(q.name)}</option>`).join("")}</select><select id="ur" class="hide"></select><button class="b acc" id="use">使用</button></div><p id="umsg"></p></div>`:""}
   <h2>😂 搞笑寶物圖鑑（${V.coll.filter(x=>x.n).length}/${V.coll.length}）</h2><div class="coll">${V.coll.map(x=>`<div class="slot ${x.n?"has":""}"><div class="sic">${x.n?x.ic:"❔"}</div><div class="sn">${x.n?esc(x.name):"？？？"}${x.n>1?` ×${x.n}`:""}</div><div class="sd">${x.n?esc(x.desc):"還沒抽到"}</div></div>`).join("")}</div>
   <h2>📜 最近紀錄</h2>${V.hist.length?`<table class="hist">${V.hist.map(h=>`<tr><td class="muted">${new Date(h.t).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(h.type)}</td><td>${esc(h.ic)} ${esc(h.label)}</td><td style="text-align:right;font-family:var(--f-mono)">${h.delta?(h.delta>0?"+":"")+h.delta:""}</td></tr>`).join("")}</table>`:`<p class="muted">還沒有紀錄。</p>`}`;
  if(d.extra>0){const uq=$("uq"),ur=$("ur");const upd=()=>{const q=qz.find(x=>x.code===uq.value);if(q&&q.roles){ur.classList.remove("hide");ur.innerHTML=q.roles.map(r=>`<option value="${r.key}">${r.ic} ${esc(r.name)}</option>`).join("")}else ur.classList.add("hide")};uq.onchange=upd;upd();
@@ -281,11 +282,11 @@ function bag(){const d=V.me,c=V.cfg,qz=V.quizzes||[];
 function rule(){const c=V.cfg,b=V.boss;
  $("main").innerHTML=`<div class="rules"><h2>📜 期末衝刺祭規則</h2>
  <h3>活動時間</h3><ul><li>${md(c.start)}～${md(c.end)}，期末考 ${md(c.exam)}。</li><li>🎆 ${md(c.dblA)}～${md(c.dblB)} 跨年後衝刺：衝刺靈石、魔王傷害 ×2，風火輪每天兩轉。</li></ul>
- <h3>💎 靈石怎麼來（只能靠念書）</h3><ul><li>每日衝刺：每天最多 ${c.rounds} 輪、每輪 5 題。答對 +${c.per}，錯題重練答對 +${c.perR}，全對 +5，每天第一輪連續加成 +2×連續天數（最多 +10）。</li>
+ <h3>💎 靈石怎麼來（只能靠念書）</h3><ul><li>每日衝刺：每天最多 ${c.rounds} 輪（所以每人每天能賺的靈石有上限，無法一天刷完）、每輪 5 題。答對 +${c.per}，錯題重練答對 +${c.perR}，全對 +5，每天第一輪連續加成 +2×連續天數（最多 +10）。</li>
   <li>活動期間完成小考或修仙闖關：每 5 分換 1 靈石（考 80 分得 16 靈石）。</li><li>風火輪、抽獎的靈石回饋。</li><li>靈石是另外發的，<b>抽獎花靈石不會扣你的修為與經驗值</b>，平時成績不受影響。</li></ul>
  <h3>🎡 風火輪</h3><ul><li>每天完成一輪衝刺可以免費轉一次。可能轉到靈石、雙倍符、暴擊符、免費抽獎券或再轉一次。</li></ul>
- <h3>🧧 佛心大抽獎</h3><ul><li>每抽 ${c.price} 靈石。連續 ${c.pity} 抽沒出稀有以上，第 ${c.pity} 抽保證稀有以上。</li><li>成績獎每人只算最高一件：已有 +2 的人抽到傳說會升級成 +5（+2 名額還給獎池）；已有 +5 的人不會再抽到成績獎。</li><li>限量獎品分週釋出、抽完為止。</li><li>小考加考券：任選一份小考或闖關的一個門派多一次作答機會，成績照樣取最高。</li></ul>
- <h3>👹 全班討伐魔王</h3><ul><li>魔王血量 ${b.hp}。衝刺答對一題扣 1 滴（錯題重練 2 滴）；活動期間小考、闖關答對的題目也算。</li><li>打倒魔王：<b>${esc(b.reward)}</b>。</li></ul>
+ <h3>🧧 佛心大抽獎</h3><ul><li>每抽 ${c.price} 靈石。連續 ${c.pity} 抽沒出稀有以上，第 ${c.pity} 抽保證稀有以上。</li><li>傳說（+5）、史詩（+3）每人只算最高一件：已有 +3 的人抽到傳說會升級成 +5（+3 名額還給獎池）。</li><li>🍀 期末考 +1 分卡可以和傳說、史詩合併計算，每人最多 ${c.cardMax} 張。</li><li>每人抽獎加分合計最多 ${c.bonusMax} 分，到上限後只會抽到其他獎品。</li><li>保底只保稀有（+1 分卡或雙倍符），不保傳說、史詩。限量獎品分週釋出、抽完為止。</li></ul>
+ <h3>👹 全班討伐魔王</h3><ul><li>魔王血量 ${b.hp}。衝刺答對一題扣 1 滴（錯題重練 2 滴）；活動期間小考、闖關答對的題目也算。</li>${b.cap>0?`<li>每人對魔王的傷害最多算 ${b.cap} 點，要靠全班一起才打得倒，不是少數人刷就能過。</li>`:""}<li>打倒魔王：<b>${esc(b.reward)}</b>。</li></ul>
  <h3>⚖️ 公平原則</h3><ul><li>出題、批改、轉盤、抽獎都在伺服器進行並記錄，老師可以逐筆查核。</li><li>請用自己的學號；冒用他人學號，相關獎勵一律取消。</li></ul></div>`}
 
 if(window.GAME)GAME.init({mount:document.querySelector("header.top")});
