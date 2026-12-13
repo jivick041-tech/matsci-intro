@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>差排與布格向量 互動教具</title>
+<meta name="description" content="明志科技大學材料工程系 黃裕清老師｜布格迴路、刃差排與螺旋差排 3D、混合差排、差排滑移的互動教具">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 3D viewer (left) + control panel (right), stacked on phones; proof tab is a single reading column */
+:root{
+  --bg:#f3f5f6; --paper:#ffffff; --ink:#18232b; --muted:#5b6b75; --line:#d5dde2;
+  --accent:#b4531f; --accent-soft:#f6e4d9; --steel:#2f5d78; --steel-soft:#e1ecf2;
+  --ok:#2c7a4b; --ok-soft:#e1f2e7; --bad:#b3261e; --bad-soft:#fbe5e3;
+  --f-display:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11181d; --paper:#18222a; --ink:#e3eaee; --muted:#93a4ae; --line:#2c3a44;
+  --accent:#e58a52; --accent-soft:#3a2518; --steel:#7fb2d0; --steel-soft:#1c2f3b;
+  --ok:#6cc58f; --ok-soft:#173326; --bad:#f08a80; --bad-soft:#3a1d1b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181d; --paper:#18222a; --ink:#e3eaee; --muted:#93a4ae; --line:#2c3a44;
+  --accent:#e58a52; --accent-soft:#3a2518; --steel:#7fb2d0; --steel-soft:#1c2f3b;
+  --ok:#6cc58f; --ok-soft:#173326; --bad:#f08a80; --bad-soft:#3a1d1b; color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding-block:20px 56px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:14px;display:grid;gap:2px}
+.back{font-size:.88rem;color:var(--steel);text-decoration:none;width:max-content}
+.back:hover{text-decoration:underline}
+.course{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:6px 0 0}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;margin:2px 0;text-wrap:balance}
+.byline{font-size:.88rem;color:var(--muted)}
+.byline b{color:var(--ink)}
+nav.tabs{display:flex;gap:0;margin:16px 0 14px;border:1.5px solid var(--ink);width:max-content;max-width:100%;overflow-x:auto}
+nav.tabs button{all:unset;cursor:pointer;padding:7px 14px;font-size:.92rem;font-weight:500;white-space:nowrap;border-right:1px solid var(--line)}
+nav.tabs button:last-child{border-right:0}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
+.viewer{position:relative;height:min(74vh,660px);min-height:380px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font:600 12.5px/1.25 var(--f-mono);color:var(--ink);background:color-mix(in srgb,var(--paper) 78%,transparent);padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb.ac{color:var(--accent)} .lb.st{color:var(--steel)} .lb.ok{color:var(--ok)} .lb.mu{color:var(--muted);font-weight:400}
+.lb.big{font-size:15px}
+.vtools{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 16px)}
+.vbtn{all:unset;cursor:pointer;font-size:.8rem;padding:3px 10px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
+.vbtn:hover{border-color:var(--steel)}
+.vbtn[aria-pressed="true"]{background:var(--steel);border-color:var(--steel);color:var(--paper)}
+.vbtn:focus-visible{outline:2px solid var(--accent)}
+.hint{position:absolute;right:8px;bottom:6px;font-size:.74rem;color:var(--muted);pointer-events:none}
+.nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted)}
+
+.panel{background:var(--paper);border:1px solid var(--line);padding:14px 16px;display:grid;gap:14px;min-width:0}
+.ph{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);max-width:100%;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;font-size:.84rem;padding:4px 11px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible{outline:2px solid var(--accent)}
+.bigidx{font-family:var(--f-mono);font-weight:600;font-size:2rem;color:var(--accent);line-height:1.2;font-variant-numeric:tabular-nums}
+.bigidx.st{color:var(--steel)}
+.ob{text-decoration:overline;text-decoration-thickness:1.5px}
+.stps{display:flex;flex-wrap:wrap;gap:8px 14px}
+.stp{display:flex;align-items:center;gap:4px}
+.stp .sl{font-family:var(--f-mono);font-size:.9rem;color:var(--muted);width:1.1em;text-align:right}
+.sb{all:unset;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);font-size:1.05rem;background:var(--bg)}
+.sb:hover{border-color:var(--steel)}
+.sb:focus-visible{outline:2px solid var(--accent)}
+.sv{font-family:var(--f-mono);font-weight:600;font-size:1.15rem;min-width:2em;text-align:center}
+.sv.auto{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:.85rem;padding:2px 9px;border:1px solid var(--line);background:var(--bg)}
+.chip:hover{border-color:var(--steel)}
+.chip:focus-visible{outline:2px solid var(--accent)}
+.tgs{display:grid;gap:6px}
+.tg{display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}
+.tg input{accent-color:var(--accent);width:16px;height:16px}
+.selrow{display:flex;align-items:center;gap:8px;font-size:.9rem}
+select,.tin{font:inherit;font-size:.92rem;padding:4px 8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.tin{font-family:var(--f-mono);width:6.5em}
+.tin:focus,select:focus{outline:none;border-color:var(--accent)}
+.introw{display:grid;grid-template-columns:auto auto auto;gap:6px 10px;align-items:center;justify-content:start}
+.introw label{font-family:var(--f-mono);font-size:.88rem;color:var(--muted)}
+.steps{background:var(--steel-soft);padding:12px 14px;font-size:.9rem;line-height:1.65}
+.steps ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.steps b{color:var(--steel)}
+.mono{font-family:var(--f-mono)}
+.note{font-size:.84rem;color:var(--muted);margin:0}
+.warn{background:var(--bad-soft);border-left:3px solid var(--bad);padding:8px 12px;font-size:.88rem}
+.quiz{border:1.5px solid var(--accent);padding:12px 14px;display:grid;gap:10px}
+.qacts{display:flex;flex-wrap:wrap;gap:8px}
+.b{all:unset;cursor:pointer;font-size:.86rem;font-weight:500;padding:5px 14px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)}
+.b.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fb{padding:8px 12px;font-size:.9rem}
+.fb.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.fb.no{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.score{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+
+.pchip{all:unset;cursor:pointer;font-size:.86rem;padding:3px 12px;border:1.5px solid var(--line);background:var(--bg)}
+.pchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.pchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pbar{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.82rem;color:var(--muted);margin-bottom:-8px}
+.pprog{height:4px;background:var(--line)}.pprog i{display:block;height:100%;background:var(--accent)}
+.qtag{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;color:var(--accent);border:1px solid var(--accent);padding:0 8px;width:max-content}
+.numrow{display:flex;align-items:center;gap:8px;font-family:var(--f-mono)}
+.numrow .tin{width:9em;font-size:1.05rem}
+.steps .toolink{margin-top:10px}
+/* proof */
+.proof{max-width:780px}
+.proof h2{font-family:var(--f-display);font-weight:900;font-size:1.35rem;margin:34px 0 4px;text-wrap:balance}
+.proof h2:first-child{margin-top:6px}
+.proof .en{font-family:var(--f-display);color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.pstep{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.pstep .n{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.pstep .t{font-weight:700}
+.pstep p{margin:2px 0 0}
+.eq{font-family:var(--f-mono);font-weight:600;color:var(--steel);background:var(--steel-soft);padding:6px 10px;margin:6px 0 0;overflow-x:auto;white-space:nowrap;display:block}
+.box{background:var(--paper);border:1px solid var(--line);padding:14px;margin-top:12px}
+.box svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;color:var(--ink)}
+.readout{font-size:.9rem;line-height:1.7;margin-top:8px}
+.pv svg text{fill:currentColor;font-family:var(--f-mono);font-size:13px}
+.tbl{overflow-x:auto}
+table.cmp{border-collapse:collapse;min-width:420px;font-size:.92rem}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:6px 12px;text-align:left;font-family:var(--f-mono)}
+table.cmp thead th{font-family:var(--f-body);font-size:.8rem;color:var(--muted);border-bottom:1.5px solid var(--ink)}
+.mcq{display:grid;gap:6px;margin-top:8px}
+.opt{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);cursor:pointer;background:var(--paper)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)} .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt input{accent-color:var(--accent)}
+.toolink{display:inline-block;margin-top:8px;font-size:.88rem;color:var(--steel)}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+
+@media (max-width:880px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .viewer{height:56vh;min-height:320px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.nl{display:block;width:100%;height:auto;color:var(--ink);user-select:none}
+.nl rect{cursor:pointer}
+.nl text{fill:currentColor;font-family:var(--f-mono);font-size:11px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rv{font-family:var(--f-mono);font-weight:600;font-size:1.6rem;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.2}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:.9rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+table.cnt{border-collapse:collapse;width:100%;font-size:.84rem}
+table.cnt th,table.cnt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center;font-family:var(--f-mono)}
+table.cnt th{font-family:var(--f-body);font-weight:500;color:var(--muted);font-size:.76rem}
+table.cnt td:first-child{text-align:left}
+.shell{font-size:.88rem;line-height:1.6}
+.lb.rd{color:#d0342c}.lb.pu{color:#8a5cc8}.lb.ok{color:#2c9a5a}
+.svwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px}
+#sv{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#sv text{font-family:var(--f-mono)}
+#sv .at{cursor:pointer}
+.arrows{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px;justify-content:start}
+.arrows .sb{width:42px;height:38px;font-size:1.2rem}
+.tally{font-family:var(--f-mono);font-size:1rem;display:flex;gap:12px;flex-wrap:wrap}
+.tally b{color:var(--accent)}
+.res{padding:8px 12px;font-size:.9rem}
+.res.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.res.no{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.res.mu{background:var(--steel-soft);border-left:3px solid var(--steel)}
+.big2{font-family:var(--f-mono);font-weight:600;font-size:1.25rem}
+</style>
+<script src="game.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="./?ch=4">← 回到講義第 4 章</a>
+    <p class="course">Introduction to Materials Science and Engineering</p>
+    <h1>差排與布格向量 互動教具</h1>
+    <div class="byline">明志科技大學 材料工程系　<b>黃裕清 老師</b>　｜　對照課本 §4.5（布格向量 Burgers vector，也譯作柏格向量）</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="教具單元">
+    <button role="tab" data-tab="circuit">① 布格迴路</button>
+    <button role="tab" data-tab="d3">② 3D 刃差排／螺旋差排</button>
+    <button role="tab" data-tab="mixed">③ 混合差排</button>
+    <button role="tab" data-tab="glide">④ 差排滑移</button>
+    <button role="tab" data-tab="practice">⑤ 練習</button>
+  </nav>
+
+  <section class="stage" id="stage">
+    <div class="viewer" id="viewer">
+      <div class="svwrap" id="svwrap"><svg id="sv" role="img" aria-label="差排示意圖"></svg></div>
+      <canvas id="cv" aria-label="可旋轉的 3D 差排模型" hidden></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="vtools" id="vtools"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <footer>明志科技大學 材料工程系 黃裕清 老師｜材料科學與工程導論 互動教具・原子位置用等向彈性體的差排位移場計算（ν = 0.3），簡單立方晶格示意</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const f2=v=>(+v).toFixed(2),f3=v=>(+v).toFixed(3);
+const NU=.3,TAU=2*Math.PI;
+let COL={};
+function readColors(){COL={ink:css("--ink"),muted:css("--muted"),line:css("--line"),accent:css("--accent"),steel:css("--steel"),ok:css("--ok"),bad:css("--bad"),paper:css("--paper"),bg:css("--bg")}}
+const PURPLE="#8a5cc8",GREEN="#2c9a5a",RED="#d0342c";
+
+/* ---------- 刃差排位移場（b = 1 沿 +x，差排核心在 (x0,0)，滑移面 y = 0） ---------- */
+function edgeU(x,y,x0,k){const dx=x-x0,r2=dx*dx+y*y+.05,th=Math.atan2(y,dx);
+  return[(th+k*Math.sin(2*th)/(4*(1-NU)))/TAU,-.6*k*((1-2*NU)/(4*(1-NU))*Math.log(r2)+Math.cos(2*th)/(4*(1-NU)))/TAU]}
+/* 2D 晶格：參考位置 (i+.5, j+.5)，回傳 {ref, pos} */
+function lattice2D(NXl,NXr,NY,x0,disl,W){const A=[];
+  for(let j=-NY;j<NY;j++)for(let i=NXl;i<NXr;i++){const rx=i+.5,ry=j+.5;let px=rx,py=ry;
+    if(disl){let k=1,s=0;if(W!==undefined){const o=Math.abs(x0)-W;k=clamp(1-o/1.5,0,1);s=clamp(o/2,0,1)}
+      let [ux,uy]=edgeU(rx,ry,x0,k);if(s>0)ux=(1-s)*ux+s*(x0>0?(ry>0?.5:-.5):0);px+=ux;py+=uy}
+    A.push({i,j,rx,ry,x:px,y:py})}
+  return A}
+function nearest(A,x,y,lim){let b=-1,bd=lim*lim;for(let n=0;n<A.length;n++){const d=(A[n].x-x)**2+(A[n].y-y)**2;if(d<bd){bd=d;b=n}}return b}
+function bondsOf(A){const out=[];A.forEach((a,n)=>{for(const[dx,dy]of[[1,0],[0,1]]){const m=nearest(A,a.x+dx,a.y+dy,.62);if(m>=0)out.push([n,m])}});return out}
+const DIRS={u:[0,1,"↑"],r:[1,0,"→"],d:[0,-1,"↓"],l:[-1,0,"←"]};
+function walk(A,start,seq){const path=[start];let cur=start;for(const s of seq){const[dx,dy]=DIRS[s];const m=nearest(A,A[cur].x+dx,A[cur].y+dy,.62);if(m<0)return{path,fail:true};cur=m;path.push(cur)}return{path,fail:false}}
+
+/* ---------- 狀態 ---------- */
+const S={tab:"circuit",
+  c:{seq:[],start:null,auto:false,timer:0,msg:""},
+  d3:{type:"edge",circ:true,prog:1,timer:0},
+  mx:{a:45},
+  gl:{x0:-8,play:false,raf:0},
+  pr:{q:null,tries:0,done:false,fb:"",score:{ok:0,n:0}}};
+try{const s=JSON.parse(localStorage.getItem("disl-score")||"null");if(s)S.pr.score=s}catch(e){}
+
+/* ---------- SVG 工具 ---------- */
+const NS="http://www.w3.org/2000/svg";
+function svgArrowDefs(){return `<defs>${[["ah-ok",GREEN],["ah-ac",COL.accent],["ah-st",COL.steel],["ah-pu",PURPLE],["ah-rd",RED],["ah-ink",COL.ink]].map(([id,c])=>`<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("")}</defs>`}
+function arrowL(x1,y1,x2,y2,c,id,w=3,dash=""){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:""} marker-end="url(#${id})"/>`}
+function svgSize(){const r=$("svwrap").getBoundingClientRect();return{w:Math.max(200,r.width-16),h:Math.max(200,r.height-16)}}
+
+/* ---------- ① 布格迴路 ---------- */
+const CIRC={NXl:-6,NXr:6,NY:4};
+let LP=null,LD=null,BP=null,BD=null;
+function buildCircuitLattices(){LP=lattice2D(CIRC.NXl,CIRC.NXr,CIRC.NY,0,false);LD=lattice2D(CIRC.NXl,CIRC.NXr,CIRC.NY,0,true);BP=bondsOf(LP);BD=bondsOf(LD)}
+function idxOf(A,i,j){return A.findIndex(a=>a.i===i&&a.j===j)}
+const DEMO_IN={start:[-4,-3],seq:"uuuuuurrrrrrddddddllllll"};   /* 包住差排 */
+const DEMO_OUT={start:[1,-4],seq:"uuurrrrdddllll"};                /* 沒包住（在差排右下方） */
+function drawCircuit(){const {w,h}=svgSize();
+  const PW=(CIRC.NXr-CIRC.NXl)+1.2,PH=2*CIRC.NY+2.4;
+  const vert=w<560,sc=vert?w/PW:w/(2*PW+.6),vh=Math.min(innerHeight*.8,(vert?2*PH:PH)*sc+18);$("viewer").style.height=Math.max(300,vh).toFixed(0)+"px";
+  const W=vert?PW*sc:(2*PW+.6)*sc,H=vert?2*PH*sc:PH*sc;
+  const sv=$("sv");sv.setAttribute("viewBox",`0 0 ${W.toFixed(0)} ${H.toFixed(0)}`);
+  const panels=[{A:LP,B:BP,ox:vert?0:0,oy:0,title:"完美晶體"},{A:LD,B:BD,ox:vert?0:(PW+.6)*sc,oy:vert?PH*sc:0,title:"含刃差排（⊥）"}];
+  const st=S.c,startIJ=st.start;
+  let out=svgArrowDefs();
+  panels.forEach((P,pi)=>{const X=x=>P.ox+(x-CIRC.NXl+.6)*sc,Y=y=>P.oy+(CIRC.NY+1.5-y)*sc;
+    out+=`<text x="${P.ox+sc*.6}" y="${P.oy+sc*.75}" font-size="${(sc*.48).toFixed(1)}" font-weight="700" fill="${COL.ink}" style="font-family:var(--f-body)">${P.title}</text>`;
+    out+=P.B.map(([a,b])=>`<line x1="${X(P.A[a].x).toFixed(1)}" y1="${Y(P.A[a].y).toFixed(1)}" x2="${X(P.A[b].x).toFixed(1)}" y2="${Y(P.A[b].y).toFixed(1)}" stroke="${COL.line}" stroke-width="${(sc*.07).toFixed(1)}"/>`).join("");
+    const extra=pi===1?new Set(P.A.map((a,n)=>a.ry>0&&a.rx===-.5?n:-1).filter(n=>n>=0)):new Set();
+    out+=P.A.map((a,n)=>`<circle class="at" data-p="${pi}" data-n="${n}" cx="${X(a.x).toFixed(1)}" cy="${Y(a.y).toFixed(1)}" r="${(sc*.27).toFixed(1)}" fill="${extra.has(n)?COL.accent:COL.steel}" fill-opacity="${extra.has(n)?.95:.8}"/>`).join("");
+    if(pi===1){const cx=X(0),cy=Y(0),s=sc*.42;out+=`<g stroke="${RED}" stroke-width="${(sc*.11).toFixed(1)}" stroke-linecap="round"><line x1="${cx-s}" y1="${cy+s*.15}" x2="${cx+s}" y2="${cy+s*.15}"/><line x1="${cx}" y1="${cy+s*.15}" x2="${cx}" y2="${cy-s*1.1}"/></g>`;
+      out+=`<text x="${X(0)+sc*.6}" y="${Y(0)+sc*.25}" font-size="${(sc*.34).toFixed(1)}" fill="${RED}" stroke="${COL.paper}" stroke-width="${(sc*.12).toFixed(1)}" paint-order="stroke">差排線（垂直紙面）</text>`}
+    if(startIJ){const s0=idxOf(P.A,startIJ[0],startIJ[1]);if(s0>=0){const wk=walk(P.A,s0,st.seq);const pts=wk.path.map(n=>`${X(P.A[n].x).toFixed(1)},${Y(P.A[n].y).toFixed(1)}`);
+      out+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${PURPLE}" stroke-width="${(sc*.12).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
+      const a0=P.A[s0],e=P.A[wk.path[wk.path.length-1]];
+      out+=`<circle cx="${X(a0.x)}" cy="${Y(a0.y)}" r="${(sc*.36).toFixed(1)}" fill="none" stroke="${PURPLE}" stroke-width="${(sc*.08).toFixed(1)}"/><text x="${X(a0.x)-sc*.25}" y="${Y(a0.y)+sc*.95}" font-size="${(sc*.36).toFixed(1)}" fill="${PURPLE}" font-weight="700">S</text>`;
+      if(st.seq.length){out+=`<rect x="${X(e.x)-sc*.3}" y="${Y(e.y)-sc*.3}" width="${sc*.6}" height="${sc*.6}" fill="none" stroke="${PURPLE}" stroke-width="${(sc*.08).toFixed(1)}"/><text x="${X(e.x)+sc*.38}" y="${Y(e.y)-sc*.35}" font-size="${(sc*.36).toFixed(1)}" fill="${PURPLE}" font-weight="700">F</text>`}
+      const bal=st.seq.length&&cnt("u")===cnt("d")&&cnt("r")===cnt("l");
+      if(bal&&!wk.fail&&e!==a0&&Math.hypot(e.x-a0.x,e.y-a0.y)>.3){const yy=Y(Math.min(e.y,a0.y)-.62);out+=`<line x1="${X(e.x)}" y1="${Y(e.y)}" x2="${X(e.x)}" y2="${yy}" stroke="${GREEN}" stroke-width="1.5" stroke-dasharray="3 3"/><line x1="${X(a0.x)}" y1="${Y(a0.y)}" x2="${X(a0.x)}" y2="${yy}" stroke="${GREEN}" stroke-width="1.5" stroke-dasharray="3 3"/>`+arrowL(X(e.x),yy,X(a0.x),yy,GREEN,"ah-ok",sc*.14)+`<text x="${Math.min(X(e.x),X(a0.x))-sc*.75}" y="${yy+sc*.2}" font-size="${(sc*.55).toFixed(1)}" font-weight="700" fill="${GREEN}" stroke="${COL.paper}" stroke-width="${(sc*.12).toFixed(1)}" paint-order="stroke">b</text>`}
+      P.walk=wk;P.s0=s0}}});
+  sv.innerHTML=out;
+  return panels}
+function cnt(c){return S.c.seq.filter(x=>x===c).length}
+function circuitResult(panels){const st=S.c;if(!st.start)return`<div class="res mu">先點一個原子當起點 S（點左圖或右圖都可以），或按「自動示範」。</div>`;
+  if(!st.seq.length)return`<div class="res mu">起點已選好。用方向鍵走一圈：往上、往右、往下、往左，<b>上下步數要相同、左右步數要相同</b>。</div>`;
+  const P0=panels[0],P1=panels[1];if((P0.walk&&P0.walk.fail)||(P1.walk&&P1.walk.fail))return`<div class="res no">走到晶體邊緣了，換一個起點或少走幾步。</div>`;
+  const bal=cnt("u")===cnt("d")&&cnt("r")===cnt("l");if(!bal)return`<div class="res mu">繼續走……目前 ↑${cnt("u")} ↓${cnt("d")}、→${cnt("r")} ←${cnt("l")}，上下、左右的步數還沒相等。</div>`;
+  const e1=P1.A[P1.walk.path[P1.walk.path.length-1]],s1=P1.A[P1.s0],gap=Math.hypot(e1.x-s1.x,e1.y-s1.y),closed=gap<.3;
+  const e0=P0.A[P0.walk.path[P0.walk.path.length-1]],c0=e0===P0.A[P0.s0];
+  return `<div class="res ${closed?"ok":"no"}">完美晶體：${c0?"迴路<b>閉合</b>（終點 F 回到起點 S）。":"沒有閉合？"}<br>含差排晶體：${closed?"迴路也<b>閉合</b>，代表這個迴路<b>沒有包住差排線</b>。":`迴路<b>沒有閉合</b>，從終點 F 指向起點 S 還差 <b>1 個原子間距</b>，方向向${e1.x>s1.x?"左":"右"}。<br>這個缺口就是<b style="color:${GREEN}">布格向量 b</b>：它和滑移面平行、和差排線（垂直紙面）<b>垂直</b> → 刃差排。`}</div>`}
+function circuitPanel(){const st=S.c;
+  return `<div><p class="ph">布格迴路 Burgers circuit</p>
+  <div class="steps"><ol><li>在晶體中選一個起點 S，沿著原子一步一步走：往上 n 步、往右 m 步、往下 n 步、往左 m 步。</li><li>在<b>完美晶體</b>裡，這樣一定回到起點（迴路閉合）。</li><li>在<b>含差排</b>的晶體裡，用同樣的步數走一圈，若迴路包住了差排線，就會回不到起點。</li><li>從終點 F 指向起點 S 的那段缺口，就是<b>布格向量 b</b>（大小、方向）。</li></ol></div></div>
+  <div class="qacts"><button class="b" id="cdemo">▶ 自動示範（包住差排）</button><button class="b ghost" id="cdemo2">▶ 沒包住差排的迴路</button></div>
+  <div><p class="ph">自己走一圈</p><p class="note">先點一個原子當起點，再按方向鍵（電腦也可以用鍵盤 ↑ → ↓ ←）。兩個晶體會用<b>完全相同的步數</b>一起走。</p>
+   <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:8px"><div class="arrows"><span></span><button class="sb" data-dir="u" aria-label="上">↑</button><span></span><button class="sb" data-dir="l" aria-label="左">←</button><button class="sb" data-dir="d" aria-label="下">↓</button><button class="sb" data-dir="r" aria-label="右">→</button></div>
+   <div style="display:grid;gap:6px"><div class="tally" id="tally"></div><div class="qacts"><button class="b ghost" id="cundo">退一步</button><button class="b ghost" id="creset">清除</button></div></div></div></div>
+  <div id="cres"></div>
+  <div class="note">慣例：本教具用「終點 F → 起點 S」定義 b（FS/RH 慣例）。課本只要求知道：<b>刃差排 b ⊥ 差排線</b>、<b>螺旋差排 b ∥ 差排線</b>，|b| 等於最密方向上的原子間距。</div>`}
+function circuitDyn(){const p=drawCircuit();const t=$("tally");if(t)t.innerHTML=`<span>↑ <b>${cnt("u")}</b></span><span>→ <b>${cnt("r")}</b></span><span>↓ <b>${cnt("d")}</b></span><span>← <b>${cnt("l")}</b></span>`;const r=$("cres");if(r)r.innerHTML=circuitResult(p)}
+function stopDemo(){clearInterval(S.c.timer);S.c.timer=0;S.c.auto=false}
+function playDemo(D){stopDemo();S.c.start=D.start.slice();S.c.seq=[];S.c.auto=true;circuitDyn();const all=D.seq.split("");let k=0;
+  if(reduceMotion){S.c.seq=all;circuitDyn();return}
+  S.c.timer=setInterval(()=>{if(k>=all.length){stopDemo();return}S.c.seq.push(all[k++]);circuitDyn()},220)}
+function stepDir(d){if(S.tab!=="circuit")return;stopDemo();if(!S.c.start){S.c.start=DEMO_IN.start.slice()}S.c.seq.push(d);
+  const P=[LP,LD].map(A=>walk(A,idxOf(A,S.c.start[0],S.c.start[1]),S.c.seq));if(P.some(w=>w.fail)){S.c.seq.pop();circuitDyn();const r=$("cres");if(r)r.innerHTML=`<div class="res no">再走就走出晶體了，換個方向或換起點。</div>`;return}
+  circuitDyn();const bal=cnt("u")===cnt("d")&&cnt("r")===cnt("l");if(bal&&S.c.seq.length>=4&&window.GAME&&GAME.state().sid){const e=P[1].path[P[1].path.length-1],s=idxOf(LD,S.c.start[0],S.c.start[1]);if(Math.hypot(LD[e].x-LD[s].x,LD[e].y-LD[s].y)>.3)GAME.miller(true,false)}}
+
+/* ---------- ④ 差排滑移 ---------- */
+const GL={NXl:-6,NXr:6,NY:4,W:6};
+function drawGlide(){const {w}=svgSize(),x0=S.gl.x0;const A=lattice2D(GL.NXl,GL.NXr,GL.NY,x0,true,GL.W),B=bondsOf(A);
+  const PW=GL.NXr-GL.NXl+4,PH=2*GL.NY+4.2,sc=Math.min(w/PW,innerHeight*.7/PH),Wd=PW*sc,Hd=PH*sc;$("viewer").style.height=Math.max(280,Hd+18).toFixed(0)+"px";
+  const X=x=>(x-GL.NXl+2)*sc,Y=y=>(GL.NY+2.4-y)*sc;$("sv").setAttribute("viewBox",`0 0 ${Wd.toFixed(0)} ${Hd.toFixed(0)}`);
+  const col=Math.round(x0)-.5,inside=Math.abs(x0)<GL.W+.2;
+  let o=svgArrowDefs();
+  o+=`<line x1="${X(GL.NXl-1)}" y1="${Y(0)}" x2="${X(GL.NXr+1)}" y2="${Y(0)}" stroke="${COL.muted}" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${X(GL.NXl-1.9)}" y="${Y(0)+sc*.12}" font-size="${(sc*.3).toFixed(1)}" fill="${COL.muted}">滑移面</text>`;
+  o+=B.map(([a,b])=>`<line x1="${X(A[a].x).toFixed(1)}" y1="${Y(A[a].y).toFixed(1)}" x2="${X(A[b].x).toFixed(1)}" y2="${Y(A[b].y).toFixed(1)}" stroke="${COL.line}" stroke-width="${(sc*.07).toFixed(1)}"/>`).join("");
+  o+=A.map(a=>{const ex=inside&&a.ry>0&&a.rx===col;return `<circle cx="${X(a.x).toFixed(1)}" cy="${Y(a.y).toFixed(1)}" r="${(sc*.27).toFixed(1)}" fill="${ex?COL.accent:COL.steel}" fill-opacity="${ex?.95:.8}"/>`}).join("");
+  if(inside){const cx=X(x0),cy=Y(0),s=sc*.42;o+=`<g stroke="${RED}" stroke-width="${(sc*.11).toFixed(1)}" stroke-linecap="round"><line x1="${cx-s}" y1="${cy+s*.15}" x2="${cx+s}" y2="${cy+s*.15}"/><line x1="${cx}" y1="${cy+s*.15}" x2="${cx}" y2="${cy-s*1.1}"/></g>`}
+  const yT=Y(GL.NY+.95),yB=Y(-GL.NY-.95);o+=arrowL(X(-2.5),yT,X(2.5),yT,COL.ink,"ah-ink",sc*.1)+arrowL(X(2.5),yB,X(-2.5),yB,COL.ink,"ah-ink",sc*.1);
+  o+=`<text x="${X(2.8)}" y="${yT+sc*.15}" font-size="${(sc*.36).toFixed(1)}" fill="${COL.ink}">剪應力 τ</text><text x="${X(-5.6)}" y="${yB+sc*.15}" font-size="${(sc*.36).toFixed(1)}" fill="${COL.ink}">τ</text>`;
+  if(x0>GL.W+.5){const xr=X(GL.NXr-.5+.5)+sc*.3;o+=`<text x="${X(GL.NXr)-sc*.4}" y="${Y(GL.NY+.2)}" font-size="${(sc*.34).toFixed(1)}" fill="${GREEN}" font-weight="700">台階 = b</text>`}
+  $("sv").innerHTML=o;
+  const st=x0<-GL.W-.2?"差排還沒進入晶體（從左邊表面開始）":x0>GL.W+.2?"差排已經移出右邊表面：上半部整體往右滑移了<b>一個原子間距 b</b>，兩側表面各留下一個台階。":"差排在晶體中移動：每次只有差排線附近一排原子的鍵<b>斷開又重新接上</b>（橘色是目前多出來的半原子面）。";
+  const r=$("gres");if(r)r.innerHTML=`<div class="res ${x0>GL.W+.2?"ok":"mu"}">${st}</div>`}
+function glidePanel(){return `<div><p class="ph">差排滑移 Dislocation glide</p><div class="steps"><ol><li>在剪應力 τ 作用下，刃差排沿著滑移面一格一格往右移。</li><li>每移動一格，只要差排線附近<b>一排原子</b>的鍵斷開、再和下一排接上，不必一次切斷整個平面的鍵，所以需要的應力小很多。</li><li>差排從右邊表面離開後，上半部相對下半部滑移了 <b>b</b>，表面出現一個台階。這就是金屬<b>塑性變形</b>的機制（第 7 章）。</li><li>差排移動的方向和 b 平行（刃差排），像毛毛蟲拱起身體前進、或拉地毯上的皺摺。</li></ol></div></div>
+  <div><p class="ph">差排位置</p><input type="range" id="gx" min="-8.5" max="8.5" step=".05" value="${S.gl.x0}" aria-label="差排位置"><div class="qacts" style="margin-top:6px"><button class="b" id="gplay">${S.gl.play?"❚❚ 暫停":"▶ 播放"}</button><button class="b ghost" id="grst">回到起點</button></div></div><div id="gres"></div>`}
+function glideAnim(){cancelAnimationFrame(S.gl.raf);if(!S.gl.play)return;let last=performance.now();const step=t=>{if(!S.gl.play||S.tab!=="glide")return;const dt=Math.min(.05,(t-last)/1000);last=t;S.gl.x0+=dt*2.2;if(S.gl.x0>8.5){S.gl.x0=8.5;S.gl.play=false;const b=$("gplay");if(b)b.textContent="▶ 播放";if(window.GAME&&GAME.state().sid)GAME.miller(true,false)}const g=$("gx");if(g)g.value=S.gl.x0;drawGlide();if(S.gl.play)S.gl.raf=requestAnimationFrame(step)};S.gl.raf=requestAnimationFrame(step)}
+
+/* ---------- ③ 混合差排 ---------- */
+function drawMixed(){const {w}=svgSize(),a=S.mx.a*Math.PI/180;const PW=12.5,PH=11.5,sc=Math.min(w/PW,innerHeight*.72/PH);$("viewer").style.height=Math.max(280,PH*sc+18).toFixed(0)+"px";
+  const X=x=>(x+1.2)*sc,Y=y=>(10.6-y)*sc;$("sv").setAttribute("viewBox",`0 0 ${(PW*sc).toFixed(0)} ${(PH*sc).toFixed(0)}`);
+  const R=6.5;let o=svgArrowDefs();
+  o+=`<rect x="${X(0)}" y="${Y(10)}" width="${10*sc}" height="${10*sc}" fill="${COL.paper}" stroke="${COL.ink}" stroke-width="2"/>`;
+  o+=`<path d="M${X(0)},${Y(0)} L${X(R)},${Y(0)} A${R*sc},${R*sc} 0 0 0 ${X(0)},${Y(R)} Z" fill="${COL.steel}" fill-opacity=".14"/>`;
+  o+=`<text x="${X(.4)}" y="${Y(1.3)}" font-size="${(sc*.36).toFixed(1)}" fill="${COL.steel}">已滑移區</text><text x="${X(6.6)}" y="${Y(7.2)}" font-size="${(sc*.36).toFixed(1)}" fill="${COL.muted}">未滑移區</text>`;
+  o+=`<path d="M${X(R)},${Y(0)} A${R*sc},${R*sc} 0 0 0 ${X(0)},${Y(R)}" fill="none" stroke="${RED}" stroke-width="${(sc*.13).toFixed(1)}"/>`;
+  o+=`<text x="${X(R)-sc*.9}" y="${Y(0)+sc*.62}" font-size="${(sc*.36).toFixed(1)}" fill="${RED}" font-weight="700">B 純刃型</text><text x="${X(0)-sc*1.15}" y="${Y(R)-sc*.35}" font-size="${(sc*.36).toFixed(1)}" fill="${RED}" font-weight="700">A 純螺旋型</text>`;
+  /* 每段的 b（固定） */
+  o+=arrowL(X(7.4),Y(9),X(9.4),Y(9),GREEN,"ah-ok",sc*.12)+`<text x="${X(7.4)}" y="${Y(9)-sc*.3}" font-size="${(sc*.42).toFixed(1)}" font-weight="700" fill="${GREEN}">b（整條相同）</text>`;
+  const px=R*Math.cos(a),py=R*Math.sin(a),tx=-Math.sin(a),ty=Math.cos(a),L=2.6;
+  const cosp=Math.abs(tx),sinp=Math.abs(ty);
+  o+=arrowL(X(px),Y(py),X(px+tx*L),Y(py+ty*L),RED,"ah-rd",sc*.08,"6 4")+`<text x="${X(px+tx*L)+sc*.1}" y="${Y(py+ty*L)-sc*.15}" font-size="${(sc*.38).toFixed(1)}" fill="${RED}">t（差排線方向）</text>`;
+  o+=arrowL(X(px),Y(py),X(px+L),Y(py),GREEN,"ah-ok",sc*.12);
+  const bs=tx*1*L,bsx=tx*bs/L*1,bsy=ty*bs/L; /* b 在 t 上的投影（長度 L 代表 |b|） */
+  const projx=tx*(tx*L),projy=ty*(tx*L);
+  if(Math.abs(tx)>.03)o+=arrowL(X(px),Y(py),X(px+projx),Y(py+projy),PURPLE,"ah-pu",sc*.09);
+  if(Math.abs(ty)>.03)o+=arrowL(X(px+projx),Y(py+projy),X(px+L),Y(py),COL.accent,"ah-ac",sc*.09);
+  o+=`<circle cx="${X(px)}" cy="${Y(py)}" r="${sc*.17}" fill="${RED}"/>`;
+  $("sv").innerHTML=o;
+  const phi=Math.round(Math.acos(Math.min(1,cosp))*180/Math.PI);const kind=phi<=1?"純螺旋型（b ∥ t）":phi>=89?"純刃型（b ⊥ t）":"混合型";
+  const r=$("mres");if(r)r.innerHTML=`<div class="res ${phi<=1||phi>=89?"ok":"mu"}"><div class="big2">φ = ${phi}° → ${kind}</div>
+   <div class="kv" style="margin-top:6px"><dt style="color:${PURPLE}">螺旋分量</dt><dd class="mono">b cos φ = ${f2(cosp)} b</dd><dt style="color:${COL.accent}">刃型分量</dt><dd class="mono">b sin φ = ${f2(sinp)} b</dd></div></div>`}
+function mixedPanel(){return `<div><p class="ph">混合差排 Mixed dislocation</p><div class="steps"><ol><li>圖是滑移面的俯視圖。紅色曲線是一條彎曲的差排線，左下方是已經滑移的區域。</li><li><b style="color:${GREEN}">b 整條都一樣</b>（綠色），但差排線的方向 t 一直在轉。</li><li>差排的種類由 b 和 t 的夾角 φ 決定：φ = 0° 純螺旋（A 點），φ = 90° 純刃（B 點），中間都是混合型。</li><li>混合型可以拆成<b style="color:${PURPLE}">螺旋分量 b cos φ</b>（沿 t）和<b style="color:${COL.accent}">刃型分量 b sin φ</b>（垂直 t）。</li></ol></div></div>
+  <div><p class="ph">沿差排線移動觀察點</p><input type="range" id="ma" min="0" max="90" step="1" value="${S.mx.a}" aria-label="差排線上的位置"><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>B（刃）</span><span>A（螺旋）</span></div></div><div id="mres"></div>`}
+
+/* ---------- ② 3D ---------- */
+const HAS3D=typeof THREE!=="undefined";
+let renderer,scene,camera,dyn,labels=[],lbEls=[];const view={theta:.75,phi:1.15,r:23,target:null,W:1,H:1};let autoRot=false,rafAuto=0;
+function init3D(){if(!HAS3D||renderer)return;const cv=$("cv");
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){renderer=null;return}
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(32,1,.1,200);
+  scene.add(new THREE.AmbientLight(0xffffff,.62));const dl=new THREE.DirectionalLight(0xffffff,.62);dl.position.set(4,7,6);scene.add(dl);const d2=new THREE.DirectionalLight(0xffffff,.22);d2.position.set(-4,-2,-3);scene.add(d2);
+  dyn=new THREE.Group();scene.add(dyn);view.target=new THREE.Vector3();
+  new ResizeObserver(resize).observe($("viewer"));
+  const ptrs=new Map();let pinch=null;
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});stopAuto()});
+  cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);
+    if(ptrs.size===1){view.theta-=(e.clientX-p.x)*.009;view.phi=clamp(view.phi-(e.clientY-p.y)*.009,.05,Math.PI-.05)}
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)view.r=clamp(view.r*pinch/d,6,45);pinch=d}render()});
+  const end=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  cv.addEventListener("wheel",e=>{e.preventDefault();view.r=clamp(view.r*Math.exp(e.deltaY*.0012),6,45);render()},{passive:false})}
+function resize(){if(S.tab!=="d3"){if(S.tab==="circuit")circuitDyn();else if(S.tab==="glide")drawGlide();else if(S.tab==="mixed")drawMixed();else if(S.tab==="practice")drawPractice();return}
+  if(!renderer)return;const v=$("viewer");view.W=v.clientWidth;view.H=v.clientHeight;renderer.setSize(view.W,view.H,false);camera.aspect=view.W/Math.max(1,view.H);camera.updateProjectionMatrix();render()}
+function render(){if(!renderer||S.tab!=="d3")return;const t=view.target,rr=view.r*Math.max(1,.85/Math.max(.3,camera.aspect));
+  camera.position.set(t.x+rr*Math.sin(view.phi)*Math.sin(view.theta),t.y+rr*Math.cos(view.phi),t.z+rr*Math.sin(view.phi)*Math.cos(view.theta));camera.lookAt(t);renderer.render(scene,camera);placeLabels()}
+function placeLabels(){labels.forEach((l,i)=>{const el=lbEls[i];if(!el)return;const v=l.p.clone().project(camera);if(v.z>1){el.style.display="none";return}el.style.display="";
+  el.style.transform=`translate(${((v.x+1)/2*view.W).toFixed(1)}px,${((1-v.y)/2*view.H).toFixed(1)}px) translate(-50%,-50%)`})}
+function flushLabels(){$("labels").innerHTML=labels.map(l=>`<div class="lb ${l.cls||""}">${l.html}</div>`).join("");lbEls=[...$("labels").children]}
+function startAuto(){autoRot=true;const step=()=>{if(!autoRot)return;view.theta+=.006;render();rafAuto=requestAnimationFrame(step)};rafAuto=requestAnimationFrame(step);syncVtools()}
+function stopAuto(){if(!autoRot)return;autoRot=false;cancelAnimationFrame(rafAuto);syncVtools()}
+function tweenTo(th,ph){stopAuto();if(reduceMotion){view.theta=th;view.phi=ph;render();return}const s={th:view.theta,ph:view.phi},t0=performance.now();let d=((th-s.th)%TAU+3*Math.PI)%TAU-Math.PI;
+  const step=t=>{const k=Math.min(1,(t-t0)/480),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;view.theta=s.th+d*e;view.phi=s.ph+(ph-s.ph)*e;render();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function mat(c,op=1){return new THREE.MeshLambertMaterial({color:c,transparent:op<1,opacity:op,depthWrite:op>=.99})}
+function clear3(){dyn.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});dyn.clear();labels=[]}
+function rod(a,b,c,r=.06,op=1){const d=b.clone().sub(a),len=d.length();if(len<1e-6)return;const me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),mat(c,op));me.position.copy(a).addScaledVector(d,.5);me.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());dyn.add(me)}
+function cone(a,b,c,r=.16,h=.42){const d=b.clone().sub(a).normalize();const me=new THREE.Mesh(new THREE.ConeGeometry(r,h,16),mat(c));me.position.copy(b).addScaledVector(d,-h/2);me.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);dyn.add(me)}
+function arrow3(a,b,c,r=.07){const d=b.clone().sub(a),L=d.length();if(L<.05)return;const tip=b.clone().addScaledVector(d.normalize(),-.4);rod(a,tip,c,r);cone(a,b,c,r*2.3,.42)}
+const B3={nx:5,ny:4,nz:3};/* 範圍 i=-nx..nx-1 → x=i+.5 */
+function lattice3(type){const A=[];for(let k=-B3.nz;k<=B3.nz;k++)for(let j=-B3.ny;j<B3.ny;j++)for(let i=-B3.nx;i<B3.nx;i++){const rx=i+.5,ry=j+.5,rz=k;let x=rx,y=ry,z=rz;
+  if(type==="edge"){const[ux,uy]=edgeU(rx,ry,0,1);x+=ux;y+=uy}else{const th=Math.atan2(ry,rx);z+=th/TAU}
+  A.push({i,j,k,x,y,z})}return A}
+function near3(A,p,lim){let b=-1,bd=lim*lim;for(let n=0;n<A.length;n++){const d=(A[n].x-p[0])**2+(A[n].y-p[1])**2+(A[n].z-p[2])**2;if(d<bd){bd=d;b=n}}return b}
+const P3=a=>new THREE.Vector3(a.x,a.y,a.z);
+function build3D(){if(!renderer)return;readColors();clear3();const T=S.d3.type,A=lattice3(T);
+  const zc=0;const front=B3.nz;/* 迴路在 z = 0 這一層 */
+  const seq="uuuurrrrddddllll".split("");const s0=A.findIndex(a=>a.i===-3&&a.j===-2&&a.k===zc);
+  const path=[s0];let cur=s0;for(const s of seq){const[dx,dy]=DIRS[s];const m=near3(A,[A[cur].x+dx,A[cur].y+dy,A[cur].z],.62);if(m<0)break;cur=m;path.push(m)}
+  /* 鍵 */
+  const pos=[];A.forEach(a=>{for(const d of[[1,0,0],[0,1,0],[0,0,1]]){const m=near3(A,[a.x+d[0],a.y+d[1],a.z+d[2]],.62);if(m>=0){const b=A[m];pos.push(a.x,a.y,a.z,b.x,b.y,b.z)}}});
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));dyn.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:new THREE.Color(COL.muted),transparent:true,opacity:.55})));
+  const geo=new THREE.SphereGeometry(.2,14,10);const mS=mat(COL.steel,.95),mS2=mat("#9cc0d6",.95),mF2=mat("#9cc0d6",.18),mA=mat(COL.accent),mF=mat(COL.steel,.18),mP=mat(PURPLE);
+  const onPath=new Set(path);
+  A.forEach((a,n)=>{const extra=T==="edge"&&a.j>=0&&a.i===-1;const front2=a.k>zc&&S.d3.circ;const alt=T==="screw"&&(a.k&1);const m=onPath.has(n)&&S.d3.circ?mP:extra?mA:front2?(alt?mF2:mF):(alt?mS2:mS);const me=new THREE.Mesh(geo,m);me.position.copy(P3(a));dyn.add(me)});
+  /* 差排線 */
+  rod(new THREE.Vector3(0,0,-B3.nz-1.2),new THREE.Vector3(0,0,B3.nz+1.2),RED,.07);
+  lab(new THREE.Vector3(0,-.55,B3.nz+1.5),"差排線","rd");
+  arrow3(new THREE.Vector3(.0,0,B3.nz+1.2),new THREE.Vector3(0,0,B3.nz+2.4),RED,.05);lab(new THREE.Vector3(.5,0,B3.nz+2.5),"t","rd");
+  /* 滑移面 */
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(2*B3.nx+1,2*B3.nz+2),new THREE.MeshBasicMaterial({color:new THREE.Color(COL.steel),transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));pl.rotation.x=-Math.PI/2;dyn.add(pl);
+  if(S.d3.circ){const n=Math.max(1,Math.round(S.d3.prog*(path.length-1)));for(let q=0;q<n;q++)rod(P3(A[path[q]]),P3(A[path[q+1]]),PURPLE,.075);
+    lab(P3(A[path[0]]).add(new THREE.Vector3(-.5,-.4,0)),"S","pu big");
+    if(S.d3.prog>=1){const e=P3(A[path[path.length-1]]),s=P3(A[path[0]]);lab(e.clone().add(new THREE.Vector3(.45,.45,0)),"F","pu big");
+      if(e.distanceTo(s)>.3){arrow3(e,s,GREEN,.08);lab(e.clone().lerp(s,.5).add(new THREE.Vector3(0,-.55,.35)),T==="edge"?"b（⊥ 差排線）":"b（∥ 差排線）","ok big")}}}
+  flushLabels();render();return path}
+function lab(p,html,cls=""){labels.push({p,html,cls})}
+function d3Panel(){const T=S.d3.type;return `<div><p class="ph">選擇差排種類</p><div class="seg"><button data-t3="edge" aria-pressed="${T==="edge"}">刃差排</button><button data-t3="screw" aria-pressed="${T==="screw"}">螺旋差排</button></div></div>
+  <div class="steps">${T==="edge"?`<ol><li>上半部多插入一個半原子面（<b style="color:var(--accent)">橘色</b>），它的下緣就是<b style="color:${RED}">差排線</b>（紅色，往紙面內延伸）。</li><li>在垂直差排線的平面上走布格迴路（紫色），終點 F 回不到起點 S。</li><li>缺口 <b style="color:${GREEN}">b</b> 和差排線<b>垂直</b>，而且躺在滑移面上。</li></ol>`:`<ol><li>晶體前方上半部相對下半部被剪開、錯開一個原子距離，原子面繞著<b style="color:${RED}">差排線</b>形成<b>螺旋坡道</b>。</li><li>同樣在垂直差排線的平面上走布格迴路：走一圈回到「上一層或下一層」，沒有回到起點。</li><li>缺口 <b style="color:${GREEN}">b</b> 和差排線<b>平行</b>。</li><li>原子層用深淺兩色交替標示；在差排線附近，同一層原子被扭成螺旋狀，深淺色層錯開。</li></ol>`}</div>
+  <div class="qacts"><button class="b" id="d3play">▶ 重新走一次迴路</button><button class="b ghost" id="d3circ">${S.d3.circ?"隱藏迴路":"顯示迴路"}</button></div>
+  <div class="note">提示：按「沿差排線看」從正面看迴路最清楚；按「側面看」可以看出${T==="edge"?"多出來的半原子面":"原子面像螺旋樓梯一樣繞著差排線"}。</div>
+  <table class="cnt" style="margin-top:4px"><thead><tr><th></th><th>刃差排</th><th>螺旋差排</th></tr></thead><tbody><tr><td>b 與差排線</td><td>垂直 ⊥</td><td>平行 ∥</td></tr><tr><td>原子排列</td><td>多一個半原子面</td><td>螺旋坡道</td></tr><tr><td>符號</td><td>⊥</td><td>↻（課本用螺旋表示）</td></tr></tbody></table>`}
+function play3(){clearInterval(S.d3.timer);S.d3.circ=true;if(reduceMotion){S.d3.prog=1;build3D();return}S.d3.prog=0;const t0=performance.now();S.d3.timer=setInterval(()=>{S.d3.prog=Math.min(1,(performance.now()-t0)/3000);build3D();if(S.d3.prog>=1){clearInterval(S.d3.timer);if(window.GAME&&GAME.state().sid)GAME.miller(true,false)}},90)}
+const VT={d3:[["front","沿差排線看"],["side","側面看"],["iso","斜視"],["auto","自動旋轉"]]};
+function syncVtools(){const v=VT[S.tab]||[];$("vtools").innerHTML=v.map(([k,l])=>`<button class="vbtn" data-v="${k}" ${k==="auto"?`aria-pressed="${autoRot}"`:""}>${l}</button>`).join("");
+  $("hint").textContent=S.tab==="d3"?"拖曳旋轉・滾輪或雙指縮放":S.tab==="circuit"?"點原子設定起點":""}
+$("vtools").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;const k=b.dataset.v;
+  if(k==="auto"){autoRot?stopAuto():startAuto();return}if(k==="front")tweenTo(0,Math.PI/2);if(k==="side")tweenTo(Math.PI/2,Math.PI/2);if(k==="iso")tweenTo(.75,1.15)});
+
+/* ---------- ⑤ 練習 ---------- */
+const METALS=[["銅 Cu","FCC",.3615],["鋁 Al","FCC",.4049],["鎳 Ni","FCC",.3524],["金 Au","FCC",.4079],["α-鐵 Fe","BCC",.2866],["鉻 Cr","BCC",.2884],["鎢 W","BCC",.3165],["鉬 Mo","BCC",.3147]];
+const vstr=v=>"["+v.map(x=>x<0?`<span class="ob">${-x}</span>`:x).join(" ")+"]";
+const QT=[
+ ()=>{/* 由向量判斷種類 */const cases=[[[1,1,0],[1,-1,0],"刃差排"],[[1,0,1],[1,0,1],"螺旋差排"],[[1,1,0],[1,1,0],"螺旋差排"],[[1,-1,0],[1,1,2],"刃差排"],[[1,0,1],[1,-1,0],"混合差排"],[[0,1,1],[1,1,0],"混合差排"],[[1,1,1],[1,-1,0],"刃差排"],[[1,1,1],[1,1,1],"螺旋差排"],[[1,1,1],[1,0,0],"混合差排"]];
+   const[c0,c1,ans]=pick(cases);const dot=c0[0]*c1[0]+c0[1]*c1[1]+c0[2]*c1[2],m=Math.hypot(...c0)*Math.hypot(...c1),ang=Math.round(Math.acos(Math.abs(dot)/m)*180/Math.PI);
+   return{tag:"判斷差排種類",s:`某立方晶體中，一條差排的布格向量 b 平行於 ${vstr(c0)}，差排線方向 t 平行於 ${vstr(c1)}。這是哪一種差排？`,t:"mc",o:["刃差排","螺旋差排","混合差排"],a:["刃差排","螺旋差排","混合差排"].indexOf(ans),
+    sol:`用內積看夾角：b·t = ${dot}，|b||t| = ${f3(m)}\ncos φ = ${f3(Math.abs(dot)/m)} → φ = ${ang}°\n${ang===90?"垂直 → 刃差排":ang===0?"平行 → 螺旋差排":"不垂直也不平行 → 混合差排"}`,go:"mixed"}},
+ ()=>{const[m,st,a]=pick(METALS);const v=st==="FCC"?a*Math.SQRT2/2:a*Math.sqrt(3)/2;
+   return{tag:"計算 |b|",s:`${m} 是 ${st} 結構，晶格常數 a = ${a} nm。差排的布格向量沿最密堆積方向，大小等於該方向上的原子間距。計算 |b|。`,t:"num",u:"nm",a:v,sol:st==="FCC"?`FCC 最密方向是 ⟨110⟩（面對角線），原子沿面對角線接觸：\n|b| = a√2 / 2 = ${a} × 1.4142 / 2 = ${f3(v)} nm`:`BCC 最密方向是 ⟨111⟩（體對角線），原子沿體對角線接觸：\n|b| = a√3 / 2 = ${a} × 1.7321 / 2 = ${f3(v)} nm`}},
+ ()=>{const phi=pick([30,45,60]),b=pick([.256,.248,.286]),kind=pick(["edge","screw"]);const v=kind==="edge"?b*Math.sin(phi*Math.PI/180):b*Math.cos(phi*Math.PI/180);
+   return{tag:"混合差排的分量",s:`一段混合差排的 |b| = ${b} nm，差排線方向與 b 夾 ${phi}°。這段差排的${kind==="edge"?"刃型":"螺旋"}分量是多少？`,t:"num",u:"nm",a:v,sol:`螺旋分量沿差排線：b cos φ；刃型分量垂直差排線：b sin φ。\n${kind==="edge"?"刃型":"螺旋"}分量 = ${b} × ${kind==="edge"?"sin":"cos"} ${phi}° = ${f3(v)} nm`,go:"mixed"}},
+ ()=>pick([
+   {tag:"布格迴路",s:"在含差排的晶體中畫一個布格迴路，但迴路沒有包住任何差排線。走完一圈後會怎樣？",t:"mc",o:["回到起點，迴路閉合","差一個 b 回不到起點","差兩個 b","要看差排種類"],a:0,sol:"只有迴路包住差排線時才會出現缺口。沒包住差排的迴路，在扭曲的晶體裡仍然會閉合。按「去看看」自己試一次。",go:"circuit"},
+   {tag:"布格迴路",s:"用布格迴路找刃差排的 b，迴路缺口的方向和差排線的關係是？",t:"mc",o:["垂直","平行","夾 45°","沒有固定關係"],a:0,sol:"刃差排：b ⊥ 差排線，而且 b 躺在滑移面上（和多出來的半原子面垂直）。",go:"circuit"},
+   {tag:"布格迴路",s:"用布格迴路找螺旋差排的 b，走完一圈的終點相對起點偏移的方向是？",t:"mc",o:["沿著差排線方向（上一層或下一層）","垂直差排線、在滑移面上","垂直滑移面","沒有偏移"],a:0,sol:"螺旋差排的原子面像螺旋樓梯，繞差排線一圈會升或降一層，所以 b ∥ 差排線。",go:"d3"}]),
+ ()=>pick([
+   {tag:"b 的方向",s:"金屬中差排的布格向量通常指向哪裡？",t:"mc",o:["最密堆積方向，大小等於原子間距","晶格常數 a 的方向","與最密面垂直","任意方向"],a:0,sol:"b 沿最密堆積方向（FCC ⟨110⟩、BCC ⟨111⟩、HCP ⟨112̄0⟩），大小等於該方向的原子間距，這樣差排能量最低。"},
+   {tag:"b 的方向",s:"一條彎曲的差排從純螺旋型逐漸變成純刃型，它的布格向量會怎樣？",t:"mc",o:["沿整條差排都相同","方向跟著差排線轉動","大小逐漸變小","只在刃型部分存在"],a:0,sol:"同一條差排上 b 處處相同；改變的是差排線方向 t，也就是 b 與 t 的夾角。",go:"mixed"}]),
+ ()=>pick([
+   {tag:"差排滑移",s:"一條刃差排在剪應力作用下沿滑移面移動，最後從晶體表面離開。晶體表面會留下多大的台階？",t:"mc",o:["一個布格向量 b","半個原子間距","整個晶體高度","不會留下台階"],a:0,sol:"差排掃過整個滑移面後，上半部相對下半部滑移了 b，表面出現大小為 b 的台階。",go:"glide"},
+   {tag:"差排滑移",s:"為什麼靠差排移動造成的塑性變形，比「一次把整個平面的鍵同時切斷」需要的應力小得多？",t:"mc",o:["每次只有差排線附近一排原子的鍵斷開再重接","差排會讓金屬變軟化學性質","差排移動時溫度升高","差排把原子變小"],a:0,sol:"差排移動一格，只要差排線附近一排鍵重新排列，就像拉地毯上的皺摺或毛毛蟲前進，比整個平面同時滑移容易得多。",go:"glide"}])
+];
+function newQ(){let q=pick(QT)();if(q.t==="mc"&&q.tag!=="判斷差排種類"){q=Object.assign({},q);const idx=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);q.a=idx.indexOf(q.a);q.o=idx.map(i=>q.o[i])}S.pr.q=q;S.pr.tries=0;S.pr.done=false;S.pr.fb=""}
+function practicePanel(){const P=S.pr,q=P.q,sc=P.score;
+  return `<div class="pbar"><span>第 ${sc.n+1} 題</span><span>答對 ${sc.ok} / ${sc.n}</span></div><div class="quiz"><span class="qtag">${q.tag}</span><div>${q.s}</div>
+  ${q.t==="mc"?`<div class="mcq">${q.o.map((o,i)=>`<label class="opt ${P.done&&i===q.a?"right":""}"><input type="radio" name="pmc" value="${i}" ${P.done?"disabled":""}><span>${o}</span></label>`).join("")}</div>`:`<div class="numrow"><input class="tin" id="pin" inputmode="decimal" ${P.done?"disabled":""} aria-label="答案"><span>${q.u}</span></div>`}
+  ${P.fb}<div class="qacts">${P.done?`<button class="b" id="pnext">下一題</button>`:`<button class="b" id="pchk">檢查</button>`}${q.go?`<button class="b ghost" id="pgo">去看看 →</button>`:""}</div></div>
+  <p class="note">每題有兩次機會。答對可以累積修為（需在講義登入）。</p>`}
+function pCheck(){const P=S.pr,q=P.q;if(P.done)return;let ok;
+  if(q.t==="mc"){const c=document.querySelector('input[name="pmc"]:checked');if(!c)return;ok=+c.value===q.a}else{const v=parseFloat(($("pin").value||"").replace(/[，,\s]/g,""));if(isNaN(v))return;ok=Math.abs(v-q.a)<=Math.abs(q.a)*.01+1e-4}
+  P.tries++;
+  if(ok||P.tries>=2){P.done=true;P.score.n++;if(ok)P.score.ok++;try{localStorage.setItem("disl-score",JSON.stringify(P.score))}catch(e){}
+    P.fb=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"答對了！":"正確答案："+(q.t==="mc"?q.o[q.a]:f3(q.a)+" "+q.u)}</b><div style="white-space:pre-wrap;margin-top:4px">${q.sol}</div></div>`;
+    if(ok&&window.GAME&&GAME.state().sid)GAME.miller(true,P.tries===1)}
+  else P.fb=`<div class="fb no">不對，再想一次（還有 1 次機會）。</div>`;renderPanel()}
+function drawPractice(){S.c.start=DEMO_IN.start.slice();S.c.seq=DEMO_IN.seq.split("");drawCircuit()}
+
+/* ---------- 共用 ---------- */
+function renderPanel(){const t=S.tab;$("panel").innerHTML=t==="circuit"?circuitPanel():t==="d3"?d3Panel():t==="mixed"?mixedPanel():t==="glide"?glidePanel():practicePanel();
+  if(t==="circuit")circuitDyn();if(t==="mixed")drawMixed();if(t==="glide")drawGlide()}
+function setTab(t){$("viewer").style.height="";stopDemo();clearInterval(S.d3.timer);S.gl.play=false;stopAuto();S.tab=t;try{history.replaceState(null,"","#"+t)}catch(e){}
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  const is3=t==="d3";$("svwrap").hidden=is3;$("cv").hidden=!is3;$("labels").hidden=!is3;
+  if(is3&&!HAS3D){$("svwrap").hidden=false;$("sv").innerHTML="";}
+  readColors();if(t==="practice"&&!S.pr.q)newQ();syncVtools();
+  if(is3){init3D();if(renderer){resize();view.theta=.45;view.phi=1.3;build3D()}else $("labels").innerHTML='<div class="nogl">3D 繪圖程式沒有載入成功，請確認網路後重新整理。</div>'}
+  renderPanel();if(t==="practice")drawPractice()}
+$("panel").addEventListener("click",e=>{const t=e.target;let b;
+  if(t.id==="cdemo"){playDemo(DEMO_IN);return}if(t.id==="cdemo2"){playDemo(DEMO_OUT);return}
+  if((b=t.closest("[data-dir]"))){stepDir(b.dataset.dir);return}
+  if(t.id==="cundo"){stopDemo();S.c.seq.pop();circuitDyn();return}if(t.id==="creset"){stopDemo();S.c.seq=[];S.c.start=null;circuitDyn();return}
+  if((b=t.closest("[data-t3]"))){S.d3.type=b.dataset.t3;renderPanel();play3();return}
+  if(t.id==="d3play"){play3();return}if(t.id==="d3circ"){S.d3.circ=!S.d3.circ;S.d3.prog=1;renderPanel();build3D();return}
+  if(t.id==="gplay"){S.gl.play=!S.gl.play;if(S.gl.play&&S.gl.x0>=8.4)S.gl.x0=-8.5;t.textContent=S.gl.play?"❚❚ 暫停":"▶ 播放";glideAnim();return}
+  if(t.id==="grst"){S.gl.play=false;S.gl.x0=-8.5;renderPanel();return}
+  if(t.id==="pchk"){pCheck();return}if(t.id==="pnext"){newQ();renderPanel();return}if(t.id==="pgo"){setTab(S.pr.q.go);return}});
+$("panel").addEventListener("input",e=>{const t=e.target;if(t.id==="gx"){S.gl.play=false;const b=$("gplay");if(b)b.textContent="▶ 播放";S.gl.x0=+t.value;drawGlide();return}if(t.id==="ma"){S.mx.a=+t.value;drawMixed();return}});
+$("panel").addEventListener("keydown",e=>{if(e.target.id==="pin"&&e.key==="Enter"){e.preventDefault();pCheck()}});
+$("sv").addEventListener("click",e=>{if(S.tab!=="circuit")return;const c=e.target.closest(".at");if(!c)return;stopDemo();const A=c.dataset.p==="0"?LP:LD,a=A[+c.dataset.n];S.c.start=[a.i,a.j];S.c.seq=[];circuitDyn()});
+document.addEventListener("keydown",e=>{if(S.tab!=="circuit"||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r"}[e.key];if(m){e.preventDefault();stepDir(m)}});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+new ResizeObserver(()=>resize()).observe($("viewer"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTab(S.tab));
+buildCircuitLattices();
+{const h=(location.hash||"").slice(1);setTab(["circuit","d3","mixed","glide","practice"].includes(h)?h:"circuit")}
+if(window.GAME)GAME.init({mount:document.querySelector("header.top")});
+</script>
+</body>
+</html>
