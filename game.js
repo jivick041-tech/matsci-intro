@@ -8,7 +8,9 @@ const GKEY="matsci-game-v1",WBKEY="matsci-wb-v4";
 const ONLINE=/^https?:$/.test(location.protocol);
 const DAY_CAP=150;               /* 每天可得修為上限（作答＋任務＋登入），避免臨時抱佛腳一天衝完 */
 const IDLE_GRACE=2;              /* 連續沒上線 2 天內不罰，第 3 天起才長心魔 */
-const ACTIVE_XP=20;              /* 一天至少拿到這麼多經驗值才算「有練習」 */
+const ACTIVE_XP=20;              /* 一天拿到這麼多新修為就算「有練習」 */
+const ACTIVE_ACTS=10;            /* 或當天做題次數（含重做舊題、小考、每日修煉、論道、3D 教具）達到這個數，也算「有練習」 */
+const REVIEW_XP=2,REVIEW_CAP=30; /* 重做已答對的舊題：每題 +2「溫故修為」，每天最多 30 */
 
 /* ---------- 等級與稱號 ---------- */
 const MAXLV=30;
@@ -140,6 +142,10 @@ function demonChange(d,why){const b=G.demon||0;G.demon=Math.max(0,Math.min(100,b
   if(sa!==sb){if(G.demon>b)celebrate(sa[2]+" "+sa[1],sa[0]>=90?"你已墮入魔道！修為獲得減半，久未練功還會倒退。多答對題目、完成每日任務，或服用清心丹，才能重回正道。":sa[0]>=60?"走火入魔：修為獲得 ×0.6，而且無法突破大境界。快用答對的題目與清心丹穩住道心。":"心魔滋生：修為獲得 ×0.8。答對題目、完成任務可以慢慢化解。","e");
     else toast(sa[2]+" 心魔消退："+sa[1],"xp")}
   store();sync();render()}
+/* 做題就算有練習：不管有沒有拿到新修為（寫完講義的同學複習舊題也算） */
+function act(n,why){ensureDay();G.day.acts=(G.day.acts||0)+(n||1);if(!G.day.active&&G.day.acts>=ACTIVE_ACTS){G.day.active=true;markActive();store();sync();render()}else store()}
+function onReview(a){ensureDay();a=a||{};if(!a.id)return;G.day.rv=G.day.rv||{};if(G.day.rv[a.id])return;G.day.rv[a.id]=1;act(1);
+  if((G.day.revX||0)>=REVIEW_CAP)return;const x=gain(Math.min(REVIEW_XP,REVIEW_CAP-(G.day.revX||0)),"溫故知新",{silent:(G.day.revX||0)>0});G.day.revX=(G.day.revX||0)+x;demonChange(-1);store()}
 function markActive(){const t=today();if(G.lastActive===t)return;const gap=G.lastActive?dayDiff(G.lastActive,t):99;G.streak=gap===1?G.streak+1:1;G.best=Math.max(G.best,G.streak);G.lastActive=t;G.activeDays=(G.activeDays||0)+1;
   if(G.streak>1)toast("🔥 連續 "+G.streak+" 天！","streak")}
 function levelUp(L){if(L>=MAXLV){celebrate("🌈 飛升成仙！","你已修成「飛升真仙」，是材料科學的大成者。","l");return}
@@ -168,7 +174,8 @@ function dailyLogin(){ensureDay();if(G.day.login)return;G.day.login=true;G.day.l
 /* answer: {id, ok, first, practice, zone:{key,label}, wasWrong, kind:"open"|"auto"} */
 function onAnswer(a){
   if(!a.ok)return;ensureDay();
-  if(G.aw[a.id])return;
+  if(G.aw[a.id]){onReview(a);return}
+  act(1);
   const first=a.first;
   let x=a.kind==="open"?5:first?(a.practice?15:10):4;
   if(G.cata>0){x*=2;G.cata--}
@@ -178,9 +185,9 @@ function onAnswer(a){
   if(a.zone)quest("weak2",1,q=>q.z&&q.z.key===a.zone.key);
   if(Math.random()<(first?.14:.07))setTimeout(()=>drop(null,"作答"),700);
 }
-function onWrong(a){ensureDay();a=a||{};if(a.id&&G.aw["w:"+a.id])return;if(a.id)G.aw["w:"+a.id]=1;if(G.shield){G.shield=false;toast("📜 天機卷護住了道心，這次答錯不生心魔","item");store();render();return}
+function onWrong(a){ensureDay();a=a||{};if(a.id&&G.aw["w:"+a.id])return;if(a.id)G.aw["w:"+a.id]=1;act(1);if(G.shield){G.shield=false;toast("📜 天機卷護住了道心，這次答錯不生心魔","item");store();render();return}
   G.day.wrong=(G.day.wrong||0)+1;if(G.day.wrong>WRONG_CAP)return;demonChange(WRONG_DEM,"答錯了，回頭看提示與重點")}
-function onMiller(ok,first){if(!ok)return;ensureDay();if(G.day.mill>=30)return;G.day.mill++;let x=first?6:2;if(G.cata>0){x*=2;G.cata--}gain(x,"3D 教具");demonChange(-1);quest("miller3");if(Math.random()<(first?.10:.04))setTimeout(()=>drop(null,"3D 教具"),700)}
+function onMiller(ok,first){if(!ok)return;ensureDay();act(2);if(G.day.mill>=30)return;G.day.mill++;let x=first?6:2;if(G.cata>0){x*=2;G.cata--}gain(x,"3D 教具");demonChange(-1);quest("miller3");if(Math.random()<(first?.10:.04))setTimeout(()=>drop(null,"3D 教具"),700)}
 function onVocab(){ensureDay();G.day.voc=(G.day.voc||0)+1;if(G.day.voc<=30)gain(1,"",{silent:true});quest("vocab3")}
 function onTime(sec){ensureDay();quest("time10",sec)}
 function onSelf(id){if(G.aw["s:"+id])return;G.aw["s:"+id]=1;gain(3,"自我評估")}
@@ -326,7 +333,7 @@ function openPanel(which){if(which==="pvp"){pvPanel();return}if(openOv)openOv.re
   if(which==="quest"){const done=G.day.q.filter(q=>q.done).length;
     h=`<button class="gx" data-gclose aria-label="關閉">×</button><h3>📋 今日任務</h3><div class="gsub">${G.day.d}・每個任務 +${QREWARD} 修為、心魔 −5；全部完成再 +${QALL} 修為、心魔 −10，並開啟寶箱</div>`+
       G.day.q.map(q=>{const goal=QUESTS[q.k][1],n=Math.min(q.n,goal),isT=q.k==="time10";return `<div class="gq${q.done?" done":""}"><div class="gc">${q.done?"✓":""}</div><div class="gqt">${esc(qText(q))}<div class="gqb"><i style="width:${n/goal*100}%"></i></div></div><div class="gqr">${isT?Math.floor(n/60)+" / 10 分":n+" / "+goal}</div></div>`}).join("")+
-      `<div class="gsub" style="margin-top:10px">${done===3?"🎉 今天的任務都完成了，明天再來！":"任務每天午夜更新。"}連續練功 🔥 ${G.streak||0} 天（最長 ${G.best||0} 天）。一天至少得到 ${ACTIVE_XP} 修為才算有練功，沒練功的日子心魔會增加。</div>`}
+      `<div class="gsub" style="margin-top:10px">${done===3?"🎉 今天的任務都完成了，明天再來！":"任務每天午夜更新。"}連續練功 🔥 ${G.streak||0} 天（最長 ${G.best||0} 天）。一天得到 ${ACTIVE_XP} 修為，或做題 ${ACTIVE_ACTS} 次（重做舊題、小考、📿 每日修煉都算）就算有練功；今天已做 ${G.day.acts||0} 次${G.day.active?"，✅ 今天已算有練功":""}。</div>`}
   if(which==="bag"){const got=ITEMS.filter(i=>G.items[i[0]]).length;
     h=`<button class="gx" data-gclose aria-label="關閉">×</button><h3>🎒 法寶與丹藥</h3><div class="gsub">丹藥與符籙可以使用；法寶是收藏，已收集 ${got} / ${ITEMS.length}，重複獲得會升星（最多 ★★★）。答對題目、完成任務都有機會掉落。</div>
      <div class="gtools">${Object.entries(TOOLS).map(([k,T])=>`<div class="gtool"><span class="ge">${T[1]}</span><div class="gtt"><b>${T[0]} × ${G.tools[k]||0}</b><br>${T[3]}</div>${k==="biguan"?`<span class="gsub" style="margin:0">自動使用</span>`:`<button class="gbtn" data-guse="${k}" ${G.tools[k]>0?"":"disabled"}>使用</button>`}</div>`).join("")}</div>
@@ -335,9 +342,9 @@ function openPanel(which){if(which==="pvp"){pvPanel();return}if(openOv)openOv.re
      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label for="gnick">我的道號</label><input id="gnick" class="gin" maxlength="12" value="${esc(G.nick||"")}" placeholder="最多 12 字"><button class="gbtn" id="gnsave">儲存</button><span class="gsub" id="gnmsg" style="margin:0"></span></div>
      <div id="gboard">${ONLINE?"讀取中…":"排行榜需要連上網路。"}</div>`}
   if(which==="rule"){const L=lvOf(eff()).lv;h=`<button class="gx" data-gclose aria-label="關閉">×</button><h3>📜 修煉規則</h3><div class="grule">
-    <h4>⛰️ 修仙之路（加分）</h4><ul><li>答對題目得到修為：第一次就答對 +10、實力加強區 +15、重試才答對 +4、3D 教具 +6。</li><li>每日任務每個 +${QREWARD}，全部完成再 +${QALL} 並開寶箱。每天第一次上山另有登入加成，連續天數越多越高。</li><li>修為累積到一定程度就升一個小境界；每 3 個小境界突破一個大境界：</li></ul>
+    <h4>⛰️ 修仙之路（加分）</h4><ul><li>答對題目得到修為：第一次就答對 +10、實力加強區 +15、重試才答對 +4、3D 教具 +6。重做已答對的舊題 +${REVIEW_XP}「溫故修為」（每天最多 ${REVIEW_CAP}）。📿 每日修煉每天都有新題目。</li><li>每日任務每個 +${QREWARD}，全部完成再 +${QALL} 並開寶箱。每天第一次上山另有登入加成，連續天數越多越高。</li><li>修為累積到一定程度就升一個小境界；每 3 個小境界突破一個大境界：</li></ul>
     <div class="grealm">${REALMS.map((r,i)=>`<span class="${realmIdx(L)===i?"on":""}">${r}</span>`).join("")}<span class="${L>=MAXLV?"on":""}">飛升</span></div>
-    <h4>😈 成魔之路（扣分）</h4><ul><li>答錯一題（每題只算第一次）心魔 +${WRONG_DEM}，每天最多 +${WRONG_DEM*WRONG_CAP}。</li><li>連續 ${IDLE_GRACE} 天沒上線不會扣；從第 ${IDLE_GRACE+1} 天起，每多一天沒練功心魔 +${IDLE_DEM}（閉關符可抵銷一天）。</li><li>心魔 30 以上「心魔滋生」：修為獲得 ×0.8。</li><li>心魔 60 以上「走火入魔」：修為獲得 ×0.6、無法突破大境界，而且每天沒練功修為倒退 3%。</li><li>心魔 90 以上「墮入魔道」：修為獲得 ×0.5，每天沒練功修為倒退 6%。</li></ul>
+    <h4>😈 成魔之路（扣分）</h4><ul><li>答錯一題（每題只算第一次）心魔 +${WRONG_DEM}，每天最多 +${WRONG_DEM*WRONG_CAP}。</li><li>「有練功」的判定：當天拿到 ${ACTIVE_XP} 修為，<b>或</b>做題 ${ACTIVE_ACTS} 次（重做舊題、小考、每日修煉、論道、3D 教具都算），或完成一個每日任務。講義寫完的同學，複習舊題或做每日修煉就不會長心魔。</li><li>連續 ${IDLE_GRACE} 天沒練功不會扣；從第 ${IDLE_GRACE+1} 天起，每多一天沒練功心魔 +${IDLE_DEM}（閉關符可抵銷一天）。</li><li>心魔 30 以上「心魔滋生」：修為獲得 ×0.8。</li><li>心魔 60 以上「走火入魔」：修為獲得 ×0.6、無法突破大境界，而且每天沒練功修為倒退 3%。</li><li>心魔 90 以上「墮入魔道」：修為獲得 ×0.5，每天沒練功修為倒退 6%。</li></ul>
     <h4>☯️ 化解心魔</h4><ul><li>每答對一題心魔 −${RIGHT_HEAL}；完成一個每日任務 −5，全部完成再 −10。</li><li>🍵 清心丹：心魔 −30。📜 天機卷：指引最弱的觀念區，並護住下一次答錯。</li><li>🧘 閉關符：沒上線第 3 天起自動使用，抵銷一天心魔。🌀 聚靈陣：接下來 5 題修為加倍。💊 破境丹：直接提升一個小境界。</li></ul>
     <h4>⚔️ 論道堂（同學互動）</h4><ul><li>論道對決：向同學下戰帖，兩人各寫同樣 5 題，答對多者勝（一樣多比速度）。勝 +20 修為、平手 +10、敗 +5。每天 3 張戰帖。收到戰帖 3 天內沒應戰就「避戰判負」（論道積分 −20），應戰本身就有 +5 修為。</li><li>降魔吸靈：心魔 ≥ 60 的同學會散發魔氣，答對 3 題中的 2 題就能吸取，修為 +15。每天 2 次。</li><li>心魔試煉：每天一次，限時答題擊敗心魔，勝利得修為 +30、心魔 −10 與一顆丹藥。</li><li>輸贏只影響「論道積分」與論道榜（勝 +20／敗 −20、吸取 +10／被吸取 −10），<b>不會扣任何人的修為</b>。論道得到的修為也算在每天的上限內。</li></ul><p class="gsub" style="margin-top:10px">🌙 每天最多獲得 ${DAY_CAP} 修為（作答、任務、登入都算）。題目數量有限，一天寫完就沒了——每天寫一些，修為才會一直進帳。超過上限後作答仍會記錄在練習簿，只是不加修為。</p></div>`}
   openOv=modal(h,()=>{openOv=null});
@@ -368,7 +375,7 @@ function pickQs(n,ch){let b=bank(ch);if(!ch){const t=b.filter(q=>q.touched);if(t
 /* 領取對決結果的獎勵（每場只領一次） */
 function pvClaim(list){const P=pv();let n=0;(list||[]).forEach(r=>{if(P.c[r.id])return;P.c[r.id]=1;n++;
   if(r.exp){if(r.role==="from")gain(PV.rForfeit,"「"+r.nick+"」避戰，不戰而勝");else celebrate("⌛ 避戰判負","你沒有在 3 天內接下「"+r.nick+"」的戰帖，這場判你輸，論道積分 −20。下次收到戰帖記得上來應戰！","n");return}
-  if(r.win>0){gain(PV.rWin,"論道勝利：勝過「"+r.nick+"」");demonChange(-3)}else if(r.win===0)gain(PV.rTie,"論道平手：與「"+r.nick+"」");else gain(PV.rLose,"論道參與：敗給「"+r.nick+"」，下次再戰")});
+  act(ACTIVE_ACTS);if(r.win>0){gain(PV.rWin,"論道勝利：勝過「"+r.nick+"」");demonChange(-3)}else if(r.win===0)gain(PV.rTie,"論道平手：與「"+r.nick+"」");else gain(PV.rLose,"論道參與：敗給「"+r.nick+"」，下次再戰")});
   if(n){store();sync()}}
 function pvRefresh(cb){pvCall({op:"home"},r=>{if(!r.err){PD=r;const P=pv();
     pvClaim((r.results||[]).filter(x=>x.role==="from"&&(x.op!=null||x.exp)||x.role==="to"&&x.exp));
@@ -457,7 +464,7 @@ function trialHTML(){const done=pv().trial===today();
   <div class="gsub">勝利：修為 +${PV.rTrial}、心魔 −10，並獲得一顆丹藥。落敗也有 +${PV.rTrialLose} 修為。</div>
   ${done?`<p><b>今天已經挑戰過了，明天再來！</b></p>`:`<button class="gbtn gok" id="pvtr">開始試煉</button>`}</div>`}
 function bindTrial(body){const b=body.querySelector("#pvtr");if(!b)return;b.onclick=()=>{const qs=pickQs(PV.trialQ);if(qs.length<PV.trialQ){toast("選擇題不夠","info");return}pv().trial=today();store();sync();openOv&&openOv.remove();
-  runQuiz({title:"😈 心魔試煉",qs,mode:"trial",onDone:res=>{if(res.hp<=0){gain(PV.rTrial,"心魔試煉勝利");demonChange(-10);let r=Math.random()*100,tk="qingxin";for(const[k,w]of TOOLW){if(r<w){tk=k;break}r-=w}G.tools[tk]=(G.tools[tk]||0)+1;store();sync();render();const T=TOOLS[tk];celebrate("🏆 斬殺心魔！","答對 "+res.ok+" 題、剩 "+res.hearts+" 顆心。修為 +"+PV.rTrial+"、心魔 −10，獲得 "+T[1]+" "+T[0]+"。","e")}
+  runQuiz({title:"😈 心魔試煉",qs,mode:"trial",onDone:res=>{act(ACTIVE_ACTS);if(res.hp<=0){gain(PV.rTrial,"心魔試煉勝利");demonChange(-10);let r=Math.random()*100,tk="qingxin";for(const[k,w]of TOOLW){if(r<w){tk=k;break}r-=w}G.tools[tk]=(G.tools[tk]||0)+1;store();sync();render();const T=TOOLS[tk];celebrate("🏆 斬殺心魔！","答對 "+res.ok+" 題、剩 "+res.hearts+" 顆心。修為 +"+PV.rTrial+"、心魔 −10，獲得 "+T[1]+" "+T[0]+"。","e")}
     else{gain(PV.rTrialLose,"心魔試煉");celebrate("💀 試煉失敗","心魔還剩 "+Math.max(0,res.hp)+" 點生命。修為 +"+PV.rTrialLose+"，明天再來挑戰！","n")}}})}}
 
 /* ---------- 對外介面 ---------- */
@@ -466,7 +473,7 @@ const API={
   init(opts){opts=opts||{};if(opts.weak!==undefined)ctx.weak=opts.weak;load();ensureDay();if(opts.mount)mount(opts.mount);if(G.sid)gload();API.ready=true;render()},
   setWeak(z){ctx.weak=z},
   refreshUser(){const sid=wbProg().sid||"";if(sid===G.sid)return;load();ensureDay();loadedFor=null;if(G.sid)gload();render()},
-  onGuide:null,answer:onAnswer,wrong:onWrong,miller:onMiller,vocab:onVocab,time:onTime,self:onSelf,rate:onRate,
+  onGuide:null,answer:onAnswer,wrong:onWrong,miller:onMiller,review:onReview,activity:act,vocab:onVocab,time:onTime,self:onSelf,rate:onRate,
   stars(ok,first,total){if(!total)return"";if(ok===total&&first>=Math.ceil(total*2/3))return"★★★";if(ok===total)return"★★☆";if(ok>=Math.ceil(total/3))return"★☆☆";return"☆☆☆"},
   open:openPanel,state:()=>G,lvOf,titleOf,eff,_test:{need,drop,gain,quest,ensureDay,demonChange,useTool,reset(){G=blank();G.sid=wbProg().sid||"";ensureDay();store();render()}}
 };

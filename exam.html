@@ -77,6 +77,7 @@ input:focus,textarea:focus{outline:2px solid var(--steel);border-color:var(--ste
  <div id="who" class="card"></div>
  <main id="main"><p class="muted">載入中…</p></main>
 </div>
+<script src="game.js"></script>
 <script>
 const API="https://script.google.com/macros/s/AKfycbxdty7M2R94i6-U_0SKF-ca8I1tQ-ROGE60gInag7uyXEYP-uLg_hzRAgEi5BRMfxsYjg/exec";
 const CH=+(new URLSearchParams(location.search).get("ch")||6);
@@ -129,7 +130,7 @@ async function startQuiz(it){const m=me();if(!it.cur&&!confirm(`開始「${it.na
   sent=true;clearInterval(tick);$("sub").disabled=true;$("msg").textContent="批改中…";
   let res=null;for(let t=0;t<3&&!(res&&!res.err&&res.ok);t++){res=await call({op:"submit",u:m.sid,id:r.id,ans:JSON.stringify(a)});if(res&&res.err&&/已經交卷/.test(res.err))break}
   if(!res||res.err){sent=false;$("sub").disabled=false;$("msg").innerHTML=`<span class="err">${esc(res&&res.err||"交卷失敗")}，請再按一次交卷</span>`;return}
-  ls.del(dk);document.querySelectorAll("#main .q input").forEach(i=>i.disabled=true);showRes(res.res);$("tm").classList.add("hide");$("sub").remove();
+  ls.del(dk);if(window.GAME&&GAME.activity)GAME.activity(10);document.querySelectorAll("#main .q input").forEach(i=>i.disabled=true);showRes(res.res);$("tm").classList.add("hide");$("sub").remove();
   $("msg").outerHTML=`<div class="card" style="width:100%"><div class="row"><span class="score">${res.score}</span><span>分　${res.status==="逾時交卷"?'<span class="err">（逾時交卷）</span>':""}</span></div><p class="muted" style="margin:6px 0">本次答對 ${res.res.filter(x=>x.ok).length}/${res.res.length} 題・目前最高 ${res.best} 分・已作答 ${res.used}/${res.tries} 次。下方有每題的正確答案與詳解。</p><button class="b" onclick="list()">回到列表</button></div>`;window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})};
  $("sub").onclick=()=>submit(false);
  const upd=()=>{const left=Math.round((r.deadline-(Date.now()+off))/1000);if(!r.deadline){$("tleft").textContent="不限時";return}if(left<=0){$("tleft").textContent="時間到，自動交卷";submit(true);return}$("tleft").textContent=`剩餘 ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("tm").classList.toggle("low",left<=120)};
@@ -152,13 +153,14 @@ async function startQuest(it){const m=me();let role="";const rs=it.roles||[];
    const blank=p.qs.length-Object.keys(a).length;if(!confirm(blank?`還有 ${blank} 題沒作答，確定提交？`:"確定提交這一關？"))return;
    sent=true;$("go").disabled=true;$("msg").textContent="判定中…";const res=await call({op:"submit",u:m.sid,id:r.id,part:si,ans:JSON.stringify(a),refl:boss?($("refl").value||""):""});
    if(res.err){sent=false;$("go").disabled=false;$("msg").innerHTML=`<span class="err">${esc(res.err)}</span>`;return}
-   ls.del(dk);showRes(res.res);const okn=res.res.filter(x=>x.ok).length;
+   ls.del(dk);if(window.GAME&&GAME.activity)GAME.activity(4);showRes(res.res);const okn=res.res.filter(x=>x.ok).length;
    if(boss){hp=Math.max(0,Math.round(100*(1-okn/res.res.length)));setTimeout(()=>{const e=$("hpb");if(e)e.style.width=hp+"%"},50)}
    $("go").remove();$("msg").outerHTML=`<div class="card" style="width:100%">${boss?(hp===0?`💥 ${BS}被徹底擊倒！`:hp<50?`⚡ ${BS}重傷逃走了！`:`🛡️ ${BS}擋下了大部分攻擊…`):`這一關答對 ${okn}/${res.res.length} 題。`}<p style="margin:8px 0 0"><button class="b acc" id="nx">${res.finished?"🎁 領取寶物":"前往下一關 →"}</button></p></div>`;
    $("nx").onclick=()=>res.finished?treasure(res,R):stage(si+1)}};
  const treasure=(res,R)=>{const tr=res.treasure||{ic:"🎁",name:"神秘寶物",desc:"",tier:res.tier.tier,bonus:res.tier.bonus},bt=res.best_tier;
   $("main").innerHTML=`<div class="card treasure"><div class="big">${tr.ic}</div><p style="margin:4px 0"><span class="tier t-${tr.tier}">${tr.tier}</span></p><h2 style="margin:6px 0">${esc(R.name)}獲得「${esc(tr.name)}」</h2><p class="muted" style="font-size:1rem">${esc(tr.desc)}</p><p class="score">${res.score}<span style="font-size:1rem"> 分</span></p><p>寶物加分 <b>${tr.bonus}</b> 分${bt&&bt.tier!==tr.tier?`・${esc(R.name)}目前最好的紀錄是 <span class="tier t-${bt.tier}">${bt.tier}</span>（${res.best} 分）`:""}</p><p class="muted">${esc(R.name)}已挑戰 ${res.used}/${res.tries} 次・本章寶物收藏 ${res.collected||1}/4 派${(res.collected||1)<4?"。換個門派，走另一條路吧！":"，四派寶物收集完成！"}</p><button class="b" onclick="list()">回到列表</button></div>`};
  stage(r.stage<0?r.parts.length-1:r.stage)}
+if(window.GAME)GAME.init({mount:document.querySelector("header.top")});
 whoUI();list();
 </script>
 </body>

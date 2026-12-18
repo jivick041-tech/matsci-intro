@@ -293,6 +293,7 @@ a.toolbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <h1>材料科學與工程導論</h1>
       <p class="subt">觀念解析與習題演練</p>
       <div class="byline"><span>編撰　<b>明志科技大學 材料工程系　黃裕清 老師</b></span><span>對照教材　Callister &amp; Rethwisch, <i>Materials Science and Engineering: An Introduction</i></span></div>
+      <a href="daily.html" style="display:inline-block;margin:10px 8px 0 0;padding:6px 14px;border-radius:999px;border:1.5px solid var(--steel);color:var(--steel);text-decoration:none;font-weight:700;font-size:.92rem">📿 每日修煉：每天都有新題目 →</a>
       <a id="festBan" href="fest.html" style="display:none;margin:10px 0 4px;padding:12px 16px;border-radius:12px;color:#fff;text-decoration:none;background:linear-gradient(100deg,#7b1fa2,#e2551d 70%,#f0a020);font-weight:700;line-height:1.5">⚡ 渡劫前夕・期末衝刺祭 <span style="font-weight:400;opacity:.95">每日衝刺賺靈石、轉風火輪、抽佛心大獎（最大獎期末考 +5），全班合力打倒期末心魔！</span> <span style="white-space:nowrap">前往 →</span></a>
       <script>(function(){var d=new Date(Date.now()+8*36e5).toISOString().slice(0,10);if(d<="2027-01-04")document.getElementById("festBan").style.display="block"})()</script>
     </div>
@@ -2507,7 +2508,7 @@ function act(ch,k,q,a,silent){
     if(v.every(x=>x==="")){if(!silent)fb.innerHTML=`<div class="fb hint">${q.t==="match"?"請先替每一項選擇答案。":"請先輸入數值。"}</div>`;return}
     ok=allOk;
   }
-  state.q[id]={v,ok:ok||!!prev.ok};save();if(!silent)trRecord(ch,k,ok);
+  const fresh=JSON.stringify(prev.v)!==JSON.stringify(v);state.q[id]={v,ok:ok||!!prev.ok};save();if(!silent)trRecord(ch,k,ok,fresh);
   el.classList.toggle("solved",state.q[id].ok);
   let msg;
   if(ok)msg=`<div class="fb ok"><strong>答對了</strong>${q.t==="mc"?q.e:solText(q)}</div>`;
@@ -2834,10 +2835,11 @@ state.prog.visits=(state.prog.visits||0)+1;state.prog.last=Date.now();save();
 function chp(n){const k=String(n);const c=state.prog.ch[k]=state.prog.ch[k]||{time:0,qs:{},self:{},rating:0,comment:"",first:Date.now(),changed:0};return c}
 function trSummary(ch){const c=chp(ch.num),qs=allQs(ch);c.total=qs.length;c.done=qs.filter(([k])=>c.qs[k]).length;c.correct=qs.filter(([k])=>c.qs[k]&&c.qs[k].ok).length}
 function trChanged(n){const c=chp(n);c.changed=Date.now();state.prog.last=Date.now();save();TR.dirty=true;clearTimeout(TR.timer);TR.timer=setTimeout(srvSave,3000);updSubmit()}
-function trRecord(ch,key,ok){const c=chp(ch.num),r=c.qs[key]||{ok:false,tries:0};const wasOk=!!r.ok,prevTries=r.tries||0;r.tries=prevTries+1;r.ok=!!(r.ok||ok);c.qs[key]=r;trSummary(ch);trChanged(ch.num);
+function trRecord(ch,key,ok,fresh){const c=chp(ch.num),r=c.qs[key]||{ok:false,tries:0};const wasOk=!!r.ok,prevTries=r.tries||0;r.tries=prevTries+1;r.ok=!!(r.ok||ok);c.qs[key]=r;trSummary(ch);trChanged(ch.num);
   if(window.GAME&&ok&&!wasOk){const q=(allQs(ch).find(x=>x[0]===key)||[])[1]||{};const zi=/^z(\d+)-/.exec(key);const z=zi?ch.zones[+zi[1]]:null;
     GAME.answer({id:K(ch,key),ok:true,first:prevTries===0,practice:key.startsWith("p_")||key.startsWith("b2_"),wasWrong:prevTries>0,kind:q.t==="open"?"open":"auto",zone:z?{key:"c"+ch.num+"-"+z.code,label:z.code+" "+z.title}:null});
     if(window.GAME)GAME.setWeak(weakZone())}
+  else if(window.GAME&&ok&&wasOk&&fresh&&GAME.review)GAME.review({id:K(ch,key)})
   else if(window.GAME&&!ok&&!wasOk&&((allQs(ch).find(x=>x[0]===key)||[])[1]||{}).t!=="open")GAME.wrong({id:K(ch,key)})}
 function weakZone(){let best=null;const touched=CHAPTERS.filter(c=>Object.keys(chp(c.num).qs||{}).length);(touched.length?touched:[CHAPTERS[cur]||CHAPTERS[0]]).forEach(c=>{const cq=chp(c.num).qs||{};c.zones.forEach((z,zi)=>{const n=z.qs.length;const ok=z.qs.filter((_,qi)=>cq["z"+zi+"-"+qi]&&cq["z"+zi+"-"+qi].ok).length;const f=ok/n;if(ok<n&&(!best||f<best.f))best={f,key:"c"+c.num+"-"+z.code,label:"第 "+c.num+" 章 "+z.code+" "+z.title}})});return best?{key:best.key,label:best.label}:null}
 setInterval(()=>{const ch=CHAPTERS[cur];if(ch&&document.visibilityState==="visible"&&Date.now()-TR.lastAct<120000){chp(ch.num).time=(chp(ch.num).time||0)+5;if(window.GAME&&state.prog.sid)GAME.time(5);TR.dirty=true;if(Math.random()<0.25){save();updSubmit()}}},5000);
@@ -2908,7 +2910,7 @@ function updSubmit(){
     const pend=pending(ch),sub=p.sub[ch.num];
     st=pend?`<span class="pill warn">● 有新進度尚未提交</span>`:sub?`<span class="pill ok">● 已提交（${new Date(sub).toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})}）</span>`:`<span class="pill">● 尚未開始作答</span>`;
   }
-  bar.innerHTML=`<div class="subin"><div class="subinfo"><b>第 ${ch.num} 章</b>　已作答 ${c.done}/${c.total}・答對 ${c.correct}・練習 ${Math.round((c.time||0)/60)} 分鐘　${st}</div>${submitHTML(ch,!SRV&&pending(ch)?"":"ghost")}</div>`;
+  bar.innerHTML=`<div class="subin"><div class="subinfo"><b>第 ${ch.num} 章</b>　已作答 ${c.done}/${c.total}・答對 ${c.correct}・練習 ${Math.round((c.time||0)/60)} 分鐘　${st}${c.total&&c.done>=c.total?`　<a href="daily.html" style="font-weight:700">🎉 本章完成！去 📿 每日修煉 →</a>`:""}</div>${submitHTML(ch,!SRV&&pending(ch)?"":"ghost")}</div>`;
   wireSubmit(bar);
   document.querySelectorAll("a[data-subch]").forEach(a=>{if(a.closest("#subbar"))return;a.href=formLink(CHAPTERS.find(x=>String(x.num)===a.dataset.subch)||ch)});
 }

@@ -213,7 +213,7 @@ async function startRound(){$("main").innerHTML=`<p class="muted">雷劫降下�
   for(let t=0;t<3&&!(res&&res.ok);t++){res=await call({op:"fest_submit",id:r.id,ans:JSON.stringify(a)});if(res&&res.err&&/已經交卷/.test(res.err))break}
   if(!res||res.err){sent=false;$("sub").disabled=false;$("msg").innerHTML=`<span class="err">${esc(res&&res.err||"交卷失敗")}，請再按一次</span>`;return}
   ls.del(dk);res.res.forEach(x=>{const el=document.querySelector(`#q-${CSS.escape(x.k)} .out`);if(el)el.innerHTML=`<div class="res ${x.ok?"ok":"bad"}"><b>${x.ok?"✓ 答對":"✗ 答錯"}　正確答案：${esc(x.ans)}</b>${esc(x.sol||"")}</div>`;document.querySelectorAll(`#q-${CSS.escape(x.k)} input`).forEach(i=>i.disabled=true)});
-  if(window.GAME)res.res.forEach(x=>{if(x.ok)GAME.answer({ok:true,id:"fest:"+r.id+":"+x.k,first:true,practice:!!x.re,wasWrong:!!x.re})});
+  if(window.GAME){res.res.forEach(x=>{if(x.ok)GAME.answer({ok:true,id:"fest:"+r.id+":"+x.k,first:true,practice:!!x.re,wasWrong:!!x.re})});if(GAME.activity)GAME.activity(10)}
   const p=res.parts;$("sub").remove();
   $("msg").outerHTML=`<div class="card" style="width:100%"><div class="row"><span class="score">${res.correct}/${res.total}</span><span>題答對</span></div>
    <div class="gain">答對 ${p.base?`+${p.base}`:"0"}${p.full?`　全對 +${p.full}`:""}${p.streak?`　連續 ${p.streakDays} 天 +${p.streak}`:""}${p.mul>1?`　×${p.mul}${p.dbl?"（跨年加倍）":""}`:""}<br>本輪得到 <span class="tot">💎 ${res.stone}</span>　對魔王造成 <b>⚔️ ${res.dmg}</b> 點傷害${p.dmul>1?`（×${p.dmul}）`:""}</div>

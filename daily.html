@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每日修煉｜材料科學與工程導論</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#f3f5f6;--paper:#fff;--ink:#18232b;--muted:#5b6b75;--line:#d5dde2;--accent:#b4531f;--accent-soft:#f6e4d9;--steel:#2f5d78;--steel-soft:#e1ecf2;--ok:#2c7a4b;--ok-soft:#e1f2e7;--bad:#b3261e;--bad-soft:#fbe5e3;--gold:#b8860b;
+ --f-display:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;--f-body:"Noto Sans TC","IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11181d;--paper:#18222a;--ink:#e3eaee;--muted:#93a4ae;--line:#2c3a44;--accent:#e58a52;--accent-soft:#3a2518;--steel:#7fb2d0;--steel-soft:#1c2f3b;--ok:#6cc58f;--ok-soft:#173326;--bad:#f08a80;--bad-soft:#3a1d1b;--gold:#e0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11181d;--paper:#18222a;--ink:#e3eaee;--muted:#93a4ae;--line:#2c3a44;--accent:#e58a52;--accent-soft:#3a2518;--steel:#7fb2d0;--steel-soft:#1c2f3b;--ok:#6cc58f;--ok-soft:#173326;--bad:#f08a80;--bad-soft:#3a1d1b;--gold:#e0b84a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:20px}
+.course{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;margin:4px 0}
+.back{font-size:.9rem;color:var(--steel)}
+h2{font-family:var(--f-display);font-size:1.25rem;margin:24px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.muted{color:var(--muted);font-size:.9rem}
+.b{font:inherit;font-size:.92rem;font-weight:600;padding:7px 16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:6px;cursor:pointer}
+.b.ghost{background:transparent;color:var(--ink)}.b.acc{background:var(--accent);border-color:var(--accent)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+input,textarea{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-width:0}
+input:focus,textarea:focus{outline:2px solid var(--steel);border-color:var(--steel)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-right:6px}
+.tag.tq{color:var(--steel)}.tag.ts{color:var(--accent)}
+.stat{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+.q .no{font-family:var(--f-mono);font-weight:700;color:var(--accent);margin-right:6px}
+.q p{margin:0 0 10px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;cursor:pointer}
+.opt:hover{background:var(--steel-soft)}
+.opt input{margin-top:6px}
+.unit{margin-left:6px;color:var(--muted)}
+.fmt{font-size:.8rem;color:var(--muted);margin-top:4px}
+.res{margin-top:10px;padding:10px 12px;border-radius:6px;font-size:.92rem;white-space:pre-line}
+.res.ok{background:var(--ok-soft)}.res.bad{background:var(--bad-soft)}
+.res b{display:block}
+.timer{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:0 0 8px 8px;display:flex;justify-content:space-between;font-family:var(--f-mono)}
+.timer.low{background:var(--bad)}
+.score{font-family:var(--f-display);font-size:2.6rem;font-weight:900;line-height:1}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.role{border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:var(--paper);text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.role:hover,.role.on{border-color:var(--accent)}
+.role .ic{font-size:2rem}
+.map{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.node{padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);font-size:.82rem}
+.node.done{background:var(--ok-soft);border-color:var(--ok)}.node.cur{background:var(--accent);border-color:var(--accent);color:#fff}
+.story{background:var(--steel-soft);border-left:4px solid var(--steel);padding:12px 14px;border-radius:6px;margin:10px 0}
+.story .who{font-weight:700;color:var(--steel)}
+.hp{height:16px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#7b1fa2,var(--bad));transition:width 1s}
+.treasure{text-align:center;padding:24px 16px}
+.treasure .big{font-size:4rem;line-height:1.2}
+.tier{display:inline-block;padding:2px 14px;border-radius:999px;font-weight:700;color:#fff}
+.t-傳說{background:linear-gradient(90deg,#b8860b,#e0b84a)}.t-史詩{background:#7b1fa2}.t-稀有{background:#2f5d78}.t-普通{background:#6b7a84}
+.err{color:var(--bad);font-weight:600}
+.coll{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.slot{border:1.5px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:.85rem}
+.slot.has{border-style:solid;border-color:var(--gold);background:var(--accent-soft)}
+.slot .sic{font-size:1.6rem;line-height:1.3}.slot .sn{font-weight:700}
+.slot .sd{color:var(--muted);font-size:.8rem}
+.role .rt{font-weight:700;color:var(--accent);margin:4px 0}
+.role:disabled{opacity:.5;cursor:not-allowed}
+.hide{display:none!important}
+
+.hero{border-radius:14px;padding:20px;margin:0 0 14px;color:#fff;background:linear-gradient(120deg,#1f4e5f,#2f5d78 45%,#5a7d4a)}
+.hero h2{margin:0;font-size:clamp(1.3rem,4vw,1.8rem);font-weight:900}.hero p{margin:6px 0 0;opacity:.95}
+.note{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:.92rem}
+.wallet{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font-size:.9rem;white-space:nowrap}.chip b{font-family:var(--f-mono)}
+.qtag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:4px;padding:0 6px;margin-right:6px;background:var(--steel-soft);color:var(--steel)}.qtag.re{background:var(--bad-soft);color:var(--bad)}
+.rounds{display:flex;gap:6px;margin:8px 0;align-items:center}.rounds span{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}.rounds span.d{background:var(--ok);border-color:var(--ok);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><p class="course">Introduction to Materials Science and Engineering</p><h1>📿 每日修煉</h1><a class="back" href="./">← 回練習簿</a></header>
+ <div class="hero"><h2>講義寫完了？每天都有新題目</h2><p>題目由伺服器依題型隨機換數字，每天、每輪都不一樣，做不完也背不了答案。以前答錯的題型會優先回來找你重練。</p></div>
+ <div id="who" class="card"></div>
+ <div id="wal"></div>
+ <main id="main"><p class="muted">載入中…</p></main>
+</div>
+<script src="game.js"></script>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxdty7M2R94i6-U_0SKF-ca8I1tQ-ROGE60gInag7uyXEYP-uLg_hzRAgEi5BRMfxsYjg/exec";
+const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function me(){const wb=ls.get("matsci-wb-v4",null),p=wb&&wb.prog||{};const o=ls.get("matsci-exam-me",{});return {sid:(p.sid||o.sid||"").trim(),sname:(p.sname||o.sname||"").trim()}}
+function whoUI(){const m=me();$("who").innerHTML=m.sid?`<div class="row"><span>道友：<b>${esc(m.sid)}</b> ${esc(m.sname)}</span><button class="b ghost" id="chg">更換</button></div>`
+ :`<div class="row"><b>請先輸入學號與姓名</b><input id="isid" placeholder="學號" style="width:9em"><input id="iname" placeholder="姓名" style="width:7em"><button class="b" id="ok">確定</button></div>`;
+ if(m.sid)$("chg").onclick=()=>{ls.set("matsci-exam-me",{});const wb=ls.get("matsci-wb-v4",null);if(wb&&wb.prog){wb.prog.sid="";wb.prog.sname="";ls.set("matsci-wb-v4",wb)}whoUI();load()};
+ else $("ok").onclick=()=>{const s=$("isid").value.trim(),n=$("iname").value.trim();if(!s||!n){alert("學號與姓名都要填");return}ls.set("matsci-exam-me",{sid:s,sname:n});const wb=ls.get("matsci-wb-v4",null);if(wb&&wb.prog&&!wb.prog.sid){wb.prog.sid=s;wb.prog.sname=n;ls.set("matsci-wb-v4",wb)}whoUI();if(window.GAME&&GAME.refreshUser)GAME.refreshUser();load()}}
+let cbn=0;function call(params){return new Promise(res=>{const cb="__fs"+(++cbn)+"_"+Date.now();const u=new URL(API);const m=me();Object.entries(Object.assign({action:"quiz",cb,u:m.sid,name:m.sname},params)).forEach(([k,v])=>u.searchParams.set(k,v));
+ const s=document.createElement("script");let done=false;const fin=v=>{if(done)return;done=true;delete window[cb];s.remove();res(v)};
+ window[cb]=t=>{let r=null;try{r=JSON.parse(t)}catch(e){}fin(r||{err:"伺服器回應格式錯誤"})};s.onerror=()=>fin({err:"連線失敗，請檢查網路後再試"});setTimeout(()=>fin({err:"連線逾時，請再試一次"}),30000);s.src=u.toString();document.head.appendChild(s)})}
+function parseNum(raw){let s=String(raw).trim().replace(/[，,\s]/g,"").replace(/[−–—]/g,"-").replace(/[×xX*]10\^?/,"e").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g,m=>m.replace(/⁻/g,"-").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)));if(/^e/i.test(s))s="1"+s;const x=Number(s);return s===""?NaN:x}
+function qHTML(q,no){return `<div class="q" id="q-${q.k}"><p><span class="no">${no}</span><span class="qtag ${q.re?"re":""}">${q.re?"🔁 錯題重練":"第 "+q.ch+" 章"}</span>${esc(q.s).replace(/\n/g,"<br>")}</p>${q.t==="mc"?q.o.map((o,i)=>`<label class="opt"><input type="radio" name="r-${q.k}" value="${i}"><span>(${"ABCD"[i]}) ${esc(o)}</span></label>`).join("")
+ :`<div class="row"><input id="i-${q.k}" inputmode="decimal" autocomplete="off" style="width:12em" aria-label="答案"><span class="unit">${esc(q.u)}</span></div><div class="fmt">可輸入 0.0123、1.23e-2 或 1.23×10^-2</div>`}<div class="out"></div></div>`}
+function getAns(qs){const a={},bad=[];qs.forEach(q=>{if(q.t==="mc"){const c=document.querySelector(`input[name="r-${CSS.escape(q.k)}"]:checked`);if(c)a[q.k]=+c.value}else{const v=$("i-"+q.k).value.trim();if(v){const x=parseNum(v);if(isNaN(x))bad.push(q.k);else a[q.k]=x}}});return {a,bad}}
+function fill(qs,a){qs.forEach(q=>{if(!(q.k in a))return;if(q.t==="mc"){const c=document.querySelector(`input[name="r-${CSS.escape(q.k)}"][value="${a[q.k]}"]`);if(c)c.checked=true}else{const e=$("i-"+q.k);if(e)e.value=a[q.k]}})}
+
+let V=null;
+async function load(){const m=me();whoUI();if(!m.sid){$("main").innerHTML=`<p class="muted">輸入學號後就能開始每日修煉。</p>`;$("wal").innerHTML="";return}
+ const r=await call({op:"daily"});if(r.err){$("main").innerHTML=`<p class="err">${esc(r.err)}</p><button class="b" onclick="load()">重試</button>`;return}V=r;show()}
+function walUI(){const d=V;$("wal").innerHTML=`<div class="wallet"><span class="chip">📅 修煉 <b>${d.days}</b> 天</span><span class="chip">🔥 連續 <b>${d.streak}</b> 天</span><span class="chip">✅ 累計答對 <b>${d.correct}</b> 題</span><span class="chip">🔁 待重練題型 <b>${d.wrong}</b></span></div>`}
+function show(){walUI();const d=V,done=d.todayN-(d.cur?1:0);
+ $("main").innerHTML=`<div class="card"><p style="margin-top:0">範圍：${d.chapters.map(c=>"第 "+c+" 章").join("、")}。每天最多 ${d.rounds} 輪，每輪 5 題。</p>
+ <div class="rounds">${Array.from({length:d.rounds},(_,i)=>`<span class="${i<done?"d":""}">${i<done?"✓":i+1}</span>`).join("")}<span style="border:none;width:auto" class="muted">今天已完成 ${done} 輪</span></div>
+ <div class="note">做完一輪，今天就算「有練功」，不會長心魔；每題答對也會照常得到修為（每天修為上限 150）。</div>
+ <p><button class="b acc" id="go" ${!d.cur&&d.todayN>=d.rounds?"disabled":""}>${d.cur?"繼續這一輪":d.todayN>=d.rounds?"今天的修煉完成了，明天再來":"開始第 "+(d.todayN+1)+" 輪"}</button></p></div>`;
+ const g=$("go");if(g)g.onclick=startRound}
+async function startRound(){$("main").innerHTML=`<p class="muted">出題中…</p>`;const r=await call({op:"daily_sprint"});
+ if(r.err){$("main").innerHTML=`<p class="err">${esc(r.err)}</p><button class="b" onclick="load()">返回</button>`;return}
+ const dk="dy-draft-"+r.id;
+ $("main").innerHTML=`<div id="stg"><h2>📿 第 ${r.n} 輪修煉 <span class="muted" style="font-size:.9rem">（今天共 ${r.rounds} 輪）</span></h2>${r.qs.map((q,i)=>qHTML(q,(i+1)+".")).join("")}<div class="row" style="margin-top:12px"><button class="b acc" id="sub">交卷</button><span class="muted" id="msg">不限時，可以翻講義。交卷後立刻看到詳解。</span></div></div>`;
+ fill(r.qs,ls.get(dk,{}));$("stg").addEventListener("input",()=>ls.set(dk,getAns(r.qs).a));$("stg").addEventListener("change",()=>ls.set(dk,getAns(r.qs).a));
+ let sent=false;$("sub").onclick=async()=>{if(sent)return;const {a,bad}=getAns(r.qs);if(bad.length){alert("有答案不是數字，請檢查");return}
+  const blank=r.qs.length-Object.keys(a).length;if(!confirm(blank?`還有 ${blank} 題沒作答，確定交卷？`:"確定交卷？"))return;
+  sent=true;$("sub").disabled=true;$("msg").textContent="批改中…";let res=null;
+  for(let t=0;t<3&&!(res&&res.ok);t++){res=await call({op:"daily_submit",id:r.id,ans:JSON.stringify(a)});if(res&&res.err&&/已經交卷/.test(res.err))break}
+  if(!res||res.err){sent=false;$("sub").disabled=false;$("msg").innerHTML=`<span class="err">${esc(res&&res.err||"交卷失敗")}，請再按一次</span>`;return}
+  ls.del(dk);res.res.forEach(x=>{const el=document.querySelector(`#q-${CSS.escape(x.k)} .out`);if(el)el.innerHTML=`<div class="res ${x.ok?"ok":"bad"}"><b>${x.ok?"✓ 答對":"✗ 答錯"}　正確答案：${esc(x.ans)}</b>${esc(x.sol||"")}</div>`;document.querySelectorAll(`#q-${CSS.escape(x.k)} input`).forEach(i=>i.disabled=true)});
+  if(window.GAME){res.res.forEach(x=>{if(x.ok)GAME.answer({ok:true,id:"daily:"+r.id+":"+x.k,first:true,practice:!!x.re,wasWrong:!!x.re})});if(GAME.activity)GAME.activity(10)}
+  $("sub").remove();
+  $("msg").outerHTML=`<div class="card" style="width:100%"><div class="row"><span class="score">${res.correct}/${res.total}</span><span>題答對</span></div><p class="muted" style="margin:6px 0">今天已完成 ${res.me.todayN}/${res.me.rounds} 輪・待重練題型 ${res.me.wrong} 個。</p>
+   <div class="row">${res.me.todayN<res.me.rounds?`<button class="b acc" id="again">再來一輪</button>`:""}<button class="b ghost" id="back">回到每日修煉</button></div></div>`;
+  const ag=$("again");if(ag)ag.onclick=startRound;$("back").onclick=()=>load()}}
+if(window.GAME)GAME.init({mount:document.querySelector("header.top")});
+load();
+</script>
+</body>
+</html>
