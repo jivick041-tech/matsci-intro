@@ -51,7 +51,9 @@ h2{font-size:1.15rem;margin:26px 0 10px;letter-spacing:.05em}
 .card.go{cursor:pointer;transition:transform .15s}
 .card.go:hover{transform:translateY(-2px);border-color:#cdbf9f}
 .ch{display:flex;align-items:center;gap:12px}
-.ch .num{font-size:1.3rem;font-weight:800;color:var(--gold);min-width:2.8em;white-space:nowrap}
+#chapters{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+#chapters .num{font-size:.95rem;font-weight:800;color:var(--gold);letter-spacing:.04em}
+#chapters .n{line-height:1.35}
 .ov{position:fixed;inset:0;background:rgba(20,25,30,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .dlg{background:var(--card);border-radius:16px;padding:22px;width:min(380px,100%)}
 .dlg h3{margin:0 0 6px}
@@ -124,7 +126,7 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:20px}
     $("#feat-now").innerHTML=NOW.filter(k=>C.features[k]).map(k=>card(k,1)).join("");
     $("#feat-later").innerHTML=Object.keys(C.features).filter(k=>!NOW.includes(k)).map(k=>card(k)).join("");
     $("#chapters").innerHTML=C.chapters.map((c,i)=>{const o=MS.chapterOpen(c);
-      return `<div class="card ${o?"go":"off"}" data-ch="${c.ch}" data-when="${o?"":(c.open?"將於 "+c.open.slice(5).replace("-","/")+" 開放":"尚未開放")}"><div class="ch"><div class="num">${"壹貳參肆伍陸柒捌玖拾"[i]||i+1}</div><div><div class="n">${c.name}</div><div class="d">${c.en}</div></div></div></div>`}).join("");
+      return `<div class="card ${o?"go":"off"}" data-ch="${c.ch}" data-when="${o?"":(c.open?"將於 "+c.open.slice(5).replace("-","/")+" 開放":"尚未開放")}"><div class="num">Chapter ${c.ch}</div><div class="n">${c.en}</div><div class="d">${c.name}</div></div>`}).join("");
     $("#dev").innerHTML=`屆別 <b>${C.id}</b>　·　雲端存檔：${MS.online?"已連線":"未設定（只存在這台裝置）"}　·　開發版`;
   }
 
