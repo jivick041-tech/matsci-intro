@@ -123,8 +123,8 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:20px}
       $("#lo").onclick=()=>{MS.logout()}}
     $("#feat-now").innerHTML=NOW.filter(k=>C.features[k]).map(k=>card(k,1)).join("");
     $("#feat-later").innerHTML=Object.keys(C.features).filter(k=>!NOW.includes(k)).map(k=>card(k)).join("");
-    $("#chapters").innerHTML=C.chapters.map(c=>{const o=MS.chapterOpen(c);
-      return `<div class="card ${o?"go":"off"}" data-ch="${c.ch}" data-when="${o?"":(c.open?"將於 "+c.open.slice(5).replace("-","/")+" 開放":"尚未開放")}"><div class="ch"><div class="num">Ch ${c.ch}</div><div><div class="n">${c.name}</div><div class="d">${c.en}</div></div></div></div>`}).join("");
+    $("#chapters").innerHTML=C.chapters.map((c,i)=>{const o=MS.chapterOpen(c);
+      return `<div class="card ${o?"go":"off"}" data-ch="${c.ch}" data-when="${o?"":(c.open?"將於 "+c.open.slice(5).replace("-","/")+" 開放":"尚未開放")}"><div class="ch"><div class="num">${"壹貳參肆伍陸柒捌玖拾"[i]||i+1}</div><div><div class="n">${c.name}</div><div class="d">${c.en}</div></div></div></div>`}).join("");
     $("#dev").innerHTML=`屆別 <b>${C.id}</b>　·　雲端存檔：${MS.online?"已連線":"未設定（只存在這台裝置）"}　·　開發版`;
   }
 

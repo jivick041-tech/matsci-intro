@@ -18,15 +18,14 @@ window.COHORT = {
   termStart: "2027-02-15",            // 開學日（之前登入可以練習，但不計連續天數）—— 待老師確認
   finalExam: "",                      // 期末考日期，之後會用來排期末限時活動
 
-  /* 章節：照上課順序排列。open = 開放日期（空字串 = 立刻開放；null = 尚未開放）。
-     下學期章節範圍待定，先放 Callister 後半常用章節當占位。 */
+  /* 章節：照上課順序排列（以章名認內容；ch 是 Callister 第 10 版 An Introduction 的章號，只供內部對照）。
+     open = 開放日期（空字串 = 立刻開放；null = 尚未開放）。 */
   chapters: [
     { ch: 5,  name: "擴散", en: "Diffusion",                                   open: "" },
-    { ch: 7,  name: "差排與強化機制", en: "Dislocations and Strengthening Mechanisms", open: null },
-    { ch: 8,  name: "破壞", en: "Failure",                                     open: null },
     { ch: 9,  name: "相圖", en: "Phase Diagrams",                               open: null },
     { ch: 10, name: "相變態", en: "Phase Transformations",                      open: null },
-    { ch: 11, name: "金屬合金的應用與加工", en: "Applications and Processing of Metal Alloys", open: null }
+    { ch: 7,  name: "差排與強化機制", en: "Dislocations and Strengthening Mechanisms", open: null },
+    { ch: 11, name: "金屬加工", en: "Fabrication and Processing of Metals",     open: null }
   ],
 
   /* 功能開關。on:true 立刻開放；open:"YYYY-MM-DD" 到日期自動開放；open:null 尚未開放。 */
