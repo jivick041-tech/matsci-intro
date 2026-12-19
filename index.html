@@ -293,6 +293,42 @@ a.toolbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <h1>材料科學與工程導論</h1>
       <p class="subt">觀念解析與習題演練</p>
       <div class="byline"><span>編撰　<b>明志科技大學 材料工程系　黃裕清 老師</b></span><span>對照教材　Callister &amp; Rethwisch, <i>Materials Science and Engineering: An Introduction</i></span></div>
+      <div class="semsw" id="semsw">
+        <span class="semtab on">📘 上學期<small>材料科學導論（上）</small></span>
+        <button type="button" class="semtab lock" id="sem2tab" aria-expanded="false" aria-controls="sem2tease">⛰️ 下學期・修煉場<small id="sem2cd">🔒 1/11 開放</small></button>
+      </div>
+      <div class="sem2tease" id="sem2tease" hidden>
+        <div class="st-h">⛰️ 材料科學導論（下）修煉場　<b id="sem2cd2"></b></div>
+        <div class="st-g">
+          <div><i>🐣</i>？？？<small>五種命格，各自養出不同的……</small></div>
+          <div><i>🏯</i>？？？<small>3–5 人結伴，一起修煉</small></div>
+          <div><i>✨</i>？？？<small>答題時，可能會遇到什麼……</small></div>
+          <div><i>🎋</i>？？？<small>每天一支，吉凶難料</small></div>
+          <div><i>🌋</i>？？？<small>傳說只有同門才能進入</small></div>
+          <div><i>📜</i>？？？<small>百種材料，等你收集</small></div>
+        </div>
+        <div class="st-f">下學期全部從頭開始修煉，大家站在同一條起跑線。1/11 開放，敬請期待。</div>
+      </div>
+      <style>
+      .semsw{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+      .semtab{display:flex;flex-direction:column;align-items:flex-start;padding:8px 16px;border-radius:12px;border:1.5px solid var(--steel,#2f6fb3);font:inherit;font-weight:700;font-size:.95rem;line-height:1.35;background:transparent;color:var(--steel,#2f6fb3);text-decoration:none;cursor:pointer}
+      .semtab small{font-weight:400;font-size:.78rem;opacity:.85}
+      .semtab.on{background:var(--steel,#2f6fb3);color:#fff;cursor:default}
+      .semtab.lock{border-style:dashed;color:#8a6d1f;border-color:#c9a64a;background:linear-gradient(100deg,#fff8e6,#fdf1d4)}
+      .semtab.lock:hover{box-shadow:0 0 0 3px rgba(201,166,74,.2)}
+      .sem2tease{margin:8px 0 4px;padding:14px 16px;border-radius:14px;background:linear-gradient(160deg,#1e2a38,#3a2f4f);color:#f3ead2}
+      .st-h{font-weight:700;margin-bottom:10px}.st-h b{color:#f0c96a;font-weight:700;margin-left:6px}
+      .st-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+      .st-g div{background:rgba(255,255,255,.07);border:1px dashed rgba(240,201,106,.45);border-radius:10px;padding:10px;text-align:center;font-weight:700;letter-spacing:.2em}
+      .st-g i{display:block;font-style:normal;font-size:1.6rem;filter:grayscale(1) brightness(.55) blur(1.5px);letter-spacing:0}
+      .st-g small{display:block;font-weight:400;font-size:.76rem;letter-spacing:0;opacity:.8;margin-top:2px}
+      .st-f{font-size:.82rem;opacity:.85;margin-top:10px}
+      </style>
+      <script>(function(){var OPEN="2027-01-11",t=new Date(Date.now()+8*36e5).toISOString().slice(0,10),tab=document.getElementById("sem2tab"),box=document.getElementById("sem2tease");
+        if(t>=OPEN){var a=document.createElement("a");a.className="semtab";a.href="sem2/";a.innerHTML="⛰️ 下學期・修煉場<small>已開放，進入修煉 →</small>";tab.replaceWith(a);box.remove();return}
+        var n=Math.round((new Date(OPEN+"T00:00:00Z")-new Date(t+"T00:00:00Z"))/864e5);
+        document.getElementById("sem2cd").textContent="🔒 1/11 開放・倒數 "+n+" 天";document.getElementById("sem2cd2").textContent="倒數 "+n+" 天";
+        tab.onclick=function(){box.hidden=!box.hidden;tab.setAttribute("aria-expanded",String(!box.hidden))}})()</script>
       <a href="daily.html" style="display:inline-block;margin:10px 8px 0 0;padding:6px 14px;border-radius:999px;border:1.5px solid var(--steel);color:var(--steel);text-decoration:none;font-weight:700;font-size:.92rem">📿 每日修煉：每天都有新題目 →</a>
       <a id="festBan" href="fest.html" style="display:none;margin:10px 0 4px;padding:12px 16px;border-radius:12px;color:#fff;text-decoration:none;background:linear-gradient(100deg,#7b1fa2,#e2551d 70%,#f0a020);font-weight:700;line-height:1.5">⚡ 渡劫前夕・期末衝刺祭 <span style="font-weight:400;opacity:.95">每日衝刺賺靈石、轉風火輪、抽佛心大獎（最大獎期末考 +5），全班合力打倒期末心魔！</span> <span style="white-space:nowrap">前往 →</span></a>
       <script>(function(){var d=new Date(Date.now()+8*36e5).toISOString().slice(0,10);if(d<="2027-01-04")document.getElementById("festBan").style.display="block"})()</script>
