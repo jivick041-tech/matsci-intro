@@ -295,10 +295,10 @@ a.toolbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <div class="byline"><span>編撰　<b>明志科技大學 材料工程系　黃裕清 老師</b></span><span>對照教材　Callister &amp; Rethwisch, <i>Materials Science and Engineering: An Introduction</i></span></div>
       <div class="semsw" id="semsw">
         <span class="semtab on">📘 上學期<small>材料科學導論（上）</small></span>
-        <button type="button" class="semtab lock" id="sem2tab" aria-expanded="false" aria-controls="sem2tease">⛰️ 下學期・修煉場<small id="sem2cd">🔒 1/11 開放</small></button>
+        <button type="button" class="semtab lock" id="sem2tab" aria-expanded="false" aria-controls="sem2tease">📗 下學期<small id="sem2cd">🔒 1/11 開放</small></button>
       </div>
       <div class="sem2tease" id="sem2tease" hidden>
-        <div class="st-h">⛰️ 材料科學導論（下）修煉場　<b id="sem2cd2"></b></div>
+        <div class="st-h">📗 材料科學導論（下）　<b id="sem2cd2"></b></div>
         <div class="st-g">
           <div><i>🐣</i>？？？<small>五種命格，各自養出不同的……</small></div>
           <div><i>🏯</i>？？？<small>3–5 人結伴，一起修煉</small></div>
@@ -325,7 +325,7 @@ a.toolbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       .st-f{font-size:.82rem;opacity:.85;margin-top:10px}
       </style>
       <script>(function(){var OPEN="2027-01-11",t=new Date(Date.now()+8*36e5).toISOString().slice(0,10),tab=document.getElementById("sem2tab"),box=document.getElementById("sem2tease");
-        if(t>=OPEN){var a=document.createElement("a");a.className="semtab";a.href="sem2/";a.innerHTML="⛰️ 下學期・修煉場<small>已開放，進入修煉 →</small>";tab.replaceWith(a);box.remove();return}
+        if(t>=OPEN){var a=document.createElement("a");a.className="semtab";a.href="sem2/";a.innerHTML="📗 下學期<small>材料科學導論（下）</small>";tab.replaceWith(a);box.remove();return}
         var n=Math.round((new Date(OPEN+"T00:00:00Z")-new Date(t+"T00:00:00Z"))/864e5);
         document.getElementById("sem2cd").textContent="🔒 1/11 開放・倒數 "+n+" 天";document.getElementById("sem2cd2").textContent="倒數 "+n+" 天";
         tab.onclick=function(){box.hidden=!box.hidden;tab.setAttribute("aria-expanded",String(!box.hidden))}})()</script>

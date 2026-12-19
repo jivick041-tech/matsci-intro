@@ -268,7 +268,7 @@ const CHAPTERS=[],LOCKED=[];
 (MS.C.chapters||[]).forEach(c=>{const d=(window.WB_CHAPTERS||{})[c.ch];if(d&&MS.chapterOpen(c))CHAPTERS.push(d);else LOCKED.push(Object.assign({sym:d&&d.sym},c))});
 function boot(){
   bindState();
-  if(!CHAPTERS.length){$("main").innerHTML=`<p class="lead">目前還沒有開放的章節。<a href="./">← 回修煉場</a></p>`;return}
+  if(!CHAPTERS.length){$("main").innerHTML=`<p class="lead">目前還沒有開放的章節。<a href="../">← 上學期練習簿</a></p>`;return}
   const m=location.hash.match(/^#ch(\d+)$/);let qch="";try{qch=new URLSearchParams(location.search).get("ch")||""}catch(e){}
   const want=qch?+qch:(m?+m[1]:0);const i=want?CHAPTERS.findIndex(c=>c.num===want):-1;cur=i>=0?i:0;render(cur);
   if(!MS.state.sid&&!resuming)setTimeout(showLogin,300);

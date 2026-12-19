@@ -17,7 +17,7 @@
 
   function loginDlg() {
     const ov = document.createElement("div"); ov.className = "ov";
-    ov.innerHTML = `<div class="dlg"><h3>登入修煉場</h3><div class="hint" id="hint">請用學校學號。第一次登入時自己設定一組密碼，之後別人就無法用你的學號登入。</div>
+    ov.innerHTML = `<div class="dlg"><h3>登入</h3><div class="hint" id="hint">請用學校學號。第一次登入時自己設定一組密碼，之後別人就無法用你的學號登入。</div>
       <input id="sid" placeholder="學號" autocomplete="username"><input id="sn" placeholder="姓名" autocomplete="name">
       <input id="pw" type="password" placeholder="密碼（至少 4 個字）" autocomplete="current-password">
       <input id="pw2" type="password" placeholder="再輸入一次密碼" autocomplete="new-password" hidden>
