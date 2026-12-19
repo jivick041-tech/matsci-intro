@@ -1,2 +1,35 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>章節</title></head>
-<body style="font-family:system-ui;padding:2em;background:#fbf8f1">章節頁製作中（第一章內容是下一步）。<a href="./">回修煉場</a></body></html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>章節｜材料科學導論（下）修煉場</title>
+<script src="cohorts/active.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gate.js"></script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/chapter.css">
+<script src="js/ui.js"></script>
+<script>
+  /* 載入章節內容：ch.html?ch=5 → chapters/ch5.js */
+  (function(){var n=new URLSearchParams(location.search).get("ch")||"";if(!/^\d{1,2}$/.test(n))n="5";
+  document.write('<script src="chapters/ch'+n+'.js"><\/script>');})();
+</script>
+</head>
+<body>
+<header class="chhead">
+  <a class="back" href="./">← 修煉場</a>
+  <div class="chnum" id="chnum"></div>
+  <h1 id="chtitle"></h1>
+  <div class="meta" id="chzh"></div>
+</header>
+<main>
+  <div class="bar" id="bar"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="view"></div>
+</main>
+<footer id="foot"></footer>
+<script src="js/chapter.js"></script>
+</body>
+</html>

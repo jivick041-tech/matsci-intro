@@ -18,7 +18,7 @@
 const SH = {
   acct:   ["帳號", ["學號", "姓名", "密碼雜湊（勿改）", "建立時間", "最後登入", "備註"]],
   roster: ["名單", ["學號", "姓名", "備註"]],
-  stu:    ["學生", ["學號", "姓名", "暱稱", "境界", "等級", "修為", "連續天數", "最高連續", "累計練習天數", "角色", "靈獸", "宗門", "首次登入", "最後上線"]],
+  stu:    ["學生", ["學號", "姓名", "暱稱", "境界", "等級", "修為", "連續天數", "最高連續", "累計練習天數", "角色", "靈獸", "宗門", "首次登入", "最後上線", "身分", "小考"]],
   log:    ["紀錄", ["時間", "學號", "類型", "章節", "題號", "答對", "來源", "秒數"]],
   save:   ["存檔", ["學號", "屆別", "更新時間", "資料"]]
 };
@@ -95,7 +95,7 @@ function doGet(e) {
       const sid = String(p.u || "").trim().toUpperCase(), name = String(p.n || "").trim(), h = String(p.h || "");
       if (!sid || !name || !/^[0-9a-f]{64}$/.test(h)) return out({ err: "登入資料不完整" }, cb);
       const ro = sheet("roster");
-      if (ro && ro.getLastRow() > 1) {
+      if (ro && ro.getLastRow() > 1 && !/^TEACHER/.test(sid)) {            // 老師測試帳號不檢查名單
         const r = findRow(ro, sid);
         if (!r) return out({ err: "名單上找不到這個學號，請確認或洽老師" }, cb);
         const rn = String(ro.getRange(r, 2).getValue()).trim();
@@ -144,8 +144,8 @@ function doPost(e) {
     const st = sheet("stu"); let k = findRow(st, sid);
     const first = k ? st.getRange(k, 13).getValue() : now;
     if (!k) k = st.getLastRow() + 1;
-    st.getRange(k, 1, 1, 14).setValues([[sid, b.name || "", b.nick || "", b.title || "", b.lv || 1, b.xp || 0, b.streak || 0, b.best || 0, b.days || 0,
-      b.role || "", b.beast || "", b.sect || "", first, now]]);
+    st.getRange(k, 1, 1, 16).setValues([[sid, b.name || "", b.nick || "", b.title || "", b.lv || 1, b.xp || 0, b.streak || 0, b.best || 0, b.days || 0,
+      b.char || "", b.beast || "", b.sect || "", first, now, b.role || "學生", b.quiz || ""]]);
 
     const logs = (b.logs || []).map(l => [l.t ? new Date(l.t) : now, sid, l.kind || "", l.ch || "", l.id || "", l.ok === undefined ? "" : l.ok, l.src || "", l.sec || ""]);
     if (logs.length) { const lg = sheet("log"); lg.getRange(lg.getLastRow() + 1, 1, logs.length, 8).setValues(logs) }

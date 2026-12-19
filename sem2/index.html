@@ -5,67 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>材料科學導論（下）修煉場</title>
 <script src="cohorts/active.js"></script>
-<script>
-  /* 載入屆別設定：預設用 active.js 指定的屆別，測試時可用 ?cohort=xxx 覆蓋 */
-  (function(){var q=new URLSearchParams(location.search).get("cohort");var id=(q&&/^[\w-]+$/.test(q))?q:window.ACTIVE_COHORT;
-  document.write('<script src="cohorts/'+id+'.js"><\/script>');})();
-</script>
+<script src="js/boot.js"></script>
 <script src="js/core.js"></script>
-<script>
-/* 開放日之前只顯示倒數頁。老師／開發預覽：網址加 ?preview=foem（這台裝置會記住；?preview=off 取消） */
-(function(){var C=window.COHORT||{},q=new URLSearchParams(location.search).get("preview");
-  try{if(q==="foem")localStorage.setItem("ms2-preview","1");if(q==="off")localStorage.removeItem("ms2-preview")}catch(e){}
-  var pv=false;try{pv=localStorage.getItem("ms2-preview")==="1"}catch(e){}
-  var t=new Date(Date.now()+8*36e5).toISOString().slice(0,10);
-  window.SEM2_LOCKED=!!(C.siteOpen&&t<C.siteOpen&&!pv);
-  if(window.SEM2_LOCKED){var n=Math.round((new Date(C.siteOpen+"T00:00:00Z")-new Date(t+"T00:00:00Z"))/864e5);
-    document.write('<style>main,header,footer,#bar{display:none!important}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,#1e2a38,#3a2f4f)!important;color:#f3ead2}.l{padding:24px}.l b{font-size:3rem;color:#f0c96a;display:block;margin:10px 0}.l a{color:#f0c96a}</style>');
-    addEventListener("DOMContentLoaded",function(){document.body.innerHTML='<div class="l"><div style="font-size:2.4rem">⛰️🔒</div><h1>材料科學導論（下）修煉場</h1><p>山門尚未開啟</p><b>'+n+' 天</b><p>'+C.siteOpen.slice(5).replace("-","/").replace(/^0/,"").replace(/^0/,"")+' 開放，敬請期待</p><p><a href="../">← 回上學期練習簿</a></p></div>'})}})();
-</script>
-<style>
-:root{--ink:#1f2a36;--sub:#5b6875;--line:#e3ddd0;--paper:#fbf8f1;--card:#fff;--jade:#2f8a57;--gold:#b8860b;--red:#b03a2e;--blue:#2f6fb3;--r:14px}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
-header{padding:28px 20px 18px;text-align:center;background:linear-gradient(180deg,#efe7d6,var(--paper))}
-header h1{margin:0;font-size:1.7rem;letter-spacing:.08em}
-header .meta{color:var(--sub);font-size:.9rem;margin-top:4px}
-main{max-width:960px;margin:0 auto;padding:0 16px 60px}
-.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:8px 0 22px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-.bar .who{flex:1;min-width:200px}
-.bar .t{font-weight:700;font-size:1.05rem}
-.bar .s{color:var(--sub);font-size:.85rem}
-.xpbar{height:8px;background:#eee7d8;border-radius:6px;overflow:hidden;margin-top:6px}
-.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#3fa06a,#b8860b)}
-.pill{display:inline-block;font-size:.8rem;padding:2px 10px;border-radius:999px;background:#f1ece1;color:var(--sub);margin-right:6px}
-.pill.ok{background:#e2f3e8;color:var(--jade)}
-.btn{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--ink);color:#fff}
-.btn.ghost{background:transparent;color:var(--sub);border:1px solid var(--line)}
-h2{font-size:1.15rem;margin:26px 0 10px;letter-spacing:.05em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;position:relative}
-.card .ic{font-size:1.6rem}
-.card .n{font-weight:700;margin-top:4px}
-.card .d{color:var(--sub);font-size:.85rem}
-.card.off{opacity:.55;padding-top:28px}
-.card.off::after{content:attr(data-when);position:absolute;top:10px;right:12px;font-size:.72rem;color:var(--sub)}
-.card.go{cursor:pointer;transition:transform .15s}
-.card.go:hover{transform:translateY(-2px);border-color:#cdbf9f}
-.ch{display:flex;align-items:center;gap:12px}
-#chapters{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
-#chapters .num{font-size:.95rem;font-weight:800;color:var(--gold);letter-spacing:.04em}
-#chapters .n{line-height:1.35}
-.ov{position:fixed;inset:0;background:rgba(20,25,30,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-.dlg{background:var(--card);border-radius:16px;padding:22px;width:min(380px,100%)}
-.dlg h3{margin:0 0 6px}
-.dlg input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
-.hint{color:var(--sub);font-size:.85rem}
-.err{color:var(--red);font-size:.85rem;min-height:1.2em}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:60;pointer-events:none}
-.toast div{background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:.9rem;animation:up .25s}
-@keyframes up{from{opacity:0;transform:translateY(8px)}}
-.dev{margin-top:30px;font-size:.8rem;color:var(--sub);border-top:1px dashed var(--line);padding-top:12px}
-footer{text-align:center;color:var(--sub);font-size:.8rem;padding:20px}
-</style>
+<script src="js/gate.js"></script>
+<link rel="stylesheet" href="css/app.css">
+<script src="js/ui.js"></script>
 </head>
 <body>
 <header>
@@ -115,14 +59,6 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:20px}
     return `<div class="card ${open?"go":"off"}" data-k="${k}" data-when="${open?"":when(f)}"><div class="ic">${m.ic}</div><div class="n">${f.name}</div><div class="d">${m.d}</div></div>`}
 
   function render(){
-    const S=MS.state;
-    if(!S.sid){$("#bar").innerHTML=`<div class="who"><div class="t">尚未登入</div><div class="s">用學號登入，修為會跟著學號在手機與電腦間同步。下學期從頭開始修煉。</div></div><button class="btn" id="li">登入</button>`;$("#li").onclick=loginDlg}
-    else{const L=MS.lvOf(S.xp),pct=L.next?Math.round(L.into/L.next*100):100;
-      $("#bar").innerHTML=`<div class="who"><div class="t">${S.name}　<span style="color:var(--gold)">${MS.titleOf(L.lv)}</span></div>
-      <div class="s">修為 ${S.xp}　·　連續 ${S.streak} 天（最高 ${S.best}）　·　累計 ${S.activeDays} 天</div>
-      <div class="xpbar"><i style="width:${pct}%"></i></div></div>
-      <div><span class="pill ${S.day&&S.day.active?"ok":""}">${S.day&&S.day.active?"✓ 今日已練習":"今日尚未練習"}</span><button class="btn ghost" id="lo">登出</button></div>`;
-      $("#lo").onclick=()=>{MS.logout()}}
     $("#feat-now").innerHTML=NOW.filter(k=>C.features[k]).map(k=>card(k,1)).join("");
     $("#feat-later").innerHTML=Object.keys(C.features).filter(k=>!NOW.includes(k)).map(k=>card(k)).join("");
     $("#chapters").innerHTML=C.chapters.map((c,i)=>{const o=MS.chapterOpen(c);
@@ -130,43 +66,14 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:20px}
     $("#dev").innerHTML=`屆別 <b>${C.id}</b>　·　雲端存檔：${MS.online?"已連線":"未設定（只存在這台裝置）"}　·　開發版`;
   }
 
-  function loginDlg(){
-    const ov=document.createElement("div");ov.className="ov";
-    ov.innerHTML=`<div class="dlg"><h3>登入修煉場</h3><div class="hint" id="hint">請用學校學號。第一次登入時自己設定一組密碼，之後別人就無法用你的學號登入。</div>
-      <input id="sid" placeholder="學號" autocomplete="username"><input id="sn" placeholder="姓名" autocomplete="name">
-      <input id="pw" type="password" placeholder="密碼（至少 4 個字）" autocomplete="current-password">
-      <input id="pw2" type="password" placeholder="再輸入一次密碼" autocomplete="new-password" hidden>
-      <div class="err" id="er"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="cx">取消</button><button class="btn" id="ok">登入</button></div>
-      <div class="hint" style="margin-top:10px">學號填錯、忘記密碼，或發現學號被別人註冊了，請告訴老師，由老師幫你更正或重設。</div></div>`;
-    document.body.appendChild(ov);const q=s=>ov.querySelector(s);q("#sid").focus();
-    let setting=false;const b=q("#ok"),busy=t=>{b.disabled=!!t;b.textContent=t||(setting?"設定密碼並登入":"登入")};
-    const go=()=>{q("#er").textContent="";
-      if(setting&&q("#pw").value!==q("#pw2").value){q("#er").textContent="兩次輸入的密碼不一樣";return}
-      busy("登入中…");
-      MS.login({sid:q("#sid").value,name:q("#sn").value,pw:q("#pw").value,set:setting},(err,info)=>{
-        if(err){q("#er").textContent=err;busy();return}
-        if(info&&info.need==="set"){setting=true;q("#pw2").hidden=false;q("#pw2").focus();q("#sid").readOnly=q("#sn").readOnly=true;
-          q("#hint").innerHTML="<b>第一次登入</b>：請再輸入一次剛才的密碼確認。請記好這組密碼，之後換手機、換電腦都要用它登入。";busy();return}
-        ov.remove()})};
-    b.onclick=go;["#pw","#pw2"].forEach(k=>q(k).onkeydown=e=>{if(e.key==="Enter")go()});q("#cx").onclick=()=>ov.remove();
-  }
-
-  let tb=null;function toast(m){if(!tb){tb=document.createElement("div");tb.className="toast";document.body.appendChild(tb)}while(tb.children.length>=3)tb.firstChild.remove();const d=document.createElement("div");d.textContent=m;tb.appendChild(d);setTimeout(()=>d.remove(),2600)}
-  window.UI={toast,render};
-
-  MS.on("gain",e=>{if(!e.silent)toast("+"+e.x+" 修為"+(e.why?"　"+e.why:""));render()});
-  MS.on("lose",e=>{toast("−"+e.x+" 修為　"+(e.why||""));render()});
-  MS.on("levelUp",e=>toast("🎉 突破至「"+e.title+"」"));
-  MS.on("active",e=>{toast("✓ 今日修煉完成，連續 "+e.streak+" 天");render()});
-  MS.on("capReached",()=>toast("🌙 今日修為已達上限，明天再來"));
-  MS.on("login",render);MS.on("logout",e=>{render();if(e&&e.reason)toast(e.reason)});
+  UI.mountBar("#bar");UI.onRender(render);
 
   document.addEventListener("click",e=>{const c=e.target.closest(".card.go");if(!c)return;
-    if(!MS.state.sid){loginDlg();return}
+    if(!MS.state.sid){UI.loginDlg();return}
     if(c.dataset.ch){location.href="ch.html?ch="+c.dataset.ch;return}
-    toast(C.features[c.dataset.k].name+"：製作中");});
+    UI.toast(C.features[c.dataset.k].name+"：製作中");});
 
-  MS.resume();render();
+  UI.start();
 })();
 </script>
 </body>

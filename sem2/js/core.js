@@ -14,7 +14,8 @@
 
   /* ---------- 日期工具（以台灣時間計） ---------- */
   const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  const today = () => ymd(new Date());
+  const dayOff = () => { try { return +localStorage.getItem("ms2-dayoff") || 0 } catch (e) { return 0 } };   // 老師測試用：模擬往後幾天
+  const today = () => ymd(new Date(Date.now() + dayOff() * 864e5));
   const dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
 
   /* ---------- 境界（沿用上學期，學生熟悉） ---------- */
@@ -46,8 +47,10 @@
   function loadLocal(sid) { const all = readAll(); S = Object.assign(blank(), all[sid] || {}); S.mod = S.mod || {}; S.aw = S.aw || {} }
 
   /* ---------- 功能開關 ---------- */
-  function isOpen(k) { const f = C.features[k]; if (!f) return false; if (f.on) return true; return !!(f.open && today() >= f.open) }
-  function chapterOpen(c) { return c.open === "" || !!(c.open && today() >= c.open) }
+  const norm0 = x => String(x || "").trim().toUpperCase();
+  function isTeacher() { return !!S.sid && (C.teachers || []).map(norm0).includes(S.sid) }
+  function isOpen(k) { const f = C.features[k]; if (!f) return false; if (f.on || isTeacher()) return true; return !!(f.open && today() >= f.open) }
+  function chapterOpen(c) { return isTeacher() || c.open === "" || !!(c.open && today() >= c.open) }
 
   /* ---------- 每日結算 ---------- */
   function ensureDay() {
@@ -125,7 +128,7 @@
   function push() {
     if (!ONLINE || !S.sid || !H_ || loadedFor !== S.sid) return;
     const L = lvOf(S.xp).lv, sum = emit("summary", {}).filter(Boolean).reduce((o, x) => Object.assign(o, x), {});
-    const body = Object.assign({ cohort: C.id, sid: S.sid, h: H_, name: S.name, nick: S.nick, lv: L, title: titleOf(L), xp: S.xp, streak: S.streak, best: S.best, days: S.activeDays, data: JSON.stringify(S), logs: logQ.splice(0) }, sum);
+    const body = Object.assign({ cohort: C.id, sid: S.sid, h: H_, role: isTeacher() ? "老師" : "學生", name: S.name, nick: S.nick, lv: L, title: titleOf(L), xp: S.xp, streak: S.streak, best: S.best, days: S.activeDays, data: JSON.stringify(S), logs: logQ.splice(0) }, sum);
     fetch(C.saveUrl, { method: "POST", mode: "no-cors", keepalive: true, credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .catch(() => { logQ = body.logs.concat(logQ); save() });
   }
@@ -160,7 +163,7 @@
     cb = cb || (() => { });
     const sid = norm(o.sid), name = String(o.name || "").trim();
     if (!sid || !name) return cb("請輸入學號和姓名");
-    if (C.sidPattern && !new RegExp(C.sidPattern).test(sid)) return cb("學號格式不對，請再檢查一次");
+    if (C.sidPattern && !(C.teachers || []).map(norm0).includes(sid) && !new RegExp(C.sidPattern).test(sid)) return cb("學號格式不對，請再檢查一次");
     let h = o.h || "";
     if (!h) { const pw = String(o.pw || ""); if (pw.length < 4) return cb("密碼至少 4 個字"); h = await pwHash(sid, pw) }
     const finish = () => { loadedFor = sid; H_ = h; authSet(sid, h); ensureDay(); dailyLogin(); store(); emit("login", S); save(true); cb(null) };
@@ -197,7 +200,9 @@
   /* ---------- 對外介面 ---------- */
   window.MS = {
     C, get state() { return S }, on, emit, today, dayDiff, hash: s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 },
-    lvOf, titleOf, MAXLV, isOpen, chapterOpen,
+    lvOf, titleOf, MAXLV, isOpen, chapterOpen, isTeacher,
+    setDayOffset(n) { try { n ? localStorage.setItem("ms2-dayoff", n) : localStorage.removeItem("ms2-dayoff") } catch (e) { } }, get dayOffset() { return dayOff() },
+    resetMe() { const sid = S.sid, name = S.name; const all = readAll(); delete all[sid]; try { localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } const keepH = H_; S = blank(); S.sid = sid; S.name = name; H_ = keepH; ensureDay(); store(); save(true); emit("login", S) },
     gain, lose, act, answer, log, save, store, login, logout, resume, ensureDay,
     mod(name, init) { S.mod[name] = S.mod[name] || (init ? init() : {}); return S.mod[name] },
     online: ONLINE
