@@ -45,6 +45,7 @@ h2{font-size:1.15rem;margin:26px 0 10px;letter-spacing:.05em}
 .dlg{background:var(--card);border-radius:16px;padding:22px;width:min(380px,100%)}
 .dlg h3{margin:0 0 6px}
 .dlg input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.hint{color:var(--sub);font-size:.85rem}
 .err{color:var(--red);font-size:.85rem;min-height:1.2em}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:60;pointer-events:none}
 .toast div{background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:.9rem;animation:up .25s}
@@ -117,13 +118,23 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:20px}
 
   function loginDlg(){
     const ov=document.createElement("div");ov.className="ov";
-    ov.innerHTML=`<div class="dlg"><h3>登入修煉場</h3><div class="d" style="color:var(--sub);font-size:.85rem">請用學校學號，老師依學號登記成績。</div>
+    ov.innerHTML=`<div class="dlg"><h3>登入修煉場</h3><div class="hint" id="hint">請用學校學號。第一次登入時自己設定一組密碼，之後別人就無法用你的學號登入。</div>
       <input id="sid" placeholder="學號" autocomplete="username"><input id="sn" placeholder="姓名" autocomplete="name">
-      <div class="err" id="er"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="cx">取消</button><button class="btn" id="ok">登入</button></div></div>`;
-    document.body.appendChild(ov);ov.querySelector("#sid").focus();
-    const go=()=>{const b=ov.querySelector("#ok");b.disabled=true;b.textContent="登入中…";
-      MS.login(ov.querySelector("#sid").value,ov.querySelector("#sn").value,err=>{if(err){ov.querySelector("#er").textContent=err;b.disabled=false;b.textContent="登入";return}ov.remove()})};
-    ov.querySelector("#ok").onclick=go;ov.querySelector("#sn").onkeydown=e=>{if(e.key==="Enter")go()};ov.querySelector("#cx").onclick=()=>ov.remove();
+      <input id="pw" type="password" placeholder="密碼（至少 4 個字）" autocomplete="current-password">
+      <input id="pw2" type="password" placeholder="再輸入一次密碼" autocomplete="new-password" hidden>
+      <div class="err" id="er"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="cx">取消</button><button class="btn" id="ok">登入</button></div>
+      <div class="hint" style="margin-top:10px">學號填錯、忘記密碼，或發現學號被別人註冊了，請告訴老師，由老師幫你更正或重設。</div></div>`;
+    document.body.appendChild(ov);const q=s=>ov.querySelector(s);q("#sid").focus();
+    let setting=false;const b=q("#ok"),busy=t=>{b.disabled=!!t;b.textContent=t||(setting?"設定密碼並登入":"登入")};
+    const go=()=>{q("#er").textContent="";
+      if(setting&&q("#pw").value!==q("#pw2").value){q("#er").textContent="兩次輸入的密碼不一樣";return}
+      busy("登入中…");
+      MS.login({sid:q("#sid").value,name:q("#sn").value,pw:q("#pw").value,set:setting},(err,info)=>{
+        if(err){q("#er").textContent=err;busy();return}
+        if(info&&info.need==="set"){setting=true;q("#pw2").hidden=false;q("#pw2").focus();q("#sid").readOnly=q("#sn").readOnly=true;
+          q("#hint").innerHTML="<b>第一次登入</b>：請再輸入一次剛才的密碼確認。請記好這組密碼，之後換手機、換電腦都要用它登入。";busy();return}
+        ov.remove()})};
+    b.onclick=go;["#pw","#pw2"].forEach(k=>q(k).onkeydown=e=>{if(e.key==="Enter")go()});q("#cx").onclick=()=>ov.remove();
   }
 
   let tb=null;function toast(m){if(!tb){tb=document.createElement("div");tb.className="toast";document.body.appendChild(tb)}while(tb.children.length>=3)tb.firstChild.remove();const d=document.createElement("div");d.textContent=m;tb.appendChild(d);setTimeout(()=>d.remove(),2600)}
@@ -134,7 +145,7 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:20px}
   MS.on("levelUp",e=>toast("🎉 突破至「"+e.title+"」"));
   MS.on("active",e=>{toast("✓ 今日修煉完成，連續 "+e.streak+" 天");render()});
   MS.on("capReached",()=>toast("🌙 今日修為已達上限，明天再來"));
-  ["login","logout"].forEach(ev=>MS.on(ev,render));
+  MS.on("login",render);MS.on("logout",e=>{render();if(e&&e.reason)toast(e.reason)});
 
   document.addEventListener("click",e=>{const c=e.target.closest(".card.go");if(!c)return;
     if(!MS.state.sid){loginDlg();return}

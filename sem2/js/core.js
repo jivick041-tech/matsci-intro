@@ -123,9 +123,9 @@
   function log(ev) { if (!S.sid) return; ev.t = new Date().toISOString(); logQ.push(ev); if (logQ.length > 200) logQ.shift() }
   function save(now) { store(); clearTimeout(syncT); syncT = setTimeout(push, now ? 50 : 4000) }
   function push() {
-    if (!ONLINE || !S.sid || loadedFor !== S.sid) return;
+    if (!ONLINE || !S.sid || !H_ || loadedFor !== S.sid) return;
     const L = lvOf(S.xp).lv, sum = emit("summary", {}).filter(Boolean).reduce((o, x) => Object.assign(o, x), {});
-    const body = Object.assign({ cohort: C.id, sid: S.sid, name: S.name, nick: S.nick, lv: L, title: titleOf(L), xp: S.xp, streak: S.streak, best: S.best, days: S.activeDays, data: JSON.stringify(S), logs: logQ.splice(0) }, sum);
+    const body = Object.assign({ cohort: C.id, sid: S.sid, h: H_, name: S.name, nick: S.nick, lv: L, title: titleOf(L), xp: S.xp, streak: S.streak, best: S.best, days: S.activeDays, data: JSON.stringify(S), logs: logQ.splice(0) }, sum);
     fetch(C.saveUrl, { method: "POST", mode: "no-cors", keepalive: true, credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .catch(() => { logQ = body.logs.concat(logQ); save() });
   }
@@ -142,24 +142,57 @@
     base.sid = S.sid; base.name = S.name || base.name; S = base;
   }
 
-  /* ---------- 登入 ---------- */
-  function login(sid, name, cb) {
-    sid = String(sid || "").trim().toUpperCase(); name = String(name || "").trim();
-    if (!sid || !name) { cb && cb("請輸入學號和姓名"); return }
-    if (C.sidPattern && !new RegExp(C.sidPattern).test(sid)) { cb && cb("學號格式不對，請再檢查一次"); return }
-    loadLocal(sid); S.sid = sid; S.name = name;
-    const finish = err => { loadedFor = sid; ensureDay(); dailyLogin(); store(); emit("login", S); save(true); cb && cb(err || null) };
-    if (!ONLINE) { finish(); return }
-    jsonp({ action: "login", cohort: C.id, u: sid, n: name }, txt => {
+  /* ---------- 登入（學號＋姓名＋自設密碼） ----------
+     密碼只在瀏覽器裡做雜湊（SHA-256），雲端與本機都只存雜湊值，看不到原密碼。
+     第一次登入：伺服器回 need:"set" → 介面請學生再輸入一次確認 → 帶 set:1 建立帳號。
+     之後別人拿同一個學號登入，密碼不對就進不去；忘記密碼或學號填錯，由老師在 Sheet 處理。 */
+  let H_ = "";                                                              // 目前登入者的密碼雜湊（只放記憶體與本機 _auth，不進存檔資料）
+  async function pwHash(sid, pw) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("matsci2|" + sid + "|" + pw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  const norm = sid => String(sid || "").trim().toUpperCase();
+  function authGet(sid) { return (readAll()._auth || {})[sid] || "" }
+  function authSet(sid, h) { try { const all = readAll(); all._auth = all._auth || {}; if (h) all._auth[sid] = h; else delete all._auth[sid]; localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } }
+
+  // o = { sid, name, pw, set }；cb(err, info)　info.need==="set" 表示第一次登入，要請學生確認密碼
+  async function login(o, cb) {
+    cb = cb || (() => { });
+    const sid = norm(o.sid), name = String(o.name || "").trim();
+    if (!sid || !name) return cb("請輸入學號和姓名");
+    if (C.sidPattern && !new RegExp(C.sidPattern).test(sid)) return cb("學號格式不對，請再檢查一次");
+    let h = o.h || "";
+    if (!h) { const pw = String(o.pw || ""); if (pw.length < 4) return cb("密碼至少 4 個字"); h = await pwHash(sid, pw) }
+    const finish = () => { loadedFor = sid; H_ = h; authSet(sid, h); ensureDay(); dailyLogin(); store(); emit("login", S); save(true); cb(null) };
+
+    if (!ONLINE) {                                                          // 沒設定雲端（開發測試）：改在本機比對
+      const reg = readAll()._reg || {}, old = reg[sid];
+      if (!old && !o.set) return cb(null, { need: "set" });
+      if (old && old !== h) return cb("密碼不對。忘記密碼請找老師重設。");
+      if (!old) { try { const all = readAll(); all._reg = Object.assign(all._reg || {}, { [sid]: h }); localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } }
+      loadLocal(sid); S.sid = sid; S.name = S.name || name; return finish();
+    }
+    jsonp({ action: "login", cohort: C.id, u: sid, n: name, h, set: o.set ? 1 : 0 }, txt => {
       let r = null; try { r = JSON.parse(txt) } catch (e) { }
-      if (r && r.err) { cb && cb(r.err); return }                          // 例如：不在修課名單
-      if (r && r.data) { try { merge(JSON.parse(r.data)) } catch (e) { } }
-      finish();   // 連不上雲端也先用本機紀錄，下次存檔再補傳
+      if (!r) {                                                             // 連不上雲端：以前在這台裝置登入過、密碼相同才放行
+        if (authGet(sid) === h) { loadLocal(sid); S.sid = sid; S.name = S.name || name; return finish() }
+        return cb("連不上伺服器，請稍後再試");
+      }
+      if (r.err) { if (o.h) authSet(sid, ""); return cb(r.err) }          // 老師重設過密碼時，記住的舊雜湊會失效
+      if (r.need === "set") return cb(null, { need: "set" });
+      loadLocal(sid); S.sid = sid; S.name = r.name || name;
+      if (r.data) { try { merge(JSON.parse(r.data)) } catch (e) { } }
+      finish();
     });
   }
-  function logout() { push(); const all = readAll(); all.last = ""; try { localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } S = blank(); emit("logout") }
+  function logout() { push(); authSet(S.sid, ""); H_ = ""; const all = readAll(); all.last = ""; try { localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } S = blank(); emit("logout") }
   function dailyLogin() { if (S.day.login) return; S.day.login = true; S.day.loginX = gain(R.loginBase + Math.min(20, 2 * (S.streak || 0)), "今日上山修煉") }
-  function resume() { const all = readAll(); if (all.last) { loadLocal(all.last); if (S.sid && S.name) { login(S.sid, S.name); return true } } return false }
+  function resume() {
+    const all = readAll(), sid = all.last, h = sid && authGet(sid); if (!h) return false;
+    loadLocal(sid); if (!S.name) return false;
+    login({ sid, name: S.name, h }, err => { if (err) { S = blank(); emit("logout", { reason: err }) } });
+    return true;
+  }
 
   /* ---------- 對外介面 ---------- */
   window.MS = {
