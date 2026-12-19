@@ -59,7 +59,6 @@
       <button class="btn ghost sm" data-ui="xp">＋100 修為</button>
       <button class="btn ghost sm" data-ui="next">模擬到下一天</button>
       ${off ? `<button class="btn ghost sm" data-ui="today">回到今天（目前 +${off} 天）</button>` : ""}
-      <button class="btn ghost sm" data-ui="sol">${document.body.classList.contains("showsol") ? "隱藏" : "顯示"}所有解答</button>
       <button class="btn ghost sm" data-ui="reset">清除我的紀錄</button>
       <span class="hint">老師帳號不受章節開放日限制；紀錄在 Sheet 標為「老師」。</span></div>`;
   }
@@ -94,6 +93,6 @@
     toast, loginDlg, render, esc,
     mountBar(sel) { barSel = sel },
     onRender(fn) { renders.push(fn) },
-    start() { render(); MS.resume() }
+    start() { render(); return MS.resume() }
   };
 })();

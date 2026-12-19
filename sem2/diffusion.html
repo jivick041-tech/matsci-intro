@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>擴散互動教具｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css">
+<link rel="stylesheet" href="css/msbar.css">
+<script src="cohorts/active.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/wbfig.js"></script>
+<script src="chapters/ch5.js"></script>
+<style>
+.tw{max-width:900px;margin:0 auto;padding:32px 20px 72px}
+.tw section{margin-top:36px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.9rem;margin:12px 0 8px}
+.ctl input[size],.calc input,.calc select{font:inherit;padding:3px 8px;border:1px solid var(--line);background:var(--paper)}
+.ctl.chk{gap:4px 12px;font-size:.85rem}
+.readout{font-size:.9rem;color:var(--muted);margin-top:6px}
+.cv canvas{display:block;max-width:100%;background:var(--paper);border:1px solid var(--line)}
+.calc{font-size:.92rem;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./#ch5" style="color:var(--steel);font-weight:700;text-decoration:none">← 回第 5 章 擴散</a>
+  <div class="eyebrow" style="margin-top:14px">Chapter 5 · 互動教具</div><h2>擴散：動手轉轉看</h2>
+  <p class="lead">拖動溫度與時間，看濃度分布怎麼往材料內部推進；勾選表 5.2 的系統，比較擴散係數隨溫度的變化。下方是表 5.1、5.2 與內插計算機。</p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <section id="erf"><div class="stephead"><span class="sn">教具 1</span><h3>濃度分布模擬（Fick 第二定律）</h3></div><div class="fig" data-fig="erf"></div></section>
+  <section id="arr"><div class="stephead"><span class="sn">教具 2</span><h3>log D 對 1/T（表 5.2）</h3></div><div class="fig" data-fig="arr"></div></section>
+  <section id="table"><div class="stephead"><span class="sn">查表</span><h3>表 5.1 誤差函數 erf(z)</h3></div><div class="tscroll" id="erftbl"></div>
+    <div class="calc">內插計算機：<select id="ecalcMode"><option value="z">z → erf(z)</option><option value="e">erf(z) → z</option></select> <input id="ecalcIn" inputmode="decimal" placeholder="輸入數值"> <b id="ecalcOut"></b></div>
+    <div class="stephead" style="margin-top:30px"><span class="sn">查表</span><h3>表 5.2 擴散數據</h3></div><div class="calc">溫度 <input id="dT" value="900" inputmode="decimal" style="width:5em"> °C 時各系統的 D：</div><div class="tscroll"><table class="data" id="dtbl"></table></div></section>
+</div>
+<script>
+(function(){
+  "use strict";
+  if(window.SEM2_LOCKED)return;
+  const $=s=>document.querySelector(s);
+  const CH={erfTable:[[0,0],[0.025,0.0282],[0.05,0.0564],[0.10,0.1125],[0.15,0.1680],[0.20,0.2227],[0.25,0.2763],[0.30,0.3286],[0.35,0.3794],[0.40,0.4284],[0.45,0.4755],[0.50,0.5205],[0.55,0.5633],[0.60,0.6039],[0.65,0.6420],[0.70,0.6778],[0.75,0.7112],[0.80,0.7421],[0.85,0.7707],[0.90,0.7970],[0.95,0.8209],[1.0,0.8427],[1.1,0.8802],[1.2,0.9103],[1.3,0.9340],[1.4,0.9523],[1.5,0.9661],[1.6,0.9763],[1.7,0.9838],[1.8,0.9891],[1.9,0.9928],[2.0,0.9953],[2.2,0.9981],[2.4,0.9993],[2.6,0.9998],[2.8,0.9999]],
+   diffTable:[["C","α-Fe (BCC)",1.1e-6,87400,"間隙"],["C","γ-Fe (FCC)",2.3e-5,148000,"間隙"],["N","α-Fe (BCC)",5.0e-7,77000,"間隙"],["N","γ-Fe (FCC)",9.1e-5,168000,"間隙"],["Fe","α-Fe (BCC)",2.8e-4,251000,"自擴散"],["Fe","γ-Fe (FCC)",5.0e-5,284000,"自擴散"],["Cu","Cu (FCC)",2.5e-5,200000,"自擴散"],["Al","Al (FCC)",2.3e-4,144000,"自擴散"],["Mg","Mg (HCP)",1.5e-4,136000,"自擴散"],["Zn","Zn (HCP)",1.5e-5,94000,"自擴散"],["Mo","Mo (BCC)",1.8e-4,461000,"自擴散"],["Ni","Ni (FCC)",1.9e-4,285000,"自擴散"],["Zn","Cu (FCC)",2.4e-5,189000,"互擴散"],["Cu","Zn (HCP)",2.1e-4,124000,"互擴散"],["Cu","Al (FCC)",6.5e-5,136000,"互擴散"],["Mg","Al (FCC)",1.2e-4,130000,"互擴散"],["Cu","Ni (FCC)",2.7e-5,256000,"互擴散"],["Ni","Cu (FCC)",1.9e-4,230000,"互擴散"]]};
+  const fmt = (v, sci) => sci || Math.abs(v) < 1e-3 || Math.abs(v) >= 1e6 ? v.toExponential(2).replace(/e([-+]?)(\d+)/, (_, sg, d) => " × 10" + (sg === "-" ? "⁻" : "") + d.split("").map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join("")) : String(+v.toPrecision(4));
+
+  const R = 8.31;
+  function erf(x) { const s = x < 0 ? -1 : 1; x = Math.abs(x); const t = 1 / (1 + .3275911 * x); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return s * y }
+  function interp(tab, v, inv) { for (let i = 0; i < tab.length - 1; i++) { const [a, fa] = inv ? [tab[i][1], tab[i][0]] : tab[i], [b, fb] = inv ? [tab[i + 1][1], tab[i + 1][0]] : tab[i + 1]; if (v >= a && v <= b) return fa + (v - a) / (b - a) * (fb - fa) } return NaN }
+  function canvas(el, h) {
+    const w = Math.min(el.clientWidth || 640, 760), c = document.createElement("canvas"), dpr = window.devicePixelRatio || 1;
+    c.width = w * dpr; c.height = h * dpr; c.style.width = w + "px"; c.style.height = h + "px";
+    const g = c.getContext("2d"); g.scale(dpr, dpr); el.appendChild(c); return { c, g, w, h };
+  }
+  function axes(g, x0, y0, x1, y1, o) {
+    g.strokeStyle = "#c9bfae"; g.lineWidth = 1; g.font = "12px system-ui"; g.fillStyle = "#5b6875";
+    (o.xt || []).forEach(([v, lab]) => { const X = o.X(v); g.globalAlpha = .35; g.beginPath(); g.moveTo(X, y0); g.lineTo(X, y1); g.stroke(); g.globalAlpha = 1; g.textAlign = "center"; g.fillText(lab, X, y0 + 16) });
+    (o.yt || []).forEach(([v, lab]) => { const Y = o.Y(v); g.globalAlpha = .35; g.beginPath(); g.moveTo(x0, Y); g.lineTo(x1, Y); g.stroke(); g.globalAlpha = 1; g.textAlign = "right"; g.fillText(lab, x0 - 6, Y + 4) });
+    g.strokeStyle = "#1f2a36"; g.globalAlpha = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke();
+    g.textAlign = "center"; g.fillStyle = "#1f2a36"; g.fillText(o.xl || "", (x0 + x1) / 2, y0 + 34);
+    g.save(); g.translate(x0 - 44, (y0 + y1) / 2); g.rotate(-Math.PI / 2); g.fillText(o.yl || "", 0, 0); g.restore();
+  }
+  let toolT = 0; const toolUse = () => { if (Date.now() - toolT > 20000 && MS.state.sid) { toolT = Date.now(); MS.act(1, "tool") } };
+
+  const FIGS = {
+    erf(el) {
+      const SYS = [["C 在 γ-Fe（滲碳）", 2.3e-5, 148000, 0.9, 0.1], ["C 在 α-Fe", 1.1e-6, 87400, 0.02, 0], ["N 在 α-Fe（滲氮）", 5.0e-7, 77000, 0.45, 0.0025], ["N 在 γ-Fe", 9.1e-5, 168000, 0.45, 0]];
+      el.innerHTML = `<div class="ctl"><label>系統 <select data-k="s">${SYS.map((s, i) => `<option value="${i}">${s[0]}</option>`).join("")}</select></label>
+        <label>溫度 <input type="range" data-k="T" min="500" max="1200" step="10" value="1100"> <b data-v="T"></b> °C</label>
+        <label>時間 <input type="range" data-k="t" min="0.5" max="48" step="0.5" value="10"> <b data-v="t"></b> h</label>
+        <label>C_s <input data-k="cs" size="5"> wt%</label><label>C₀ <input data-k="c0" size="5"> wt%</label></div><div class="cv"></div><div class="readout"></div>`;
+      const q = k => el.querySelector(`[data-k="${k}"]`), cv = el.querySelector(".cv");
+      const setSys = () => { const s = SYS[+q("s").value]; q("cs").value = s[3]; q("c0").value = s[4] };
+      setSys();
+      const draw = () => {
+        const s = SYS[+q("s").value], T = +q("T").value, th = +q("t").value, cs = +q("cs").value || 0, c0 = +q("c0").value || 0;
+        el.querySelector('[data-v="T"]').textContent = T; el.querySelector('[data-v="t"]').textContent = th;
+        const D = s[1] * Math.exp(-s[2] / (R * (T + 273))), L = Math.sqrt(D * th * 3600) * 1e3;
+        const xmax = Math.max(1, Math.min(20, Math.ceil(L * 4.5)));
+        cv.innerHTML = ""; const { g, w, h } = canvas(cv, 260), x0 = 56, y0 = h - 40, x1 = w - 14, y1 = 12;
+        const top = Math.max(cs, c0) * 1.1 || 1, X = v => x0 + v / xmax * (x1 - x0), Y = v => y0 - v / top * (y0 - y1);
+        const xt = []; for (let i = 0; i <= 5; i++) xt.push([xmax * i / 5, (xmax * i / 5).toFixed(xmax < 5 ? 1 : 0)]);
+        const yt = []; for (let i = 0; i <= 4; i++) yt.push([top * i / 4, (top * i / 4).toFixed(top < 0.1 ? 3 : 2)]);
+        axes(g, x0, y0, x1, y1, { X, Y, xt, yt, xl: "距表面 x (mm)", yl: "濃度 (wt%)" });
+        [[0.25, "#c9bfae"], [0.5, "#a99f8e"], [1, "#b03a2e"]].forEach(([f, col]) => {
+          g.strokeStyle = col; g.lineWidth = f === 1 ? 2.5 : 1.2; g.setLineDash(f === 1 ? [] : [4, 3]); g.beginPath();
+          for (let i = 0; i <= 200; i++) { const x = xmax * i / 200, z = (x / 1e3) / (2 * Math.sqrt(D * th * f * 3600)), c = c0 + (cs - c0) * (1 - erf(z)); i ? g.lineTo(X(x), Y(c)) : g.moveTo(X(x), Y(c)) } g.stroke() });
+        g.setLineDash([]); g.fillStyle = "#5b6875"; g.font = "11px system-ui"; g.textAlign = "right"; g.fillText("實線：t　虛線：t/2、t/4", x1, y1 + 10);
+        el.querySelector(".readout").innerHTML = `D = <b>${fmt(D, true)}</b> m²/s　·　√(Dt) = <b>${L.toFixed(3)}</b> mm　·　(C − C₀) 剩一半的深度 ≈ ${(L * 2 * 0.477).toFixed(3)} mm`;
+      };
+      el.addEventListener("input", e => { if (e.target.dataset.k === "s") setSys(); draw(); toolUse() }); draw();
+    },
+    arr(el) {
+      const D = CH.diffTable, pick = [0, 1, 4, 5, 6, 17];
+      el.innerHTML = `<div class="ctl chk">${D.map((d, i) => `<label><input type="checkbox" data-i="${i}"${pick.includes(i) ? " checked" : ""}> ${d[0]} 在 ${d[1]}</label>`).join("")}</div><div class="cv"></div>`;
+      const cv = el.querySelector(".cv"), col = ["#b03a2e", "#2f6fb3", "#2f8a57", "#b8860b", "#7b4fb3", "#d9822b", "#3a8f9e", "#8a5a00"];
+      const draw = () => {
+        cv.innerHTML = ""; const { g, w, h } = canvas(cv, 300), x0 = 60, y0 = h - 42, x1 = w - 120, y1 = 12;
+        const a = 0.5, b = 1.5, lo = -22, hi = -8, X = v => x0 + (v - a) / (b - a) * (x1 - x0), Y = v => y0 - (v - lo) / (hi - lo) * (y0 - y1);
+        const xt = [0.5, 0.7, 0.9, 1.1, 1.3, 1.5].map(v => [v, v.toFixed(1)]), yt = []; for (let v = lo; v <= hi; v += 2) yt.push([v, "10^" + v]);
+        axes(g, x0, y0, x1, y1, { X, Y, xt, yt, xl: "1000/T (K⁻¹)", yl: "D (m²/s)" });
+        let k = 0; const labels = []; el.querySelectorAll("input[data-i]").forEach(cb => { if (!cb.checked) return; const d = D[+cb.dataset.i], c = col[k++ % col.length];
+          g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); let started = false, last = null;
+          for (let i = 0; i <= 100; i++) { const inv = a + (b - a) * i / 100, v = Math.log10(d[2]) - d[3] / (2.303 * R) * inv / 1000; if (v < lo || v > hi) continue; started ? g.lineTo(X(inv), Y(v)) : g.moveTo(X(inv), Y(v)); started = true; last = [inv, v] }
+          g.stroke(); if (last) labels.push([last[0] >= b - 1e-9 ? x1 + 4 : X(last[0]) + 4, Y(last[1]), d[0] + "→" + d[1].split(" ")[0], c]) });
+        labels.sort((p, q) => p[1] - q[1]); let prevY = -99; labels.forEach(L => { let y = Math.max(L[1] + 4, prevY + 12); prevY = y; g.fillStyle = L[3]; g.font = "11px system-ui"; g.textAlign = "left"; g.fillText(L[2], L[0], Math.min(y, y0 + 4)) });
+        const tt = [500, 700, 900, 1200]; g.fillStyle = "#5b6875"; g.font = "10px system-ui"; g.textAlign = "center"; tt.forEach(T => { const v = 1000 / (T + 273); if (v >= a && v <= b) g.fillText(T + "°C", X(v), y1 + 2 + 8) });
+      };
+      el.addEventListener("change", () => { draw(); toolUse() }); draw();
+    },
+  };
+  function drawFigs(){document.querySelectorAll(".fig[data-fig]").forEach(el=>{const f=FIGS[el.dataset.fig];if(f)f(el)})}
+  function toolsWire() {
+    const io = () => { const md = $("#ecalcMode"), inp = $("#ecalcIn"), out = $("#ecalcOut"); if (!md) return; const v = parseFloat(inp.value); if (isNaN(v)) { out.textContent = ""; return } const r = interp(CH.erfTable, v, md.value === "e"); out.textContent = isNaN(r) ? "超出表的範圍" : (md.value === "z" ? "erf(" + v + ") ≈ " + r.toFixed(4) : "z ≈ " + r.toFixed(3)); toolUse() };
+    const dt = () => { const T = parseFloat(($("#dT") || {}).value), tb = $("#dtbl"); if (!tb) return; tb.innerHTML = `<tr><th>擴散物種</th><th>母材</th><th>D₀ (m²/s)</th><th>Q_d (J/mol)</th><th>類別</th><th>D (m²/s)</th></tr>` + CH.diffTable.map(d => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${fmt(d[2], true)}</td><td>${d[3].toLocaleString()}</td><td>${d[4]}</td><td>${isNaN(T) ? "" : fmt(d[2] * Math.exp(-d[3] / (R * (T + 273))), true)}</td></tr>`).join("") };
+    ["ecalcMode", "ecalcIn"].forEach(id => { const e = $("#" + id); e && e.addEventListener("input", io) });
+    const e = $("#dT"); e && e.addEventListener("input", () => { dt(); toolUse() }); dt();
+  }
+
+  { const t=CH.erfTable,n=Math.ceil(t.length/3);let r="<table class=\"data\"><thead><tr><th>z</th><th>erf(z)</th><th>z</th><th>erf(z)</th><th>z</th><th>erf(z)</th></tr></thead><tbody>";for(let i=0;i<n;i++){r+="<tr>";for(let k=0;k<3;k++){const e=t[i+k*n];r+=e?`<td>${e[0]}</td><td>${e[1].toFixed(4)}</td>`:"<td></td><td></td>"}r+="</tr>"}$("#erftbl").innerHTML=r+"</tbody></table>" }
+  UI.mountBar("#msbar");UI.start();drawFigs();toolsWire();
+})();
+</script>
+</body>
+</html>

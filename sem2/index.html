@@ -1,80 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>材料科學導論（下）修煉場</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>材料科學與工程導論（下）講義</title>
+<style>.featrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.featrow a,.featrow span{display:inline-block;padding:6px 14px;border-radius:999px;border:1.5px solid var(--steel);color:var(--steel);text-decoration:none;font-weight:700;font-size:.92rem}.featrow .soon{border-style:dashed;color:var(--muted);border-color:var(--line);font-weight:600}.featrow .soon small{font-weight:400;margin-left:4px}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css">
+<link rel="stylesheet" href="css/msbar.css">
 <script src="cohorts/active.js"></script>
 <script src="js/boot.js"></script>
 <script src="js/core.js"></script>
 <script src="js/gate.js"></script>
-<link rel="stylesheet" href="css/app.css">
 <script src="js/ui.js"></script>
+<script src="js/wbfig.js"></script>
+<!-- 各章內容：照上課順序加在這裡 -->
+<script src="chapters/ch5.js"></script>
 </head>
 <body>
-<header>
-  <h1>⛰️ 材料科學導論（下）修煉場</h1>
-  <div class="meta" id="meta"></div>
-</header>
-<main>
-  <div class="bar" id="bar"></div>
-
-  <h2>今日修煉</h2>
-  <div class="grid" id="feat-now"></div>
-
-  <h2>章節</h2>
-  <div class="grid" id="chapters"></div>
-
-  <h2>陸續開放</h2>
-  <div class="grid" id="feat-later"></div>
-
-  <div class="dev" id="dev"></div>
-</main>
-<footer id="foot"></footer>
-
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="course">Introduction to Materials Science and Engineering</p>
+      <h1>材料科學與工程導論（下）</h1>
+      <p class="subt">觀念解析與習題演練</p>
+      <div class="byline"><span>編撰　<b>明志科技大學 材料工程系　黃裕清 老師</b></span><span>對照教材　Callister &amp; Rethwisch, <i>Materials Science and Engineering: An Introduction</i></span></div>
+      <div class="featrow" id="featrow"></div>
+      <a href="../" style="display:inline-block;margin:6px 0 0;font-size:.85rem;color:var(--muted);text-decoration:none">← 上學期練習簿</a>
+    </div>
+    <div class="overall">
+      <div>本章進度 <b id="ovNum">0</b> / <span id="ovTot">0</span> 題</div>
+      <div class="bar"><i id="ovBar" style="width:0%"></i></div>
+    </div>
+  </header>
+  <div class="msbar" id="msbar"></div>
+  <nav class="rail" id="rail" aria-label="章節"></nav>
+  <main id="main"></main>
+</div>
 <script>
-(function(){
-  if(window.SEM2_LOCKED)return;
-  const C=MS.C, $=s=>document.querySelector(s);
-  const FEAT={
-    beast:{ic:"🐣",d:"選擇五行角色，領養你的幼獸"},
-    daily:{ic:"🧘",d:"每天隨機出題，做完就算今天有練習"},
-    omen:{ic:"🎋",d:"每天第一次練習抽一支籤，看今日運勢"},
-    encounter:{ic:"✨",d:"答題時隨機遇到隱士、機緣或心魔"},
-    adult:{ic:"🐉",d:"幼獸依你練的章節進化成不同成獸"},
-    holy:{ic:"🦄",d:"最終型態與隱藏靈獸"},
-    sect:{ic:"🏯",d:"3–5 人組宗門，同修加成、宗門排名"},
-    realm:{ic:"🌋",d:"團體 Boss 戰，靈獸技能在這裡生效"},
-    codex:{ic:"📜",d:"收集真實材料卡，集滿組合換法寶"},
-    forge:{ic:"⚗️",d:"用掉落材料煉製法寶"}
-  };
-  const NOW=["beast","daily","omen","encounter"];
-  const when=f=>f.open?("將於 "+f.open.slice(5).replace("-","/")+" 開放"):"開學後陸續開放";
-
-  $("#meta").textContent=C.term+"｜"+C.teacher;
-  document.title=C.course+" 修煉場";
-  $("#foot").textContent=C.textbook;
-
-  function card(k,inNow){const f=C.features[k],m=FEAT[k]||{ic:"•",d:""},open=MS.isOpen(k);
-    return `<div class="card ${open?"go":"off"}" data-k="${k}" data-when="${open?"":when(f)}"><div class="ic">${m.ic}</div><div class="n">${f.name}</div><div class="d">${m.d}</div></div>`}
-
-  function render(){
-    $("#feat-now").innerHTML=NOW.filter(k=>C.features[k]).map(k=>card(k,1)).join("");
-    $("#feat-later").innerHTML=Object.keys(C.features).filter(k=>!NOW.includes(k)).map(k=>card(k)).join("");
-    $("#chapters").innerHTML=C.chapters.map((c,i)=>{const o=MS.chapterOpen(c);
-      return `<div class="card ${o?"go":"off"}" data-ch="${c.ch}" data-when="${o?"":(c.open?"將於 "+c.open.slice(5).replace("-","/")+" 開放":"尚未開放")}"><div class="num">Chapter ${c.ch}</div><div class="n">${c.en}</div><div class="d">${c.name}</div></div>`}).join("");
-    $("#dev").innerHTML=`屆別 <b>${C.id}</b>　·　雲端存檔：${MS.online?"已連線":"未設定（只存在這台裝置）"}　·　開發版`;
-  }
-
-  UI.mountBar("#bar");UI.onRender(render);
-
-  document.addEventListener("click",e=>{const c=e.target.closest(".card.go");if(!c)return;
-    if(!MS.state.sid){UI.loginDlg();return}
-    if(c.dataset.ch){location.href="ch.html?ch="+c.dataset.ch;return}
-    UI.toast(C.features[c.dataset.k].name+"：製作中");});
-
-  UI.start();
-})();
+/* 頁首的修煉場功能（和上學期的「每日修煉」按鈕同一種形式）；功能開放後自動變成可點的連結 */
+(function(){if(window.SEM2_LOCKED)return;const F=[["beast","🐣 角色與幼獸","beast.html"],["daily","📿 每日修煉","daily.html"],["omen","🎋 天機籤","omen.html"],["encounter","✨ 奇遇",""],["sect","🏯 宗門","sect.html"],["realm","🌋 宗門秘境","realm.html"]];
+  const ready=window.SEM2_READY||{};
+  document.getElementById("featrow").innerHTML=F.filter(([k])=>MS.C.features[k]).map(([k,n,h])=>ready[k]&&MS.isOpen(k)&&h?`<a href="${h}">${n} →</a>`:`<span class="soon">${n}<small>${MS.isOpen(k)?"製作中":"開學後開放"}</small></span>`).join("");})();
 </script>
+<script src="js/wb.js"></script>
 </body>
 </html>
