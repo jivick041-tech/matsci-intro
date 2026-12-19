@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>材料科學導論（下）修煉場</title>
+<script src="cohorts/active.js"></script>
+<script>
+  /* 載入屆別設定：預設用 active.js 指定的屆別，測試時可用 ?cohort=xxx 覆蓋 */
+  (function(){var q=new URLSearchParams(location.search).get("cohort");var id=(q&&/^[\w-]+$/.test(q))?q:window.ACTIVE_COHORT;
+  document.write('<script src="cohorts/'+id+'.js"><\/script>');})();
+</script>
+<script src="js/core.js"></script>
+<style>
+:root{--ink:#1f2a36;--sub:#5b6875;--line:#e3ddd0;--paper:#fbf8f1;--card:#fff;--jade:#2f8a57;--gold:#b8860b;--red:#b03a2e;--blue:#2f6fb3;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
+header{padding:28px 20px 18px;text-align:center;background:linear-gradient(180deg,#efe7d6,var(--paper))}
+header h1{margin:0;font-size:1.7rem;letter-spacing:.08em}
+header .meta{color:var(--sub);font-size:.9rem;margin-top:4px}
+main{max-width:960px;margin:0 auto;padding:0 16px 60px}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:8px 0 22px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.bar .who{flex:1;min-width:200px}
+.bar .t{font-weight:700;font-size:1.05rem}
+.bar .s{color:var(--sub);font-size:.85rem}
+.xpbar{height:8px;background:#eee7d8;border-radius:6px;overflow:hidden;margin-top:6px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#3fa06a,#b8860b)}
+.pill{display:inline-block;font-size:.8rem;padding:2px 10px;border-radius:999px;background:#f1ece1;color:var(--sub);margin-right:6px}
+.pill.ok{background:#e2f3e8;color:var(--jade)}
+.btn{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:transparent;color:var(--sub);border:1px solid var(--line)}
+h2{font-size:1.15rem;margin:26px 0 10px;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;position:relative}
+.card .ic{font-size:1.6rem}
+.card .n{font-weight:700;margin-top:4px}
+.card .d{color:var(--sub);font-size:.85rem}
+.card.off{opacity:.55;padding-top:28px}
+.card.off::after{content:attr(data-when);position:absolute;top:10px;right:12px;font-size:.72rem;color:var(--sub)}
+.card.go{cursor:pointer;transition:transform .15s}
+.card.go:hover{transform:translateY(-2px);border-color:#cdbf9f}
+.ch{display:flex;align-items:center;gap:12px}
+.ch .num{font-size:1.3rem;font-weight:800;color:var(--gold);min-width:2.8em;white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(20,25,30,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg{background:var(--card);border-radius:16px;padding:22px;width:min(380px,100%)}
+.dlg h3{margin:0 0 6px}
+.dlg input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.err{color:var(--red);font-size:.85rem;min-height:1.2em}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:60;pointer-events:none}
+.toast div{background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:.9rem;animation:up .25s}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.dev{margin-top:30px;font-size:.8rem;color:var(--sub);border-top:1px dashed var(--line);padding-top:12px}
+footer{text-align:center;color:var(--sub);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛰️ 材料科學導論（下）修煉場</h1>
+  <div class="meta" id="meta"></div>
+</header>
+<main>
+  <div class="bar" id="bar"></div>
+
+  <h2>今日修煉</h2>
+  <div class="grid" id="feat-now"></div>
+
+  <h2>章節</h2>
+  <div class="grid" id="chapters"></div>
+
+  <h2>陸續開放</h2>
+  <div class="grid" id="feat-later"></div>
+
+  <div class="dev" id="dev"></div>
+</main>
+<footer id="foot"></footer>
+
+<script>
+(function(){
+  const C=MS.C, $=s=>document.querySelector(s);
+  const FEAT={
+    beast:{ic:"🐣",d:"選擇五行角色，領養你的幼獸"},
+    daily:{ic:"🧘",d:"每天隨機出題，做完就算今天有練習"},
+    omen:{ic:"🎋",d:"每天第一次練習抽一支籤，看今日運勢"},
+    encounter:{ic:"✨",d:"答題時隨機遇到隱士、機緣或心魔"},
+    adult:{ic:"🐉",d:"幼獸依你練的章節進化成不同成獸"},
+    holy:{ic:"🦄",d:"最終型態與隱藏靈獸"},
+    sect:{ic:"🏯",d:"3–5 人組宗門，同修加成、宗門排名"},
+    realm:{ic:"🌋",d:"團體 Boss 戰，靈獸技能在這裡生效"},
+    codex:{ic:"📜",d:"收集真實材料卡，集滿組合換法寶"},
+    forge:{ic:"⚗️",d:"用掉落材料煉製法寶"}
+  };
+  const NOW=["beast","daily","omen","encounter"];
+  const when=f=>f.open?("將於 "+f.open.slice(5).replace("-","/")+" 開放"):"開學後陸續開放";
+
+  $("#meta").textContent=C.term+"｜"+C.teacher;
+  document.title=C.course+" 修煉場";
+  $("#foot").textContent=C.textbook;
+
+  function card(k,inNow){const f=C.features[k],m=FEAT[k]||{ic:"•",d:""},open=MS.isOpen(k);
+    return `<div class="card ${open?"go":"off"}" data-k="${k}" data-when="${open?"":when(f)}"><div class="ic">${m.ic}</div><div class="n">${f.name}</div><div class="d">${m.d}</div></div>`}
+
+  function render(){
+    const S=MS.state;
+    if(!S.sid){$("#bar").innerHTML=`<div class="who"><div class="t">尚未登入</div><div class="s">用學號登入，修為會跟著學號在手機與電腦間同步。下學期從頭開始修煉。</div></div><button class="btn" id="li">登入</button>`;$("#li").onclick=loginDlg}
+    else{const L=MS.lvOf(S.xp),pct=L.next?Math.round(L.into/L.next*100):100;
+      $("#bar").innerHTML=`<div class="who"><div class="t">${S.name}　<span style="color:var(--gold)">${MS.titleOf(L.lv)}</span></div>
+      <div class="s">修為 ${S.xp}　·　連續 ${S.streak} 天（最高 ${S.best}）　·　累計 ${S.activeDays} 天</div>
+      <div class="xpbar"><i style="width:${pct}%"></i></div></div>
+      <div><span class="pill ${S.day&&S.day.active?"ok":""}">${S.day&&S.day.active?"✓ 今日已練習":"今日尚未練習"}</span><button class="btn ghost" id="lo">登出</button></div>`;
+      $("#lo").onclick=()=>{MS.logout()}}
+    $("#feat-now").innerHTML=NOW.filter(k=>C.features[k]).map(k=>card(k,1)).join("");
+    $("#feat-later").innerHTML=Object.keys(C.features).filter(k=>!NOW.includes(k)).map(k=>card(k)).join("");
+    $("#chapters").innerHTML=C.chapters.map(c=>{const o=MS.chapterOpen(c);
+      return `<div class="card ${o?"go":"off"}" data-ch="${c.ch}" data-when="${o?"":(c.open?"將於 "+c.open.slice(5).replace("-","/")+" 開放":"尚未開放")}"><div class="ch"><div class="num">Ch ${c.ch}</div><div><div class="n">${c.name}</div><div class="d">${c.en}</div></div></div></div>`}).join("");
+    $("#dev").innerHTML=`屆別 <b>${C.id}</b>　·　雲端存檔：${MS.online?"已連線":"未設定（只存在這台裝置）"}　·　開發版`;
+  }
+
+  function loginDlg(){
+    const ov=document.createElement("div");ov.className="ov";
+    ov.innerHTML=`<div class="dlg"><h3>登入修煉場</h3><div class="d" style="color:var(--sub);font-size:.85rem">請用學校學號，老師依學號登記成績。</div>
+      <input id="sid" placeholder="學號" autocomplete="username"><input id="sn" placeholder="姓名" autocomplete="name">
+      <div class="err" id="er"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="cx">取消</button><button class="btn" id="ok">登入</button></div></div>`;
+    document.body.appendChild(ov);ov.querySelector("#sid").focus();
+    const go=()=>{const b=ov.querySelector("#ok");b.disabled=true;b.textContent="登入中…";
+      MS.login(ov.querySelector("#sid").value,ov.querySelector("#sn").value,err=>{if(err){ov.querySelector("#er").textContent=err;b.disabled=false;b.textContent="登入";return}ov.remove()})};
+    ov.querySelector("#ok").onclick=go;ov.querySelector("#sn").onkeydown=e=>{if(e.key==="Enter")go()};ov.querySelector("#cx").onclick=()=>ov.remove();
+  }
+
+  let tb=null;function toast(m){if(!tb){tb=document.createElement("div");tb.className="toast";document.body.appendChild(tb)}while(tb.children.length>=3)tb.firstChild.remove();const d=document.createElement("div");d.textContent=m;tb.appendChild(d);setTimeout(()=>d.remove(),2600)}
+  window.UI={toast,render};
+
+  MS.on("gain",e=>{if(!e.silent)toast("+"+e.x+" 修為"+(e.why?"　"+e.why:""));render()});
+  MS.on("lose",e=>{toast("−"+e.x+" 修為　"+(e.why||""));render()});
+  MS.on("levelUp",e=>toast("🎉 突破至「"+e.title+"」"));
+  MS.on("active",e=>{toast("✓ 今日修煉完成，連續 "+e.streak+" 天");render()});
+  MS.on("capReached",()=>toast("🌙 今日修為已達上限，明天再來"));
+  ["login","logout"].forEach(ev=>MS.on(ev,render));
+
+  document.addEventListener("click",e=>{const c=e.target.closest(".card.go");if(!c)return;
+    if(!MS.state.sid){loginDlg();return}
+    if(c.dataset.ch){location.href="ch.html?ch="+c.dataset.ch;return}
+    toast(C.features[c.dataset.k].name+"：製作中");});
+
+  MS.resume();render();
+})();
+</script>
+</body>
+</html>
