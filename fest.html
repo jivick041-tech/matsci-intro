@@ -132,6 +132,7 @@ input:focus,textarea:focus{outline:2px solid var(--steel);border-color:var(--ste
 .bhp i{display:block;height:100%;background:linear-gradient(90deg,#ff5a5a,#ffb02e);transition:width 1.2s}
 .bhp b{position:absolute;top:0;height:100%;background:linear-gradient(90deg,#8fd8ff,#e6f7ff);opacity:.9}
 .boss.p2{background:linear-gradient(180deg,#0d0618,#3a0a2a 55%,#7a1020)}
+.boss .tips{max-width:560px;margin:8px auto 0;font-size:.85rem;line-height:1.55;text-align:left;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 12px}.boss .tips p{margin:4px 0}
 .boss .rg{font-size:.85rem;color:#ffb3b3;margin-top:2px}
 .bhp span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:.82rem;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 .boss .say{font-style:italic;opacity:.9;margin:8px 0}
@@ -263,8 +264,15 @@ function burst(ems,n){n=n||14;for(let i=0;i<n;i++){const e=document.createElemen
 
 /* ---------- 魔王 ---------- */
 function boss(){const b=V.boss,d=V.me,p=b.pct,p2=b.phase===2,sh=b.shield||0,mine=b.mine!==undefined?b.mine:d.dmg;
+ const tips=[];if(!b.down){
+  if(b.regen>0)tips.push("💤 魔王趁夜吸收了沒來修煉的道友散出的「怠惰之氣」，把傷口補回了一些。昨天出手的人越多，牠能吸的越少──揪同學一起來，別讓牠喘息！");
+  else if(b.phase!==undefined&&p<15&&!sh)tips.push("😤 魔王已奄奄一息，開始垂死掙扎：從今晚起，牠會趁大家睡著時吸收怠惰之氣回血。每天都有人出手，牠就補不回多少。");
+  if(sh>0)tips.push("❄️ 聖誕夜魔王召來寒冬之力，在身上結出一層冰霜護盾（淺藍色那段）。護盾要先打碎，才傷得到牠本體。");
+  if(V.cfg&&V.cfg.xmasNow)tips.push("🎄 聖誕老人也來助陣了：今天完成一輪衝刺，就送你 1 張免費抽獎券，算是給認真修煉的禮物。");
+  if(p2&&p>90)tips.push("😈 九霄雷劫散去後，心魔現出了真身！這是一副全新的軀體，之前打滿傷害上限的道友也能再出手，每人在真身重新計 "+b.cap+" 點。");
+ }
  const say=b.down?"「不……不可能……你們竟然全都準備好了……」雷劫已渡！":sh>0?"「聖誕夜的寒冰護我！先破得了我的冰霜護盾再說！」":p2?(p>75?"「愚蠢！剛才那只是我的化身……這才是真正的雷劫！」":p>50?"「擴散、相圖都還沒複習完吧？我等你們崩潰！」":p>25?"「怎麼可能……真身也擋不住你們？」":"「這……這就是期末的覺悟嗎……」"):p>75?"「哈哈哈！期末將至，你們的講義還沒翻開吧？」":p>50?"「哼，有點本事……但第 6 章的應力應變你們算得出來嗎？」":p>25?"「可惡……米勒指標、配位數……怎麼都會了！」":"「住手！再答對幾題我就要散了！」";
- $("main").innerHTML=`<h2>👹 全班討伐：${esc(b.name)}</h2><div class="boss ${b.down?"down":""} ${p2?"p2":""}"><div class="face">${b.down?"💥":p2?"😈":"👹"}</div><h3>${esc(b.name)}</h3><div class="bhp"><i style="width:${p}%"></i>${sh>0?`<b style="left:${p}%;width:${Math.min(100-p,sh/b.hp*100)}%"></b>`:""}<span>${b.left} / ${b.hp}（${p}%）${sh>0?`　❄️ 護盾 ${sh}`:""}</span></div>${b.regen>0&&!b.down?`<div class="rg">🩸 魔王昨夜回復了 ${b.regen} 點血</div>`:""}<div class="say">${say}</div>
+ $("main").innerHTML=`<h2>👹 全班討伐：${esc(b.name)}</h2><div class="boss ${b.down?"down":""} ${p2?"p2":""}"><div class="face">${b.down?"💥":p2?"😈":"👹"}</div><h3>${esc(b.name)}</h3><div class="bhp"><i style="width:${p}%"></i>${sh>0?`<b style="left:${p}%;width:${Math.min(100-p,sh/b.hp*100)}%"></b>`:""}<span>${b.left} / ${b.hp}（${p}%）${sh>0?`　❄️ 護盾 ${sh}`:""}</span></div>${b.regen>0&&!b.down?`<div class="rg">🩸 魔王昨夜回復了 ${b.regen} 點血</div>`:""}${tips.length?`<div class="tips">${tips.map(t=>`<p>${t}</p>`).join("")}</div>`:""}<div class="say">${say}</div>
   <div>${b.down?`🎉 <b>全班獲得：${esc(b.reward)}</b>`:`打倒牠，<b>全班獲得：${esc(b.reward)}</b>`}</div></div>
   ${p2&&!b.down?`<div class="card" style="border-left:4px solid #c0392b"><b>🎯 真身只怕你的弱點！</b>錯題重練答對照常扣血；其他題目（含小考、闖關）傷害只剩 ${Math.round((b.w2||.25)*100)}%。每輪衝刺會多抽幾題你以前答錯的題型，把弱點補起來就是最強的攻擊。</div>`:""}<div class="card"><b>怎麼打？</b>活動期間，每日衝刺答對一題扣 1 滴血（錯題重練扣 2 滴、暴擊符 ×3、跨年加倍 ×2）；小考和修仙闖關答對的題目也算傷害。<br>目前已有 <b>${b.n}</b> 位道友出手，共造成 <b>${b.dmg}</b> 點傷害。你造成 <b>${d.dmg}</b> 點${b.cap>0?`（每人最多計 ${b.cap} 點${mine>=b.cap?"，你已經打滿了！去催同學一起打":""}）`:""}${b.rank?`，排第 <b>${b.rank}</b> 名`:""}。</div>
   <h2>⚔️ 傷害排行榜</h2>${b.top.length?`<table class="rank"><tbody>${b.top.map((x,i)=>`<tr class="${x.me?"me":""}"><td>${["🥇","🥈","🥉"][i]||i+1}</td><td>${esc(x.name)}</td><td style="text-align:right;font-family:var(--f-mono)">${x.dmg}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">還沒有人出手，你來當第一刀！</p>`}`}
