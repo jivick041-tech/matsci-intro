@@ -130,6 +130,9 @@ input:focus,textarea:focus{outline:2px solid var(--steel);border-color:var(--ste
 .boss h3{margin:4px 0;font-size:1.3rem}
 .bhp{height:22px;border-radius:11px;background:rgba(255,255,255,.18);overflow:hidden;margin:10px 0 4px;position:relative}
 .bhp i{display:block;height:100%;background:linear-gradient(90deg,#ff5a5a,#ffb02e);transition:width 1.2s}
+.bhp b{position:absolute;top:0;height:100%;background:linear-gradient(90deg,#8fd8ff,#e6f7ff);opacity:.9}
+.boss.p2{background:linear-gradient(180deg,#0d0618,#3a0a2a 55%,#7a1020)}
+.boss .rg{font-size:.85rem;color:#ffb3b3;margin-top:2px}
 .bhp span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:.82rem;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 .boss .say{font-style:italic;opacity:.9;margin:8px 0}
 .rank{width:100%;border-collapse:collapse;font-size:.92rem}
@@ -179,7 +182,7 @@ function heroUI(){if(!V)return;const c=V.cfg,today=V.today,left=Math.round((Date
  $("hsub").innerHTML=`活動期間 ${md(c.start)}～${md(c.end)}　每天衝刺、轉風火輪、抽佛心大獎，全班合力擊退期末心魔。${V.phase==="before"?`<br><b>${md(c.start)} 正式開始！</b>${V.test?"（測試帳號可先試玩）":""}`:V.phase==="after"?"<br><b>活動已結束，祝考試順利！</b>":""}`;
  $("cd").innerHTML=left>0?`距離期末考 <b>${left}</b> 天`:left===0?"<b>今天期末考，加油！</b>":"期末考辛苦了";}
 function walUI(){if(!V||!V.me){$("wal").innerHTML="";return}const d=V.me,c=V.cfg;
- $("wal").innerHTML=`${c.dblNow?`<div class="note">🎆 <b>跨年後衝刺加倍中！</b>（${md(c.dblA)}～${md(c.dblB)}）衝刺靈石與魔王傷害 ×2，風火輪每天兩轉。煙火看完了，收心念書吧！</div>`:c.dblA>V.today?`<div class="note">🎆 預告：${md(c.dblA)}～${md(c.dblB)} 跨年後衝刺，靈石與魔王傷害全部 ×2！</div>`:""}
+ $("wal").innerHTML=`${c.xmasNow?`<div class="note">🎄 <b>聖誕祝福</b>：今天完成一輪衝刺，送你 1 張免費抽獎券 🎟️</div>`:""}${c.dblNow?`<div class="note">🎆 <b>跨年後衝刺加倍中！</b>（${md(c.dblA)}～${md(c.dblB)}）衝刺靈石與魔王傷害 ×2，風火輪每天兩轉。煙火看完了，收心念書吧！</div>`:c.dblA>V.today?`<div class="note">🎆 預告：${md(c.dblA)}～${md(c.dblB)} 跨年後衝刺，靈石與魔王傷害全部 ×2！</div>`:""}
  <div class="wallet"><span class="chip big">💎 靈石 <b id="wst">${d.stone}</b></span><span class="chip">🔥 衝刺連續 <b>${d.streak}</b> 天</span>${d.bonus?`<span class="chip gr">🎓 期末加分 <b>+${d.bonus}</b></span>`:""}
  <span class="chip" title="下一輪衝刺靈石 ×2">🔥 雙倍符 <b>${d.dbl}</b></span><span class="chip" title="下一輪衝刺傷害 ×3">⚡ 暴擊符 <b>${d.crit}</b></span><span class="chip" title="期末考 +1 分卡">🍀 +1 卡 <b>${d.cards}/${c.cardMax}</b></span><span class="chip">🎟️ 免費抽 <b>${d.free}</b></span></div>`}
 async function load(){const m=me();whoUI();if(!m.sid){$("main").innerHTML=`<p class="muted">輸入學號後就能參加期末衝刺祭。</p>`;$("hsub").textContent="每天衝刺、轉風火輪、抽佛心大獎，全班合力擊退期末心魔。輸入學號就能加入！";$("cd").style.display="none";V=null;walUI();tabsUI();return}
@@ -259,11 +262,11 @@ function bonusLine(d,c){return `你的抽獎期末加分：<b>+${d.bonus}</b>（
 function burst(ems,n){n=n||14;for(let i=0;i<n;i++){const e=document.createElement("div");e.className="boom";e.textContent=ems[i%ems.length];e.style.left=(window.innerWidth/2)+"px";e.style.top=(window.innerHeight/2)+"px";e.style.setProperty("--dx",((Math.random()-.5)*window.innerWidth*.9)+"px");e.style.setProperty("--dy",((Math.random()-.6)*window.innerHeight*.8)+"px");e.style.setProperty("--r",(Math.random()*720-360)+"deg");document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}}
 
 /* ---------- 魔王 ---------- */
-function boss(){const b=V.boss,d=V.me,p=b.pct;
- const say=b.down?"「不……不可能……你們竟然全都準備好了……」雷劫已渡！":p>75?"「哈哈哈！期末將至，你們的講義還沒翻開吧？」":p>50?"「哼，有點本事……但第 6 章的應力應變你們算得出來嗎？」":p>25?"「可惡……米勒指標、配位數……怎麼都會了！」":"「住手！再答對幾題我就要散了！」";
- $("main").innerHTML=`<h2>👹 全班討伐：${esc(b.name)}</h2><div class="boss ${b.down?"down":""}"><div class="face">${b.down?"💥":"👹"}</div><h3>${esc(b.name)}</h3><div class="bhp"><i style="width:${p}%"></i><span>${b.left} / ${b.hp}（${p}%）</span></div><div class="say">${say}</div>
+function boss(){const b=V.boss,d=V.me,p=b.pct,p2=b.phase===2,sh=b.shield||0,mine=b.mine!==undefined?b.mine:d.dmg;
+ const say=b.down?"「不……不可能……你們竟然全都準備好了……」雷劫已渡！":sh>0?"「聖誕夜的寒冰護我！先破得了我的冰霜護盾再說！」":p2?(p>75?"「愚蠢！剛才那只是我的化身……這才是真正的雷劫！」":p>50?"「擴散、相圖都還沒複習完吧？我等你們崩潰！」":p>25?"「怎麼可能……真身也擋不住你們？」":"「這……這就是期末的覺悟嗎……」"):p>75?"「哈哈哈！期末將至，你們的講義還沒翻開吧？」":p>50?"「哼，有點本事……但第 6 章的應力應變你們算得出來嗎？」":p>25?"「可惡……米勒指標、配位數……怎麼都會了！」":"「住手！再答對幾題我就要散了！」";
+ $("main").innerHTML=`<h2>👹 全班討伐：${esc(b.name)}</h2><div class="boss ${b.down?"down":""} ${p2?"p2":""}"><div class="face">${b.down?"💥":p2?"😈":"👹"}</div><h3>${esc(b.name)}</h3><div class="bhp"><i style="width:${p}%"></i>${sh>0?`<b style="left:${p}%;width:${Math.min(100-p,sh/b.hp*100)}%"></b>`:""}<span>${b.left} / ${b.hp}（${p}%）${sh>0?`　❄️ 護盾 ${sh}`:""}</span></div>${b.regen>0&&!b.down?`<div class="rg">🩸 魔王昨夜回復了 ${b.regen} 點血</div>`:""}<div class="say">${say}</div>
   <div>${b.down?`🎉 <b>全班獲得：${esc(b.reward)}</b>`:`打倒牠，<b>全班獲得：${esc(b.reward)}</b>`}</div></div>
-  <div class="card"><b>怎麼打？</b>活動期間，每日衝刺答對一題扣 1 滴血（錯題重練扣 2 滴、暴擊符 ×3、跨年加倍 ×2）；小考和修仙闖關答對的題目也算傷害。<br>目前已有 <b>${b.n}</b> 位道友出手，共造成 <b>${b.dmg}</b> 點傷害。你造成 <b>${d.dmg}</b> 點${b.cap>0?`（每人最多計 ${b.cap} 點${d.dmg>=b.cap?"，你已經打滿了！去催同學一起打":""}）`:""}${b.rank?`，排第 <b>${b.rank}</b> 名`:""}。</div>
+  <div class="card"><b>怎麼打？</b>活動期間，每日衝刺答對一題扣 1 滴血（錯題重練扣 2 滴、暴擊符 ×3、跨年加倍 ×2）；小考和修仙闖關答對的題目也算傷害。<br>目前已有 <b>${b.n}</b> 位道友出手，共造成 <b>${b.dmg}</b> 點傷害。你造成 <b>${d.dmg}</b> 點${b.cap>0?`（每人最多計 ${b.cap} 點${mine>=b.cap?"，你已經打滿了！去催同學一起打":""}）`:""}${b.rank?`，排第 <b>${b.rank}</b> 名`:""}。</div>
   <h2>⚔️ 傷害排行榜</h2>${b.top.length?`<table class="rank"><tbody>${b.top.map((x,i)=>`<tr class="${x.me?"me":""}"><td>${["🥇","🥈","🥉"][i]||i+1}</td><td>${esc(x.name)}</td><td style="text-align:right;font-family:var(--f-mono)">${x.dmg}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">還沒有人出手，你來當第一刀！</p>`}`}
 
 /* ---------- 戰利品 ---------- */
