@@ -25,3 +25,22 @@
 @keyframes msup{from{opacity:0;transform:translateY(8px)}}
 .cell.locked{opacity:.45;cursor:not-allowed}
 .msbar{grid-column:1/-1;margin:0}
+/* 角色與幼獸、天機籤：境界列上的小徽章 */
+.msbar .bdg{display:inline-flex;align-items:center;vertical-align:middle;text-decoration:none;font-size:.8rem;font-weight:700;color:var(--steel);margin-left:4px}
+.msbar .bdg svg{display:block}
+.bdg.lot{padding:1px 9px;border-radius:999px;background:#f1ece1;color:#5b6875}
+.bdg.lot.great{background:#fde7b0;color:#8a5a00}.bdg.lot.good{background:#e2f3e8;color:#2f8a57}.bdg.lot.thunder{background:#e6e3f3;color:#4b3f8a}
+.beast.b-weak{filter:grayscale(.55) brightness(.95)}
+/* 天機籤彈窗 */
+.lotbox{text-align:center;color:#1f2a36}
+.lotbox .tube{font-size:4.5rem;animation:shake .18s 6 alternate}
+@keyframes shake{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.lotin{animation:msup .4s}
+.lotcard{text-align:center;background:#fffaf0;border:2px solid #c9a227;border-radius:14px;padding:20px 22px;width:min(340px,86vw);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.lotcard .lotn{font-size:2.4rem;font-weight:900;letter-spacing:.2em;color:#b4531f}
+.lotcard .lotv{font-size:1.15rem;font-weight:700;margin:8px 0 6px}
+.lotcard .lotx{color:#5b6875;font-size:.92rem}
+.lotcard .lote{margin-top:10px;font-weight:700;font-size:.92rem;color:#2f5d78}
+.lotcard.great{border-color:#e0a800;background:linear-gradient(#fff6d8,#fffaf0)}.lotcard.great .lotn{color:#c98a00}
+.lotcard.good .lotn{color:#2f8a57}.lotcard.flat .lotn{color:#5b6875}
+.lotcard.thunder{border-color:#6b5fb0;background:linear-gradient(#eeebfa,#fffaf0)}.lotcard.thunder .lotn{color:#4b3f8a}

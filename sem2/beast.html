@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五行角色與幼獸｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css">
+<link rel="stylesheet" href="css/msbar.css">
+<script src="cohorts/active.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/beast.js"></script>
+<script src="js/omen.js"></script>
+<style>
+.tw{max-width:960px;margin:0 auto;padding:32px 20px 72px}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:16px}
+.role{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;cursor:pointer;transition:transform .15s}
+.role:hover{transform:translateY(-3px)}
+.role.sel{border-color:var(--rc);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 25%,transparent)}
+.role .el{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;color:#fff;font-weight:900;background:var(--rc)}
+.role h4{margin:6px 0 2px}.role .s{font-size:.82rem;color:var(--muted)}
+.role svg{width:120px;height:120px}
+.pick{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:none}
+.pick.on{display:block}
+.home{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start;margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+@media(max-width:680px){.home{grid-template-columns:1fr}}
+.stagebox{position:relative;text-align:center;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--rc) 18%,transparent),transparent 70%);border-radius:14px;padding:8px}
+.stagebox svg{width:230px;height:230px;cursor:pointer;animation:bob 2.6s ease-in-out infinite}
+.stagebox .b-weak{animation-duration:5s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.heart{position:absolute;font-size:1.4rem;pointer-events:none;animation:up 1s forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.95rem;margin:10px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.meter{height:9px;background:var(--dblk);border-radius:9px;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--rc)}
+.br{display:flex;height:12px;border-radius:9px;overflow:hidden;background:var(--dblk);margin:6px 0}
+.br i{display:block;height:100%}
+.note{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--dblk)}
+.tbox{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:12px}
+.tbox svg{width:90px;height:90px}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./" style="color:var(--steel);font-weight:700;text-decoration:none">← 回練習簿</a>
+  <div class="eyebrow" style="margin-top:14px">修煉場</div><h2>五行角色與幼獸</h2>
+  <p class="lead">選一個五行宗門入門，領一顆靈蛋。修為讓牠長大，你練得最多的章節決定牠將來進化成哪一種靈獸。</p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <div id="app"></div>
+</div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s),R=BEAST.ROLES,esc=UI.esc,CB=BEAST.cfg;
+  let sel="";
+  const chName=c=>{const x=(MS.C.chapters||[]).find(k=>k.ch===c);return x?x.name:"Ch"+c};
+
+  function chooser(){
+    const m=BEAST.M(),can=BEAST.canChange();
+    const left=m.since?CB.changeDays-MS.dayDiff(m.since,MS.today()):CB.changeDays;
+    return `<h3 style="margin-top:22px">${m.el?"轉修其他宗門":"選擇你的宗門"}</h3>
+      <p class="note">${m.el?(can?`入門後 ${CB.changeDays} 天內可以免費轉修（還剩 ${Math.max(0,left)} 天），幼獸的成長與練習紀錄會保留。`:"已過轉修期限，想換宗門請找老師。"):`選定後 ${CB.changeDays} 天內還可以轉修一次以上，之後就固定了。五個宗門平時一樣強，差別在宗門秘境開放後的技能。`}</p>
+      <div class="roles">${BEAST.ORDER.map(k=>{const r=R[k];return `<div class="role ${sel===k?"sel":""}" data-k="${k}" style="--rc:${r.color}"><span class="el">${r.el}</span><h4>${r.sect}・${r.cls}</h4>${BEAST.art(k,"cub","calm",120)}<div><b>${r.cub}</b></div><div class="s">${r.lore}</div></div>`}).join("")}</div>
+      <div class="pick ${sel?"on":""}" id="pick">${sel?`<b style="color:${R[sel].color}">${R[sel].el}・${R[sel].sect}${R[sel].cls}</b>　${R[sel].lore}<br><span class="note">秘境技能：${R[sel].skill}</span><br><span class="note">將來進化：${Object.entries(R[sel].adult).map(([b,n])=>n+"（"+b+"）").join("　或　")}</span>
+        <div style="margin-top:10px">${can&&m.el!==sel?`<button class="btn" data-a="go">${m.el?"轉修到":"拜入"}${R[sel].sect}</button>`:m.el===sel?`<span class="chip">目前所在宗門</span>`:""}</div>`:""}</div>`;
+  }
+
+  function home(){
+    const m=BEAST.M(),r=R[m.el],st=BEAST.stage(),md=BEAST.mood(),br=BEAST.branch(),L=MS.lvOf(MS.state.xp).lv;
+    const goal=st.k==="egg"?CB.hatchLv:CB.adultLv,pct=Math.min(100,Math.round(L/goal*100));
+    const grow=st.k==="egg"?`境界升到第 ${CB.hatchLv} 級（練氣期・後期）破殼，還差 ${CB.hatchLv-L} 級`
+      :st.k==="cub"?(MS.isOpen("adult")?`境界到第 ${CB.adultLv} 級（${MS.titleOf(CB.adultLv)}）進化成獸，還差 ${Math.max(0,CB.adultLv-L)} 級`:`成獸進化開學後開放（門檻：${MS.titleOf(CB.adultLv)}）`):"已進化為成獸";
+    const tot=br.a+br.b,[na,nb]=br.names,pa=tot?Math.round(br.a/tot*100):50;
+    const md2={happy:"活潑：今天有練習，牠精神很好",calm:"平靜：今天還沒練習",weak:`萎靡：已經超過 ${(MS.C.rules||{}).idleGrace||2} 天沒練習，牠沒什麼精神（秘境技能暫時失效）`}[md.k];
+    return `<div class="home" style="--rc:${r.color}">
+      <div class="stagebox" id="stagebox">${BEAST.art(m.el,st.k,md.k,230)}<div class="note">點牠一下</div></div>
+      <div><div><span class="chip" style="background:${r.color};color:#fff">${r.el}</span> <b>${esc(MS.state.name)}</b>・${r.sect}${r.cls}</div>
+        <h3 style="margin:8px 0 2px">${esc(m.name||r.cub)} <button class="btn ghost sm" data-a="rename">改名</button></h3>
+        <dl class="kv"><dt>種族</dt><dd>${r.beast}・${st.n}</dd><dt>心情</dt><dd>${md2}</dd><dt>親密度</dt><dd>${m.bond||0}（一起練習的天數）</dd>
+          <dt>成長</dt><dd>${grow}<div class="meter"><i style="width:${pct}%"></i></div></dd>
+          <dt>秘境技能</dt><dd>${r.skill}${MS.isOpen("realm")?"":`<div class="note">宗門秘境開放後生效</div>`}</dd></dl>
+        <div><b>進化傾向</b>　${br.lead?`目前偏向「${br.lead}」→ <b>${r.adult[br.lead]}</b>`:"兩邊一樣多，還看不出來"}</div>
+        <div class="br"><i style="width:${pa}%;background:${r.color}"></i><i style="width:${100-pa}%;background:color-mix(in srgb,${r.color} 35%,#ccc)"></i></div>
+        <div class="note">${na}（${CB.branch[na].map(chName).join("、")}）${br.a} 題　｜　${nb}（${CB.branch[nb].map(chName).join("、")}）${br.b} 題<br>做題（含答錯、重做舊題）都會算進去。成獸進化時看哪一邊練得多。</div>
+      </div></div>`;
+  }
+
+  function teacher(){
+    if(!MS.isTeacher())return "";
+    return `<div class="tbox"><b>🧑‍🏫 老師預覽：五隻幼獸的三種心情與靈蛋</b>
+      ${BEAST.ORDER.map(k=>`<div>${R[k].el}　${BEAST.art(k,"egg","calm",90)}${["happy","calm","weak"].map(md=>BEAST.art(k,"cub",md,90)).join("")}</div>`).join("")}
+      <button class="btn ghost sm" data-a="unset">清除我的角色（重選）</button></div>`;
+  }
+
+  function render(){
+    const a=$("#app");
+    if(!MS.state.sid){a.innerHTML=`<p style="margin-top:20px">請先登入，才能選宗門、領靈蛋。</p><button class="btn" data-ui="login">登入</button>`;return}
+    if(!MS.isOpen("beast")){a.innerHTML=`<p style="margin-top:20px">角色與幼獸尚未開放。</p>`;return}
+    const m=BEAST.M();if(!sel)sel=m.el;
+    a.innerHTML=(m.el?home():"")+(!m.el||BEAST.canChange()?chooser():"")+teacher();
+  }
+
+  document.addEventListener("click",e=>{
+    const rc=e.target.closest(".role");if(rc){sel=rc.dataset.k;render();$("#pick").scrollIntoView({behavior:"smooth",block:"nearest"});return}
+    const b=e.target.closest("[data-a]");
+    if(b){const k=b.dataset.a,m=BEAST.M();
+      if(k==="go"){const r=R[sel];if(confirm(`${m.el?"轉修到":"拜入"}「${r.sect}」，養一隻${r.cub}？`+(m.el?"":`\n${CB.changeDays} 天內還可以轉修。`))&&BEAST.choose(sel)){UI.toast(m.el&&m.el!==sel?"已轉修":"🥚 你領到一顆"+r.el+"系靈蛋");UI.render();scrollTo({top:0,behavior:"smooth"})}}
+      else if(k==="rename"){const n=prompt("幫牠取個名字（最多 8 個字）",m.name||R[m.el].cub);if(n&&n.trim()){m.name=n.trim().slice(0,8);MS.save();UI.render()}}
+      else if(k==="unset"){if(confirm("清除角色？")){const s=MS.state.mod;delete s.beast;sel="";MS.save(true);UI.render()}}
+      return}
+    const sv=e.target.closest("#stagebox svg");
+    if(sv){const box=$("#stagebox"),h=document.createElement("span"),md=BEAST.mood().k;h.className="heart";h.textContent=BEAST.stage().k==="egg"?"✨":md==="weak"?"💧":"💗";
+      h.style.left=(30+Math.random()*60)+"%";h.style.top="30%";box.appendChild(h);setTimeout(()=>h.remove(),1000);const m=BEAST.M();m.pets=(m.pets||0)+1;MS.store()}
+  });
+  UI.mountBar("#msbar");UI.onRender(render);UI.start();
+})();
+</script>
+</body>
+</html>

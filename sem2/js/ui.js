@@ -45,7 +45,7 @@
     const S = MS.state;
     if (!S.sid) return `<div class="who"><div class="t">尚未登入</div><div class="s">用學號登入，修為會跟著學號在手機與電腦間同步。下學期從頭開始修煉。</div></div><button class="btn" data-ui="login">登入</button>`;
     const L = MS.lvOf(S.xp), pct = L.next ? Math.round(L.into / L.next * 100) : 100, act = S.day && S.day.active;
-    return `<div class="who"><div class="t">${esc(S.name)}　<span style="color:var(--gold)">${MS.titleOf(L.lv)}</span>${MS.isTeacher() ? ' <span class="pill tch">教師模式</span>' : ""}</div>
+    return `<div class="who"><div class="t">${esc(S.name)}　<span style="color:var(--gold)">${MS.titleOf(L.lv)}</span>${MS.isTeacher() ? ' <span class="pill tch">教師模式</span>' : ""} ${MS.emit("badge", {}).filter(Boolean).join(" ")}</div>
       <div class="s">修為 ${S.xp}　·　連續 ${S.streak} 天（最高 ${S.best}）　·　累計 ${S.activeDays} 天${S.day ? "　·　今日做題 " + S.day.acts + " 次" : ""}</div>
       <div class="xpbar"><i style="width:${pct}%"></i></div></div>
       <div><span class="pill ${act ? "ok" : ""}">${act ? "✓ 今日已練習" : "今日尚未練習"}</span><button class="btn ghost" data-ui="logout">登出</button></div>`;

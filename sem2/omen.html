@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>天機籤｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css">
+<link rel="stylesheet" href="css/msbar.css">
+<script src="cohorts/active.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/beast.js"></script>
+<script src="js/omen.js"></script>
+<style>
+.tw{max-width:860px;margin:0 auto;padding:32px 20px 72px}
+.today{display:flex;justify-content:center;margin:22px 0}
+.today .lotcard{box-shadow:none}
+.rules{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+.rules td,.rules th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hist span{font-size:.8rem;padding:3px 8px;border-radius:8px;background:var(--dblk)}
+.hist .great{background:#fde7b0;color:#8a5a00}.hist .good{background:#e2f3e8;color:#2f8a57}.hist .thunder{background:#e6e3f3;color:#4b3f8a}
+.note{font-size:.85rem;color:var(--muted)}
+.tbox{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:12px}
+.tbox .lotcard{display:inline-block;vertical-align:top;margin:6px;width:240px;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./" style="color:var(--steel);font-weight:700;text-decoration:none">← 回練習簿</a>
+  <div class="eyebrow" style="margin-top:14px">修煉場</div><h2>🎋 天機籤</h2>
+  <p class="lead">每天第一次練習（做題、重做舊題、用教具都算）會自動抽一支籤。吉籤讓當天的修為多一點；偶爾會落下天雷，但只是小懲罰。</p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <div id="app"></div>
+</div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s),O=OMEN.cfg,L=OMEN.LOTS;
+  function render(){
+    const a=$("#app"),S=MS.state;
+    const rules=`<h3 style="margin-top:26px">籤的種類</h3><table class="rules"><tr><th>籤</th><th>機率</th><th>效果</th></tr>
+      <tr><td><b>大吉</b></td><td>${O.p.great}%</td><td>當天接下來的修為 ×${O.mult.great}${O.charm?"，並附贈避雷符一張（最多持有 1 張）":""}</td></tr>
+      <tr><td><b>吉</b></td><td>${O.p.good}%</td><td>當天接下來的修為 ×${O.mult.good}</td></tr>
+      <tr><td><b>平</b></td><td>${O.p.flat}%</td><td>沒有加成也沒有懲罰</td></tr>
+      <tr><td><b>天雷</b></td><td>${O.p.thunder}%</td><td>修為 −${O.thunder}，不會變負數、不會掉境界。避雷符會自動替你擋下；土系厚土門每 ${O.earthWeek} 天也能擋一次。</td></tr></table>
+      <p class="note">倍率套用在抽籤之後拿到的修為，每日上限 ${MS.C.rules.dayCap} 不變。剛入門的前 ${O.safeFirst} 次抽籤不會遇到天雷。同一天的籤是固定的，重新整理或換裝置都一樣。</p>`;
+    if(!S.sid){a.innerHTML=`<p style="margin-top:20px">請先登入。</p><button class="btn" data-ui="login">登入</button>`+rules;return}
+    if(!OMEN.on()){a.innerHTML=`<p style="margin-top:20px">天機籤尚未開放。</p>`+rules;return}
+    const m=OMEN.M(),r=OMEN.todayLot(),el=window.BEAST&&BEAST.has()?BEAST.M().el:"";
+    const earthOK=el==="earth"&&(!m.earth||MS.dayDiff(m.earth,MS.today())>=O.earthWeek);
+    const tally={great:0,good:0,flat:0,thunder:0};(m.hist||[]).forEach(h=>tally[h.r]++);
+    a.innerHTML=`<div class="today">${r?OMEN.card(m):`<div style="text-align:center"><div style="font-size:4rem">🎋</div><p>今天還沒抽籤。去練習簿做一題，或用一下互動教具就會自動抽。</p><a class="btn" href="./" style="text-decoration:none">去練習</a></div>`}</div>
+      <p>護身：${m.charm?"🧧 避雷符 ×1":"沒有避雷符"}${el==="earth"?`　·　⛰️ 厚土守護${earthOK?"可用":"冷卻中"}`:""}</p>
+      <h3>最近的籤</h3><div class="hist">${(m.hist||[]).slice(-28).reverse().map(h=>`<span class="${h.r}">${h.d.slice(5).replace("-","/")} ${L[h.r].n}${h.b?"（擋下）":h.x?" −"+h.x:""}</span>`).join("")||`<span>還沒有紀錄</span>`}</div>
+      <p class="note">累計：大吉 ${tally.great}、吉 ${tally.good}、平 ${tally.flat}、天雷 ${tally.thunder}</p>`+rules+
+      (MS.isTeacher()?`<div class="tbox"><b>🧑‍🏫 老師預覽：四種籤</b><br>${["great","good","flat","thunder"].map(k=>OMEN.card({r:k,i:0,d:"",blocked:"",lost:O.thunder})).join("")}
+        <p class="note">想看其他籤的實際效果，用上方「模擬到下一天」再做一題（同一天的籤固定不變）。</p></div>`:"");
+  }
+  UI.mountBar("#msbar");UI.onRender(render);UI.start();
+})();
+</script>
+</body>
+</html>
