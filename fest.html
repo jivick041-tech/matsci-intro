@@ -227,7 +227,7 @@ function sockUI(got){const r=XS,c=r.cfg,m=r.me,M=s=>md(s);
  ${pre}${goldAd}
  ${got?`<div class="card"><b>🎁 你拆開了 ${got.length} 隻襪子：</b><div class="gifts">${got.map((g,i)=>`<div class="gift ${g.eff==="襪分"?"pt":""} ${g.gold?"gd":""}" style="animation-delay:${i*.45}s"><div class="gi">${esc(g.ic)}</div><div class="gn">${esc(g.name)}</div><div class="gd2">${esc(g.desc)}${g.stone?`<br>💎 +${g.stone}`:""}</div></div>`).join("")}</div></div>`:""}
  ${m.ready.length?`<div class="card" style="text-align:center"><div style="font-size:2.4rem">🎁</div><b>聖誕老公公昨晚來過了！你有 ${m.ready.length} 隻襪子可以拆${m.ready.some(x=>x.gold)?"（含金襪子 ✨）":""}。</b><div style="margin-top:8px"><button class="b acc" id="xopen">拆開襪子</button></div><div class="muted" style="margin-top:6px">${M(c.b)} 23:59 前要拆完喔。</div></div>`:""}
- ${m.isNight?`<div class="mantel ${m.gold?"gold":""}"><div class="t">${m.gold?"🌟 平安夜・今晚有金襪子！":"🔥 今晚的壁爐"}（${M(r.today)}）</div><div class="sub">今晚最多掛 ${m.cap} 隻${m.gold?`（前 ${c.gold} 隻是金襪子）`:""}・已掛 ${m.tonight}／${m.cap} 隻</div>
+ ${m.isNight?`<div class="mantel ${m.gold?"gold":""}"><div class="t">${m.gold?"🌟 平安夜・今晚有金襪子！":"🔥 今晚的壁爐"}（${M(r.today)}）</div><div class="sub">今晚最多掛 ${m.cap} 隻${m.gold?`（前 ${c.gold} 隻是金襪子）`:""}・已掛 ${m.tonight}／${m.cap} 隻・<b>${M(r.today)} 23:59 前</b>掛好才算今晚</div>
    <div class="socks">${slots}</div>
    <div class="row">${m.canHang?`<button class="b" id="xh1" style="background:#fff;color:#4a1b10;border-color:#fff">掛上一隻${gl?"金襪子":"襪子"}</button>${m.canHang>1?`<button class="b ghost" id="xhall" style="color:#fff;border-color:#fff">全部掛上（${m.canHang} 隻）</button>`:""}`:m.tonight>=m.cap?`<span>今晚掛滿了，安心睡覺吧 😴</span>`:`<span>再寫 <b>${m.toNext}</b> 題就有一隻${gl?"金":""}襪子可以掛！</span>`}</div></div>`:r.phase==="after"?`<div class="note">聖誕襪活動結束了，謝謝參加，期末考加油！</div>`:""}
  ${m.waiting.length?`<div class="note">😴 有 <b>${m.waiting.length}</b> 隻襪子掛在壁爐上，聖誕老公公會在 ${[...new Set(m.waiting.map(fmtT))].join("、")} 早上 ${c.hour}:00 前來。到時候再回來拆！</div>`:""}
@@ -238,6 +238,7 @@ function sockUI(got){const r=XS,c=r.cfg,m=r.me,M=s=>md(s);
  <div class="card"><b>📜 聖誕襪規則</b><ul>
   <li>${M(c.a)} 起，寫期末考範圍的題目就會累積襪子：<b>每日衝刺、每日修煉、小考／闖關</b>都算，每 ${c.per} 題得 1 隻（空白不算）。</li>
   <li>${M(c.a)}～${M(c.g)} 每晚最多掛 ${c.night} 隻襪子；沒掛完的可以留到下一晚。</li>
+  <li>⏰ <b>當天 23:59 前掛好</b>，聖誕老公公當晚才會來。白天就可以先掛；過了午夜才掛的，算下一晚的襪子。</li>
   <li>🌟 ${M(c.g)} 平安夜的前 ${c.gold} 隻是 <b>金襪子</b>，裡面一定是老師菜菜撈撈的「祝福」。</li>
   <li>聖誕老公公半夜才會來，隔天早上 ${c.hour}:00 以後才能拆。<b>${M(c.b)} 23:59 前要拆完</b>，之後就拆不了了。</li>
   <li>襪子裡有喜悅也有喜垃，宛如人生中的體驗。</li></ul></div>`;
