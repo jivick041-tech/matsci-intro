@@ -204,7 +204,7 @@ function heroUI(){if(!V)return;const c=V.cfg,today=V.today,left=Math.round((Date
  $("hsub").innerHTML=`活動期間 ${md(c.start)}～${md(c.end)}　每天衝刺、轉風火輪、抽佛心大獎，全班合力擊退期末心魔。${V.phase==="before"?`<br><b>${md(c.start)} 正式開始！</b>${V.test?"（測試帳號可先試玩）":""}`:V.phase==="after"?"<br><b>活動已結束，祝考試順利！</b>":""}`;
  $("cd").innerHTML=left>0?`距離期末考 <b>${left}</b> 天`:left===0?"<b>今天期末考，加油！</b>":"期末考辛苦了";}
 function walUI(){if(!V||!V.me){$("wal").innerHTML="";return}const d=V.me,c=V.cfg;
- $("wal").innerHTML=`${V.today<=XS_END?`<div class="note">🎄 <b>聖誕襪活動</b>：聽說這幾天晚上聖誕老公公會來修練場……點上面的「🎄 聖誕襪」看看。</div>`:""}${c.xmasNow?`<div class="note">🎄 <b>聖誕祝福</b>：今天完成一輪衝刺，送你 1 張免費抽獎券 🎟️</div>`:""}${c.dblNow?`<div class="note">🎆 <b>跨年後衝刺加倍中！</b>（${md(c.dblA)}～${md(c.dblB)}）衝刺靈石與魔王傷害 ×2，風火輪每天兩轉。煙火看完了，收心念書吧！</div>`:c.dblA>V.today?`<div class="note">🎆 預告：${md(c.dblA)}～${md(c.dblB)} 跨年後衝刺，靈石與魔王傷害全部 ×2！</div>`:""}
+ $("wal").innerHTML=`${V.today<=XS_END?`<div class="note">🎄 <b>聖誕襪活動</b>：聽說這幾天晚上聖誕老公公會來……點上面的「🎄 聖誕襪」看看。</div>`:""}${c.xmasNow?`<div class="note">🎄 <b>聖誕祝福</b>：今天完成一輪衝刺，送你 1 張免費抽獎券 🎟️</div>`:""}${c.dblNow?`<div class="note">🎆 <b>跨年後衝刺加倍中！</b>（${md(c.dblA)}～${md(c.dblB)}）衝刺靈石與魔王傷害 ×2，風火輪每天兩轉。煙火看完了，收心念書吧！</div>`:c.dblA>V.today?`<div class="note">🎆 預告：${md(c.dblA)}～${md(c.dblB)} 跨年後衝刺，靈石與魔王傷害全部 ×2！</div>`:""}
  <div class="wallet"><span class="chip big">💎 靈石 <b id="wst">${d.stone}</b></span><span class="chip">🔥 衝刺連續 <b>${d.streak}</b> 天</span>${d.bonus?`<span class="chip gr">🎓 期末加分 <b>+${d.bonus}</b></span>`:""}
  <span class="chip" title="下一輪衝刺靈石 ×2">🔥 雙倍符 <b>${d.dbl}</b></span><span class="chip" title="下一輪衝刺傷害 ×3">⚡ 暴擊符 <b>${d.crit}</b></span><span class="chip" title="期末考 +1 分卡">🍀 +1 卡 <b>${d.cards}/${c.cardMax}</b></span><span class="chip">🎟️ 免費抽 <b>${d.free}</b></span></div>`}
 async function load(){const m=me();whoUI();if(!m.sid){$("main").innerHTML=`<p class="muted">輸入學號後就能參加期末衝刺祭。</p>`;$("hsub").textContent="每天衝刺、轉風火輪、抽佛心大獎，全班合力擊退期末心魔。輸入學號就能加入！";$("cd").style.display="none";V=null;walUI();tabsUI();return}
@@ -217,13 +217,13 @@ const closed=()=>!V.active?`<div class="note">${V.phase==="before"?`活動 ${md(
 /* ---------- 🎄 聖誕襪 ---------- */
 const XS_END="2026-12-25",XFK=(()=>{const f=new URLSearchParams(location.search).get("fake");return f?{fake:f}:{}})();
 let XS=null;
-async function sock(){if(!XS)$("main").innerHTML=`<p class="muted">聖誕老公公正在檢查名單……</p>`;const r=await call(Object.assign({op:"xmas"},XFK));if(TAB!=="sock")return;if(r.err||!r.cfg||!r.me){$("main").innerHTML=`<div class="xhero"><div class="snow"></div><h3>🎅 聖誕老公公正在準備中……</h3><p>聽說 12/22 開始，聖誕節前還在認真修練的孩子，晚上睡著以後，聖誕老公公會偷偷溜進修練場。先去寫題目吧！</p></div>`;return}XS=r;sockUI()}
+async function sock(){if(!XS)$("main").innerHTML=`<p class="muted">聖誕老公公正在檢查名單……</p>`;const r=await call(Object.assign({op:"xmas"},XFK));if(TAB!=="sock")return;if(r.err||!r.cfg||!r.me){$("main").innerHTML=`<div class="xhero"><div class="snow"></div><h3>🎅 聖誕老公公正在準備中……</h3><p>聽說 12/22 開始，聖誕節前還在認真修練的孩子，晚上睡著以後，聖誕老公公會偷偷溜進來。先去寫題目吧！</p></div>`;return}XS=r;sockUI()}
 function sockUI(got){const r=XS,c=r.cfg,m=r.me,M=s=>md(s);
  const tn=m.tn||[],gl=m.goldLeft||0;const slots=Array.from({length:m.cap},(_,i)=>i<tn.length?`<div class="sk on ${tn[i]?"g":""}">🧦</div>`:`<div class="sk empty">${i-tn.length<gl?"金襪":"空位"}</div>`).join("");
  const fmtT=w=>{const nx=new Date(Date.parse(w.night)+864e5).toISOString().slice(0,10);return M(nx)};
  const pre=r.phase==="before"?`<div class="note">🎄 聖誕襪活動 <b>${M(c.a)}</b> 開始！從那天起寫的題目才會開始累積襪子。</div>`:"";
  const goldAd=r.today<c.g&&r.phase!=="after"?`<div class="note">🌟 <b>平安夜特別預告</b>：${M(c.g)} 晚上掛的前 ${c.gold} 隻是 <b>金襪子</b>，裡面一定是老師菜菜撈撈的「祝福」。記得那天先把題目寫起來。</div>`:"";
- $("main").innerHTML=`<div class="xhero"><div class="snow"></div><h3>🎅 聖誕老公公要來修練場了</h3><p>聽說，聖誕節前還在認真修練的孩子，晚上睡著以後，聖誕老公公會偷偷溜進修練場……<br>記得睡前把襪子掛好。練得越多，能掛的襪子就越多。至於裡面裝的是禮物還是煤炭——明天早上自己拆開看吧。</p></div>
+ $("main").innerHTML=`<div class="xhero"><div class="snow"></div><h3>🎅 聖誕老公公要來了</h3><p>聽說，聖誕節前還在認真修練的孩子，晚上睡著以後，聖誕老公公會偷偷溜進來……<br>記得睡前把襪子掛好。練得越多，能掛的襪子就越多。至於裡面裝的是禮物還是煤炭——明天早上自己拆開看吧。</p></div>
  ${pre}${goldAd}
  ${got?`<div class="card"><b>🎁 你拆開了 ${got.length} 隻襪子：</b><div class="gifts">${got.map((g,i)=>`<div class="gift ${g.eff==="襪分"?"pt":""} ${g.gold?"gd":""}" style="animation-delay:${i*.45}s"><div class="gi">${esc(g.ic)}</div><div class="gn">${esc(g.name)}</div><div class="gd2">${esc(g.desc)}${g.stone?`<br>💎 +${g.stone}`:""}</div></div>`).join("")}</div></div>`:""}
  ${m.ready.length?`<div class="card" style="text-align:center"><div style="font-size:2.4rem">🎁</div><b>聖誕老公公昨晚來過了！你有 ${m.ready.length} 隻襪子可以拆${m.ready.some(x=>x.gold)?"（含金襪子 ✨）":""}。</b><div style="margin-top:8px"><button class="b acc" id="xopen">拆開襪子</button></div><div class="muted" style="margin-top:6px">${M(c.b)} 23:59 前要拆完喔。</div></div>`:""}
