@@ -240,7 +240,7 @@ function sockUI(got){const r=XS,c=r.cfg,m=r.me,M=s=>md(s);
   <li>每晚最多掛 ${c.night} 隻襪子；沒掛完的可以留到下一晚。</li>
   <li>🌟 ${M(c.g)} 平安夜掛的是 <b>金襪子</b>，每人最多 ${c.gold} 隻，裡面一定是老師菜菜撈撈的「祝福」。</li>
   <li>聖誕老公公半夜才會來，隔天早上 ${c.hour}:00 以後才能拆。<b>${M(c.b)} 23:59 前要拆完</b>，之後就拆不了了。</li>
-  <li>襪子裡有喜悅，也有垃圾，宛如人生中的體驗。</li></ul></div>`;
+  <li>襪子裡有喜悅也有喜垃，宛如人生中的體驗。</li></ul></div>`;
  const H=n=>async()=>{document.querySelectorAll("#main button").forEach(b=>b.disabled=true);const x=await call(Object.assign({op:"xmas_hang",n},XFK));if(x.err){alert(x.err);sock();return}XS=x;sockUI()};
  if($("xh1"))$("xh1").onclick=H(1);if($("xhall"))$("xhall").onclick=H(m.canHang);
  if($("xopen"))$("xopen").onclick=async()=>{$("xopen").disabled=true;$("xopen").textContent="拆襪子中……";const x=await call(Object.assign({op:"xmas_open"},XFK));if(x.err){alert(x.err);sock();return}XS=x;if(V&&V.me&&x.fest){Object.assign(V.me,x.fest);walUI()}sockUI(x.got)}}
