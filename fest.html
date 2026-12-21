@@ -222,7 +222,7 @@ function sockUI(got){const r=XS,c=r.cfg,m=r.me,M=s=>md(s);
  const slots=Array.from({length:m.cap},(_,i)=>i<m.tonight?`<div class="sk on ${m.gold?"g":""}">🧦</div>`:`<div class="sk empty">空位</div>`).join("");
  const fmtT=w=>{const nx=new Date(Date.parse(w.night)+864e5).toISOString().slice(0,10);return M(nx)};
  const pre=r.phase==="before"?`<div class="note">🎄 聖誕襪活動 <b>${M(c.a)}</b> 開始！從那天起寫的題目才會開始累積襪子。</div>`:"";
- const goldAd=r.today<c.g&&r.phase!=="after"?`<div class="note">🌟 <b>平安夜特別預告</b>：${M(c.g)} 晚上掛上的是 <b>金襪子</b>（每人最多 ${c.gold} 隻），裡面裝的一定是 <b>期末考加分券</b>！記得那天先把題目寫起來。</div>`:"";
+ const goldAd=r.today<c.g&&r.phase!=="after"?`<div class="note">🌟 <b>平安夜特別預告</b>：${M(c.g)} 晚上掛上的是 <b>金襪子</b>（每人最多 ${c.gold} 隻），裡面一定是老師菜菜撈撈的「祝福」。記得那天先把題目寫起來。</div>`:"";
  $("main").innerHTML=`<div class="xhero"><div class="snow"></div><h3>🎅 聖誕老公公要來修練場了</h3><p>聽說，聖誕節前還在認真修練的孩子，晚上睡著以後，聖誕老公公會偷偷溜進修練場……<br>記得睡前把襪子掛好。練得越多，能掛的襪子就越多。至於裡面裝的是禮物還是煤炭——明天早上自己拆開看吧。</p></div>
  ${pre}${goldAd}
  ${got?`<div class="card"><b>🎁 你拆開了 ${got.length} 隻襪子：</b><div class="gifts">${got.map((g,i)=>`<div class="gift ${g.eff==="襪分"?"pt":""} ${g.gold?"gd":""}" style="animation-delay:${i*.45}s"><div class="gi">${esc(g.ic)}</div><div class="gn">${esc(g.name)}</div><div class="gd2">${esc(g.desc)}${g.stone?`<br>💎 +${g.stone}`:""}</div></div>`).join("")}</div></div>`:""}
@@ -233,15 +233,14 @@ function sockUI(got){const r=XS,c=r.cfg,m=r.me,M=s=>md(s);
  ${m.waiting.length?`<div class="note">😴 有 <b>${m.waiting.length}</b> 隻襪子掛在壁爐上，聖誕老公公會在 ${[...new Set(m.waiting.map(fmtT))].join("、")} 早上 ${c.hour}:00 前來。到時候再回來拆！</div>`:""}
  <div class="card"><b>📈 襪子進度</b><div class="muted">活動期間寫了 <b>${m.answered}</b> 題・每 ${c.per} 題得 1 隻襪子・已得 ${m.earned>90?"∞（測試帳號）":m.earned} 隻、已掛 ${m.hung} 隻</div>
   ${r.phase==="on"||r.test?`<div class="xbar"><i style="width:${(c.per-m.toNext)/c.per*100}%"></i></div><div class="muted">下一隻還差 ${m.toNext} 題</div>`:""}
-  <div style="margin-top:6px">🎓 聖誕襪期末加分：<b>+${m.pts}</b>${m.pts>=m.max?"（已達上限）":""}</div></div>
+  ${m.pts?`<div style="margin-top:6px">🎓 聖誕襪期末加分：<b>+${m.pts}</b></div>`:""}</div>
  ${m.items.length?`<div class="card"><b>🧦 拆過的襪子</b><div class="gifts">${m.items.map(g=>`<div class="gift ${g.eff==="襪分"?"pt":""} ${g.gold?"gd":""}" style="opacity:1;transform:none;animation:none"><div class="gi">${esc(g.ic)}</div><div class="gn">${esc(g.name)}</div><div class="gd2">${M(g.night)} 晚上${g.gold?"的金襪子":""}</div></div>`).join("")}</div></div>`:""}
  <div class="card"><b>📜 聖誕襪規則</b><ul>
   <li>${M(c.a)} 起，寫期末考範圍的題目就會累積襪子：<b>每日衝刺、每日修煉、小考／闖關</b>都算，每 ${c.per} 題得 1 隻（空白不算）。</li>
   <li>每晚最多掛 ${c.night} 隻襪子；沒掛完的可以留到下一晚。</li>
-  <li>🌟 ${M(c.g)} 平安夜掛的是 <b>金襪子</b>，每人最多 ${c.gold} 隻，裡面一定是期末考加分券（+1～+5）。</li>
+  <li>🌟 ${M(c.g)} 平安夜掛的是 <b>金襪子</b>，每人最多 ${c.gold} 隻，裡面一定是老師菜菜撈撈的「祝福」。</li>
   <li>聖誕老公公半夜才會來，隔天早上 ${c.hour}:00 以後才能拆。<b>${M(c.b)} 23:59 前要拆完</b>，之後就拆不了了。</li>
-  <li>一般襪子裡可能是靈石、道具、期末考加分……也可能是聖誕老公公的垃圾。</li>
-  <li>聖誕襪的期末加分另外計算（不佔佛心大抽獎的名額）：金襪子合計最多 +${c.gmax}，整個聖誕襪最多 +${c.max}。老師的試算表會自動記錄每一隻襪子。</li></ul></div>`;
+  <li>襪子裡有喜悅，也有垃圾，宛如人生中的體驗。</li></ul></div>`;
  const H=n=>async()=>{document.querySelectorAll("#main button").forEach(b=>b.disabled=true);const x=await call(Object.assign({op:"xmas_hang",n},XFK));if(x.err){alert(x.err);sock();return}XS=x;sockUI()};
  if($("xh1"))$("xh1").onclick=H(1);if($("xhall"))$("xhall").onclick=H(m.canHang);
  if($("xopen"))$("xopen").onclick=async()=>{$("xopen").disabled=true;$("xopen").textContent="拆襪子中……";const x=await call(Object.assign({op:"xmas_open"},XFK));if(x.err){alert(x.err);sock();return}XS=x;if(V&&V.me&&x.fest){Object.assign(V.me,x.fest);walUI()}sockUI(x.got)}}
