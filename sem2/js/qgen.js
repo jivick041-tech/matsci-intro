@@ -71,5 +71,5 @@
     chapters: () => (MS.C.chapters || []).filter(c => G[c.ch] && MS.chapterOpen(c)).map(c => c.ch),
     html, read, raw, fill, grade, mark, ansText, parseNum
   };
-  (MS.C.chapters || []).filter(c => c.gen).forEach(c => document.write('<script src="chapters/ch' + (+c.ch) + '-gen.js"><\/script>'));
+  (MS.C.chapters || []).filter(c => c.gen).forEach(c => document.write('<script src="chapters/ch' + (+c.ch) + '-gen.js?v=' + (window.MSV || 0) + '"><\/script>'));
 })();
