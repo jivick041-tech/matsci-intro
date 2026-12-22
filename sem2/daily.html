@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>每日修煉｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css">
+<link rel="stylesheet" href="css/msbar.css">
+<script src="cohorts/active.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/beast.js"></script>
+<script src="js/omen.js"></script>
+<script src="js/qgen.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/encounter.js"></script>
+<style>
+.tw{max-width:860px;margin:0 auto;padding:32px 20px 72px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.card.gqs .gq{padding:14px 0;border-bottom:1px solid var(--line)}
+.rounds{display:flex;gap:8px;margin:10px 0;align-items:center;flex-wrap:wrap}.rounds b{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}.rounds b.d{background:#2f8a57;border-color:#2f8a57;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips span{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 12px;font-size:.9rem}
+.note{font-size:.88rem;color:var(--muted)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.score{font-size:2rem;font-weight:900;color:var(--accent)}.err{color:#b03a2e}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./" style="color:var(--steel);font-weight:700;text-decoration:none">← 回練習簿</a>
+  <div class="eyebrow" style="margin-top:14px">修煉場</div><h2>📿 每日修煉</h2>
+  <p class="lead">每天都有新題目，數字每次都不一樣。答錯的題型會優先回來找你重練。練習簿已經寫完也沒關係，做這裡一樣算有練習。</p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <div id="app"></div>
+</div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s),O=DAILY.cfg,R=MS.C.rules;let view="home";
+  const chName=c=>{const x=MS.C.chapters.find(k=>k.ch===c);return "第 "+c+" 章 "+(x?x.name:"")};
+  function home(){
+    view="home";const a=$("#app");
+    if(!MS.state.sid){a.innerHTML=`<p style="margin-top:20px">請先登入。</p><button class="btn" data-ui="login">登入</button>`;return}
+    if(!DAILY.on()){a.innerHTML=`<p style="margin-top:20px">每日修煉尚未開放。</p>`;return}
+    const chs=QG.chapters();if(!chs.length){a.innerHTML=`<p style="margin-top:20px">目前還沒有開放出題的章節。</p>`;return}
+    const m=DAILY.today(),full=!m.cur&&m.n>=O.rounds,w=Object.keys(m.wrong).length;
+    a.innerHTML=`<div class="chips"><span>📅 修煉 <b>${m.days}</b> 天</span><span>✅ 累計答對 <b>${m.correct}</b> 題</span><span>🔁 待重練題型 <b>${w}</b></span></div>
+      <div class="card"><div>範圍：${chs.map(chName).join("、")}</div>
+      <div class="rounds">${Array.from({length:O.rounds},(_,i)=>`<b class="${i<m.n?"d":""}">${i<m.n?"✓":i+1}</b>`).join("")}<span class="note">今天已完成 ${m.n} / ${O.rounds} 輪，每輪 ${O.per} 題</span></div>
+      <button class="btn" id="go" ${full?"disabled":""}>${full?"今天的修煉完成了，明天再來":m.cur?"繼續這一輪":"開始第 "+(m.n+1)+" 輪"}</button></div>
+      <p class="note">每題答對 +${O.xp} 修為，重練答錯過的題型答對 +${O.xpRe}（計入每日上限 ${R.dayCap}）。做完一輪、至少作答 3 題，今天就算有練習。不限時，可以翻講義和用教具。</p>`;
+    $("#go").onclick=round;
+  }
+  function round(){
+    const c=DAILY.start();if(!c)return home();view="round";
+    const qs=c.refs.map(QG.make);
+    $("#app").innerHTML=`<h3 style="margin-top:22px">第 ${DAILY.M().n+1} 輪</h3><div class="card gqs" id="stg">${qs.map((q,i)=>QG.html(q,i,(i+1)+".",c.refs[i].re?'<span class="gtag re">🔁 重練</span>':"")).join("")}</div>
+      <div class="row" id="ft"><button class="btn" id="sub">交卷</button><span class="note" id="msg">交卷後立刻看到詳解。做到一半離開，回來可以接續。</span></div>`;
+    qs.forEach((q,i)=>QG.fill(q,i,c.ans[i]));
+    const keep=()=>{const m=DAILY.M();if(m.cur&&m.cur.id===c.id){qs.forEach((q,i)=>{m.cur.ans[i]=QG.raw(q,i)});MS.store()}};
+    $("#stg").addEventListener("input",keep);$("#stg").addEventListener("change",keep);
+    let sure=false;$("#stg").addEventListener("input",()=>{sure=false});
+    $("#sub").onclick=()=>{
+      const v=qs.map((q,i)=>QG.read(q,i)),bad=v.findIndex((x,i)=>qs[i].t!=="mc"&&x!==null&&isNaN(x)),blank=v.filter(x=>x===null).length;
+      if(bad>=0){$("#msg").innerHTML=`<span class="err">第 ${bad+1} 題的數字看不懂，請再檢查。</span>`;return}
+      if(blank&&!sure){sure=true;$("#msg").innerHTML=`<span class="err">還有 ${blank} 題沒作答。再按一次「交卷」就直接交。</span>`;return}
+      view="result";const r=DAILY.submit(c.id,v);if(!r){UI.toast("這一輪已經交卷了");return home()}
+      qs.forEach((q,i)=>QG.mark(q,i,v[i]));const m=DAILY.M();
+      $("#ft").outerHTML=`<div class="card" id="res"><span class="score">${r.ok} / ${r.total}</span>　答對，修為 +${r.got}${r.done<3?'<div class="note">作答不到 3 題，這一輪不算「有練習」。</div>':""}<div class="note">今天已完成 ${m.n} / ${O.rounds} 輪。詳解在每題下方。</div>
+        <div class="row">${m.n<O.rounds?'<button class="btn" id="again">再來一輪</button>':""}<button class="btn ghost" id="bk">回每日修煉</button></div></div>`;
+      if($("#again"))$("#again").onclick=()=>{round();scrollTo(0,0)};$("#bk").onclick=()=>{home();scrollTo(0,0)};$("#res").scrollIntoView({block:"center"});
+    };
+  }
+  UI.mountBar("#msbar");["login","logout"].forEach(e=>MS.on(e,home));MS.on("sync",()=>{if(view==="home")home()});
+  home();UI.start();
+})();
+</script>
+</body>
+</html>

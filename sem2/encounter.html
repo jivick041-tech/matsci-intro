@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>奇遇｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css">
+<link rel="stylesheet" href="css/msbar.css">
+<script src="cohorts/active.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/beast.js"></script>
+<script src="js/omen.js"></script>
+<script src="js/qgen.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/encounter.js"></script>
+<style>
+.tw{max-width:860px;margin:0 auto;padding:32px 20px 72px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.none{border:1.5px dashed var(--line);border-radius:10px;padding:14px;color:var(--muted);text-align:center}
+.rules{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}.rules td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.note{font-size:.88rem;color:var(--muted)}.pend{background:var(--paper);border:2px solid #c9a227;border-radius:14px;padding:16px;margin-top:16px}
+.tbox{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:12px}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./" style="color:var(--steel);font-weight:700;text-decoration:none">← 回練習簿</a>
+  <div class="eyebrow" style="margin-top:14px">修煉場</div><h2>✨ 奇遇</h2>
+  <p class="lead">練習時不知道什麼時候會遇上的事。可能是考驗，可能是好運，也可能只是怪事一樁。</p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <div id="app"></div>
+</div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s),T=ENC.TYPES,I=ENC.ITEMS,O=ENC.cfg;
+  function render(){
+    const a=$("#app");
+    const rules=`<h3 style="margin-top:26px">會遇到什麼</h3><table class="rules"><tr><td>🧙 <b>隱士考驗</b></td><td>答對一題得修為，還可能得到珍寶。</td></tr><tr><td>👹 <b>心魔試煉</b></td><td>你在每日修煉答錯過的題型會化成心魔。答對就除掉它，獎勵比較多。</td></tr><tr><td>🌠 <b>天降機緣</b></td><td>直接得到好處：修為、避雷符或靈獸點心。</td></tr><tr><td>🤪 <b>怪事一樁</b></td><td>送你一件沒什麼用的東西。</td></tr></table>
+      <p class="note">在練習簿或每日修煉答題時隨機出現，每天最多 ${O.max} 次。題目只出你練過的章節，答錯不扣修為。奇物是收藏品，不影響成績。</p>`;
+    if(!MS.state.sid){a.innerHTML=`<p style="margin-top:20px">請先登入。</p><button class="btn" data-ui="login">登入</button>`+rules;return}
+    if(!ENC.on()){a.innerHTML=`<p style="margin-top:20px">奇遇尚未開放。</p>`+rules;return}
+    const m=ENC.M(),ks=Object.keys(I),n=ks.filter(k=>m.items[k]).length;
+    a.innerHTML=(m.pend?`<div class="pend"><b>${T[m.pend.type].ic} 有一場奇遇在等你</b><div style="margin-top:10px"><button class="btn" data-enc="1">去看看</button></div></div>`:"")+
+      `<h3 style="margin-top:24px">奇物收藏　${n} / ${ks.length}</h3><div class="grid">${ks.map(k=>m.items[k]?ENC.itemHTML(k).replace("</b>",(m.items[k]>1?" ×"+m.items[k]:"")+"</b>"):`<div class="none">？？？</div>`).join("")}</div>
+      <h3 style="margin-top:24px">最近的奇遇</h3>${m.hist.length?`<table class="rules">${m.hist.slice(-12).reverse().map(h=>`<tr><td style="white-space:nowrap">${h.d.slice(5).replace("-","/")}</td><td>${T[h.t].ic} ${T[h.t].n}</td><td>${h.ok?"":"（沒過關）"}${UI.esc(h.r)}</td></tr>`).join("")}</table>`:`<p class="note">還沒有遇過。去做幾題看看。</p>`}`+rules+
+      (MS.isTeacher()?`<div class="tbox"><b>🧑‍🏫 老師測試：直接觸發</b><br>${Object.keys(T).map(k=>`<button class="btn ghost sm" style="margin:6px 6px 0 0" data-t="${k}">${T[k].ic} ${T[k].n}</button>`).join("")}<p class="note">考驗題只出練過的章節；老師測試時會自動當成已練過開放中的章節。</p></div>`:"");
+  }
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const m=ENC.M();QG.chapters().forEach(c=>{m.chs[c]=m.chs[c]||1});m.pend=null;ENC.trigger(b.dataset.t);ENC.popup()});
+  UI.mountBar("#msbar");UI.onRender(render);UI.start();
+})();
+</script>
+</body>
+</html>

@@ -19,9 +19,10 @@ window.COHORT = {
   finalExam: "",                      // 期末考日期，之後會用來排期末限時活動
 
   /* 章節：照上課順序排列（ch 是 Callister 第 10 版 An Introduction 的章號，卡片上照課本顯示 Chapter N）。
-     open = 開放日期（空字串 = 立刻開放；null = 尚未開放）。 */
+     open = 開放日期（空字串 = 立刻開放；null = 尚未開放）。
+     gen:true = 有隨機題檔 chapters/chN-gen.js（每日修煉、奇遇會出這一章）。 */
   chapters: [
-    { ch: 5,  name: "擴散", en: "Diffusion",                                   open: "" },
+    { ch: 5,  name: "擴散", en: "Diffusion",                                   open: "", gen: true },
     { ch: 9,  name: "相圖", en: "Phase Diagrams",                               open: null },
     { ch: 10, name: "相變態", en: "Phase Transformations: Development of Microstructure and Alteration of Mechanical Properties",                      open: null },
     { ch: 7,  name: "差排與強化機制", en: "Dislocations and Strengthening Mechanisms", open: null },
@@ -70,6 +71,18 @@ window.COHORT = {
     safeFirst: 3,       // 前幾次抽籤不會抽到天雷（新手保護）
     charm: true,        // 抽到大吉附贈避雷符一張（最多持有 1 張，自動替你擋下一次天雷）
     earthWeek: 7        // 土系「厚土守護」：每幾天可自動擋一次天雷
+  },
+
+  /* 每日修煉：每天幾輪、每輪幾題；xp = 答對一題的修為，xpRe = 重練答錯過的題型答對（都算在每日上限內） */
+  daily: { rounds: 3, per: 5, xp: 8, xpRe: 12 },
+
+  /* 奇遇：每答一題有 p% 機率觸發，每天最多 max 次，每次之間至少隔 gap 題；答錯不扣分 */
+  encounter: {
+    p: 7, max: 2, gap: 3,
+    type: { hermit: 40, boon: 25, demon: 20, funny: 15 },   // 隱士考驗／天降機緣／心魔試煉／搞笑事件的比例
+    xp: { hermit: 15, demon: 20, tried: 3, boon: 12 },      // tried = 答錯的安慰修為
+    gem: 40,            // 答對考驗時得到珍寶（收藏用）的機率 %
+    capped: false       // false = 奇遇修為不占每日上限（一天最多 2 次，影響很小）
   },
 
   /* 老師／助教測試帳號：不受學號格式、章節開放日限制，可用測試工具。第一次登入一樣自設密碼。 */

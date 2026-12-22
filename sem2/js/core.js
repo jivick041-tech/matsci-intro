@@ -43,7 +43,7 @@
   let S = blank();
 
   function readAll() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {} } catch (e) { return {} } }
-  function store() { try { const all = readAll(); all.last = S.sid; all[S.sid || ""] = S; localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } }
+  function store() { S.at = Math.max(Date.now(), (S.at || 0) + 1); try { const all = readAll(); all.last = S.sid; all[S.sid || ""] = S; localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } }
   function loadLocal(sid) { const all = readAll(); S = Object.assign(blank(), all[sid] || {}); S.mod = S.mod || {}; S.aw = S.aw || {} }
 
   /* ---------- 功能開關 ---------- */
@@ -106,7 +106,8 @@
     log({ kind: "answer", ch: a.ch || "", id: a.id || "", ok: a.ok ? 1 : 0, src: a.src || "", sec: a.sec || 0 });
     let x = 0;
     if (a.ok) {
-      if (a.id && !S.aw[a.id]) { S.aw[a.id] = 1; x = gain(a.xp || 8, a.why || "答對") }
+      if (a.fresh) x = gain(a.xp || 8, a.why || "答對", { silent: a.silent, capped: a.capped });   // 隨機題：每次都是新題，不記入 aw
+      else if (a.id && !S.aw[a.id]) { S.aw[a.id] = 1; x = gain(a.xp || 8, a.why || "答對") }
       else if (S.day.rv < R.reviewCap) { const g = Math.min(R.reviewXp, R.reviewCap - S.day.rv); S.day.rv += g; x = gain(g, "溫故", { silent: true }) }
     }
     emit("answer", Object.assign({ gained: x }, a));
@@ -122,17 +123,39 @@
     s.src = C.saveUrl + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") + "&cb=" + nm;
     document.head.appendChild(s);
   }
-  let syncT = null, logQ = [], loadedFor = null;
+  let syncT = null, logQ = [], loadedFor = null, dirty = false, lastPush = 0;
+  const failed = [];                                                        // 沒送成功的紀錄批次；用同一個 bid 重送，後端不會重複記
   function log(ev) { if (!S.sid) return; ev.t = new Date().toISOString(); logQ.push(ev); if (logQ.length > 200) logQ.shift() }
-  function save(now) { store(); clearTimeout(syncT); syncT = setTimeout(push, now ? 50 : 4000) }
-  function push() {
-    if (!ONLINE || !S.sid || !H_ || loadedFor !== S.sid) return;
-    const L = lvOf(S.xp).lv, sum = emit("summary", {}).filter(Boolean).reduce((o, x) => Object.assign(o, x), {});
-    const body = Object.assign({ cohort: C.id, sid: S.sid, h: H_, role: isTeacher() ? "老師" : "學生", name: S.name, nick: S.nick, lv: L, title: titleOf(L), xp: S.xp, streak: S.streak, best: S.best, days: S.activeDays, data: JSON.stringify(S), logs: logQ.splice(0) }, sum);
-    fetch(C.saveUrl, { method: "POST", mode: "no-cors", keepalive: true, credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
-      .catch(() => { logQ = body.logs.concat(logQ); save() });
+  const GAP = 25000;                                                        // 全班同時練習時，同一人至少隔 25 秒才上傳一次（離開頁面時立即上傳）
+  function save(now) {
+    store(); dirty = true; if (syncT && !now) return; clearTimeout(syncT);
+    syncT = setTimeout(push, now ? 50 : Math.max(4000, GAP - (Date.now() - lastPush)));
   }
-  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") push() });
+  function push() {
+    clearTimeout(syncT); syncT = null;
+    if (!ONLINE || !S.sid || !H_ || loadedFor !== S.sid || !dirty) return;
+    const L = lvOf(S.xp).lv, sum = emit("summary", {}).filter(Boolean).reduce((o, x) => Object.assign(o, x), {});
+    const sid = S.sid, batch = failed.length ? failed.shift() : { sid, bid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), logs: logQ.splice(0) };
+    if (batch.sid !== sid) return push();                                  // 換人登入：丟掉前一位沒送出的批次，不混在一起
+    const body = JSON.stringify(Object.assign({ cohort: C.id, sid, h: H_, bid: batch.bid, role: isTeacher() ? "老師" : "學生", name: S.name, nick: S.nick, lv: L, title: titleOf(L), xp: S.xp, streak: S.streak, best: S.best, days: S.activeDays, data: JSON.stringify(S), logs: batch.logs }, sum));
+    dirty = false; lastPush = Date.now();
+    const retry = () => { if (S.sid !== sid) return; failed.push(batch); dirty = true; if (!syncT) syncT = setTimeout(push, GAP + Math.random() * 10000) };
+    fetch(C.saveUrl, { method: "POST", keepalive: new Blob([body]).size < 60000, credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body })   // keepalive 上限 64 KB
+      .then(r => r.json()).then(r => {
+        if (S.sid !== sid) return;
+        if (r.err === "auth") { authSet(sid, ""); H_ = ""; S = blank(); emit("logout", { reason: "密碼已變更，請重新登入" }) }
+        else if (r.err) retry();
+        else if (failed.length || logQ.length) save();
+      }).catch(retry);
+  }
+  /* 同一台裝置開了好幾個分頁（練習簿、教具、每日修煉）：以最新的本機存檔為準，避免舊分頁蓋掉新紀錄 */
+  function adopt() {
+    if (!S.sid || !H_) return; const l = readAll()[S.sid];
+    if (l && l.cohort === C.id && (l.at || 0) > (S.at || 0)) { S = Object.assign(blank(), l); emit("sync") }
+  }
+  addEventListener("storage", e => { if (e.key === KEY) adopt() });
+  addEventListener("pageshow", adopt);
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") push(); else adopt() });
 
   function merge(r) {                                                       // 手機、電腦兩邊都有紀錄時，取修為較高的一份，其他欄位取聯集／較大值
     if (!r || typeof r !== "object" || r.cohort !== C.id) return;

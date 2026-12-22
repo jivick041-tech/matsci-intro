@@ -44,3 +44,17 @@
 .lotcard.great{border-color:#e0a800;background:linear-gradient(#fff6d8,#fffaf0)}.lotcard.great .lotn{color:#c98a00}
 .lotcard.good .lotn{color:#2f8a57}.lotcard.flat .lotn{color:#5b6875}
 .lotcard.thunder{border-color:#6b5fb0;background:linear-gradient(#eeebfa,#fffaf0)}.lotcard.thunder .lotn{color:#4b3f8a}
+/* 隨機題（每日修煉、奇遇共用） */
+.gq{text-align:left}.gs{margin:0 0 8px;line-height:1.7}.gno{color:var(--accent,#b4531f);margin-right:6px}
+.gtag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:4px;padding:0 6px;margin-right:6px;background:#e1ecf2;color:#2f5d78}.gtag.re{background:#fbe5e3;color:#b3261e}
+.gopt{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:6px;cursor:pointer}.gopt:hover{background:rgba(47,93,120,.1)}.gopt input{margin-top:6px;flex:none}
+.grow{display:flex;gap:8px;align-items:center}.grow input{font:inherit;padding:8px 10px;border:1.5px solid var(--line,#d5dde2);border-radius:6px;width:11em;min-width:0;background:var(--paper,#fff);color:inherit}
+.gfmt{font-size:.8rem;color:var(--muted,#5b6875);margin-top:4px}.gh{font-size:.88rem;margin-top:8px;color:var(--muted,#5b6875)}.gh summary{cursor:pointer;color:var(--steel,#2f5d78);font-weight:600}
+.gres{margin-top:10px;padding:10px 12px;border-radius:6px;font-size:.92rem;white-space:pre-line;color:#18232b;overflow-wrap:anywhere}.gres.ok{background:#e1f2e7}.gres.bad{background:#fbe5e3}
+/* 奇遇視窗 */
+.encbox{--paper:#fff;--line:#d9d2c2;--muted:#5b6875;--steel:#2f5d78;background:#fffaf0;color:#1f2a36;border-radius:14px;padding:20px 22px;width:min(520px,100%);max-height:88vh;overflow:auto;border-top:6px solid #2f5d78;animation:msup .35s}
+.encbox.demon{border-color:#6b3fa0}.encbox.boon{border-color:#e0a800}.encbox.funny{border-color:#3f9b62}
+.ench{display:flex;gap:12px;align-items:center}.ench h3{margin:0;font-size:1.3rem}.ench small{color:#5b6875}.encic{font-size:2.6rem;line-height:1}
+.encst{margin:12px 0;padding-bottom:12px;border-bottom:1px dashed #d9d2c2}
+.encb{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:14px;flex-wrap:wrap}.encmsg{color:#b03a2e;font-size:.88rem;margin-right:auto}
+.encgain{font-weight:700;color:#8a5a00}.encitem{display:flex;gap:10px;align-items:center;border:1.5px solid #d5dde2;border-radius:10px;padding:8px 12px;background:#fff;color:#1f2a36}.encitem.gem{border-color:#c9a227;background:#fff6d8}.encitem span{font-size:1.8rem}.encitem small{display:block;color:#5b6875}

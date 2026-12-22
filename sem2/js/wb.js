@@ -275,6 +275,7 @@ function boot(){
 }
 UI.mountBar("#msbar");
 MS.on("login",()=>{const was=state;bindState();if(was!==state)render(cur)});
+MS.on("sync",()=>{bindState();if(CHAPTERS[cur])updScores(CHAPTERS[cur])});
 MS.on("logout",()=>{bindState();render(cur)});
 const resuming=UI.start();
 if(!window.SEM2_LOCKED)boot();

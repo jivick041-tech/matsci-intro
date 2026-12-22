@@ -16,6 +16,9 @@
 <script src="js/ui.js"></script>
 <script src="js/beast.js"></script>
 <script src="js/omen.js"></script>
+<script src="js/qgen.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/encounter.js"></script>
 <script src="js/wbfig.js"></script>
 <!-- 各章內容：照上課順序加在這裡 -->
 <script src="chapters/ch5.js"></script>
@@ -42,7 +45,7 @@
 </div>
 <script>
 /* 頁首的修煉場功能（和上學期的「每日修煉」按鈕同一種形式）；功能開放後自動變成可點的連結 */
-(function(){if(window.SEM2_LOCKED)return;const F=[["beast","🐣 角色與幼獸","beast.html"],["daily","📿 每日修煉","daily.html"],["omen","🎋 天機籤","omen.html"],["encounter","✨ 奇遇",""],["sect","🏯 宗門","sect.html"],["realm","🌋 宗門秘境","realm.html"]];
+(function(){if(window.SEM2_LOCKED)return;const F=[["beast","🐣 角色與幼獸","beast.html"],["daily","📿 每日修煉","daily.html"],["omen","🎋 天機籤","omen.html"],["encounter","✨ 奇遇","encounter.html"],["sect","🏯 宗門","sect.html"],["realm","🌋 宗門秘境","realm.html"]];
   const ready=window.SEM2_READY||{};
   document.getElementById("featrow").innerHTML=F.filter(([k])=>MS.C.features[k]).map(([k,n,h])=>ready[k]&&MS.isOpen(k)&&h?`<a href="${h}">${n} →</a>`:`<span class="soon">${n}<small>${MS.isOpen(k)?"製作中":"開學後開放"}</small></span>`).join("");})();
 </script>

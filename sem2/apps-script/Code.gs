@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc  只要求存取這一份試算表的權限 */
 /* ============================================================
    材料科學導論（下）修煉場：Google Sheet 後端
    用法（每一屆做一次）：
@@ -18,9 +19,9 @@
 const SH = {
   acct:   ["帳號", ["學號", "姓名", "密碼雜湊（勿改）", "建立時間", "最後登入", "備註"]],
   roster: ["名單", ["學號", "姓名", "備註"]],
-  stu:    ["學生", ["學號", "姓名", "暱稱", "境界", "等級", "修為", "連續天數", "最高連續", "累計練習天數", "角色", "靈獸", "宗門", "首次登入", "最後上線", "身分", "小考"]],
+  stu:    ["學生", ["學號", "姓名", "暱稱", "境界", "等級", "修為", "連續天數", "最高連續", "累計練習天數", "角色", "靈獸", "宗門", "首次登入", "最後上線", "身分", "小考", "每日修煉", "奇遇"]],
   log:    ["紀錄", ["時間", "學號", "類型", "章節", "題號", "答對", "來源", "秒數"]],
-  save:   ["存檔", ["學號", "屆別", "更新時間", "資料"]]
+  save:   ["存檔", ["學號", "屆別", "更新時間", "資料（自動分段，勿改）"]]
 };
 
 function setup() {
@@ -30,6 +31,9 @@ function setup() {
     if (!sh) sh = ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), 3).setNumberFormat("@");             // 學號一律當文字，避免開頭的 0 被吃掉
+    if (name === "紀錄") sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat("yyyy-mm-dd hh:mm:ss");
+    if (name === "存檔") sh.getRange(1, 3, sh.getMaxRows(), 1).setNumberFormat("yyyy-mm-dd hh:mm:ss");
   });
   const s1 = ss.getSheetByName("工作表1") || ss.getSheetByName("Sheet1");
   if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
@@ -69,10 +73,23 @@ function menuRename() {
   if (findRow(ac, to)) { ui.alert(to + " 已經有帳號了。請先確認哪一個才是本人，必要時手動刪掉其中一列再改。"); return }
   ["acct", "stu", "save"].forEach(k => { const sh = sheet(k), r = findRow(sh, from); if (r) sh.getRange(r, 1).setValue(to) });
   const sv = sheet("save"), r = findRow(sv, to);
-  if (r) { try { const d = JSON.parse(sv.getRange(r, 4).getValue()); d.sid = to; sv.getRange(r, 4).setValue(JSON.stringify(d)) } catch (e) { } }
+  if (r) { try { const d = JSON.parse(readSave(sv, r)); d.sid = to; writeSave(sv, r, JSON.stringify(d)) } catch (e) { } }
   ac.getRange(findRow(ac, to), 6).setValue("學號由 " + from + " 更正，" + new Date().toLocaleString());
   ui.alert("已把 " + from + " 改成 " + to + "。注意：學生的密碼和學號綁在一起，請再用「重設學生密碼」清掉 " + to + " 的密碼，讓學生用正確學號重新設定。");
 }
+
+/* ---------- 存檔分段：一格最多 5 萬字，整學期的紀錄會超過，所以拆成好幾格 ---------- */
+const CHUNK = 45000, MAXCH = 12;
+function readSave(sv, r) { return sv.getRange(r, 4, 1, Math.max(1, Math.min(MAXCH, sv.getLastColumn() - 3))).getValues()[0].map(x => String(x).replace(/^~/, "")).join("") }
+function writeSave(sv, r, txt) {
+  txt = String(txt || ""); if (txt.length > CHUNK * MAXCH) throw new Error("存檔太大");
+  if (sv.getMaxColumns() < 3 + MAXCH) sv.insertColumnsAfter(sv.getMaxColumns(), 3 + MAXCH - sv.getMaxColumns());
+  const a = []; for (let i = 0; i < MAXCH; i++) { const s = txt.slice(i * CHUNK, (i + 1) * CHUNK); a.push(s ? "~" + s : "") }   // 前面加 ~，避免片段被當成數字或公式
+  sv.getRange(r, 4, 1, MAXCH).setValues([a]);
+}
+/* 學生可自訂的文字（姓名、靈獸名…）以 = + - @ 開頭時加上 '，不讓試算表當公式執行 */
+const safe = (x, n) => { const s = String(x == null ? "" : x).slice(0, n || 120); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s };
+const num = x => Number(x) || 0;
 
 const sheet = k => SpreadsheetApp.getActive().getSheetByName(SH[k][0]);
 function findRow(sh, sid) {
@@ -115,14 +132,14 @@ function doGet(e) {
           if (r && ac.getRange(r, 3).getValue()) return out({ err: "這個學號剛剛被註冊了。如果這是你的學號，請告訴老師。" }, cb);
           const an = r ? String(ac.getRange(r, 2).getValue()).trim() : "";
           if (an && an !== name) return out({ err: "姓名和帳號上的不一樣，請找老師確認。" }, cb);
-          if (!r) { r = ac.getLastRow() + 1; ac.getRange(r, 1, 1, 4).setValues([[sid, name, "", new Date()]]) }
+          if (!r) { r = ac.getLastRow() + 1; ac.getRange(r, 1, 1, 4).setValues([[safe(sid, 20), safe(name, 30), "", new Date()]]) }
           ac.getRange(r, 3).setValue(seal(h));
           if (!ac.getRange(r, 2).getValue()) ac.getRange(r, 2).setValue(name);
         } finally { lock.releaseLock() }
       }
       ac.getRange(r, 5).setValue(new Date());
       const sv = sheet("save"), k = findRow(sv, sid);
-      return out({ ok: 1, name: String(ac.getRange(r, 2).getValue()), data: k ? sv.getRange(k, 4).getValue() : "" }, cb);
+      return out({ ok: 1, name: String(ac.getRange(r, 2).getValue()), data: k ? readSave(sv, k) : "" }, cb);
     }
     if (p.action === "ping") return out({ ok: 1, t: new Date().toISOString() }, cb);
     return out({ err: "unknown action" }, cb);
@@ -131,7 +148,8 @@ function doGet(e) {
 
 /* ---------- 寫入：存檔＋練習紀錄 ---------- */
 function doPost(e) {
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return out({ err: "busy" });                    // 前端收到錯誤會稍後重送
   try {
     const b = JSON.parse(e.postData.contents), sid = String(b.sid || "").trim().toUpperCase(), now = new Date();
     if (!sid) return out({ err: "no sid" });
@@ -139,16 +157,20 @@ function doPost(e) {
 
     const sv = sheet("save"); let r = findRow(sv, sid);
     if (!r) { r = sv.getLastRow() + 1; sv.getRange(r, 1).setValue(sid) }
-    sv.getRange(r, 2, 1, 3).setValues([[b.cohort || "", now, b.data || ""]]);
+    sv.getRange(r, 2, 1, 2).setValues([[safe(b.cohort), now]]); writeSave(sv, r, b.data);
 
     const st = sheet("stu"); let k = findRow(st, sid);
     const first = k ? st.getRange(k, 13).getValue() : now;
     if (!k) k = st.getLastRow() + 1;
-    st.getRange(k, 1, 1, 16).setValues([[sid, b.name || "", b.nick || "", b.title || "", b.lv || 1, b.xp || 0, b.streak || 0, b.best || 0, b.days || 0,
-      b.char || "", b.beast || "", b.sect || "", first, now, b.role || "學生", b.quiz || ""]]);
+    st.getRange(k, 1, 1, 18).setValues([[sid, safe(b.name, 30), safe(b.nick, 30), safe(b.title), num(b.lv) || 1, num(b.xp), num(b.streak), num(b.best), num(b.days),
+      safe(b.char), safe(b.beast), safe(b.sect), first, now, /^TEACHER/.test(sid) ? "老師" : "學生", safe(b.quiz), safe(b.daily), safe(b.enc)]]);
 
-    const logs = (b.logs || []).map(l => [l.t ? new Date(l.t) : now, sid, l.kind || "", l.ch || "", l.id || "", l.ok === undefined ? "" : l.ok, l.src || "", l.sec || ""]);
-    if (logs.length) { const lg = sheet("log"); lg.getRange(lg.getLastRow() + 1, 1, logs.length, 8).setValues(logs) }
+    const cache = CacheService.getScriptCache(), bid = /^\w{1,40}$/.test(b.bid || "") ? "b:" + b.bid : "";
+    if (!(bid && cache.get(bid))) {                                         // 同一批紀錄重送時不重複記
+      const logs = (b.logs || []).slice(0, 300).map(l => [l.t ? new Date(l.t) : now, sid, safe(l.kind), safe(l.ch), safe(l.id), l.ok === undefined ? "" : num(l.ok), safe(l.src || l.r || l.act || "", 300), num(l.sec) || ""]);
+      if (logs.length) { const lg = sheet("log"), at = lg.getLastRow() + 1; if (lg.getMaxRows() < at + logs.length) lg.insertRowsAfter(lg.getMaxRows(), Math.max(1000, logs.length)); lg.getRange(at, 1, logs.length, 8).setValues(logs) }
+      if (bid) cache.put(bid, "1", 21600);
+    }
     return out({ ok: 1 });
-  } finally { lock.releaseLock() }
+  } catch (err) { return out({ err: String(err) }) } finally { lock.releaseLock() }
 }

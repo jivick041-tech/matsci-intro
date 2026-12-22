@@ -86,7 +86,7 @@
   MS.on("active", e => { toast("✓ 今日修煉完成，連續 " + e.streak + " 天"); render() });
   MS.on("capReached", () => toast("🌙 今日修為已達上限，明天再來"));
   MS.on("act", () => setTimeout(render, 0));
-  MS.on("login", render);
+  MS.on("login", render); MS.on("sync", render);
   MS.on("logout", e => { render(); if (e && e.reason) toast(e.reason) });
 
   window.UI = {
