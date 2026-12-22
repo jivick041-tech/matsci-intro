@@ -231,12 +231,12 @@ function sockUI(got){const r=XS,c=r.cfg,m=r.me,M=s=>md(s),CH=(c.chs||[3,4,6,12])
    <div class="socks">${slots}</div>
    <div class="row">${m.canHang?`<button class="b" id="xh1" style="background:#fff;color:#4a1b10;border-color:#fff">掛上一隻${gl?"金襪子":"襪子"}</button>${m.canHang>1?`<button class="b ghost" id="xhall" style="color:#fff;border-color:#fff">全部掛上（${m.canHang} 隻）</button>`:""}`:m.tonight>=m.cap?`<span>今晚掛滿了，安心睡覺吧 😴</span>`:`<span>再寫 <b>${m.toNext}</b> 題就有一隻${gl?"金":""}襪子可以掛！</span>`}</div></div>`:r.phase==="after"?`<div class="note">聖誕襪活動結束了，謝謝參加，期末考加油！</div>`:""}
  ${m.waiting.length?`<div class="note">😴 有 <b>${m.waiting.length}</b> 隻襪子掛在壁爐上，聖誕老公公會在 ${[...new Set(m.waiting.map(fmtT))].join("、")} 早上 ${c.hour}:00 前來。到時候再回來拆！</div>`:""}
- <div class="card"><b>📈 襪子進度</b><div class="muted">活動期間寫了 <b>${m.answered}</b> 題（第 ${CH} 章）・每 ${c.per} 題得 1 隻襪子・已得 ${r.test?"（測試帳號不限）":m.earned+" 隻"}、已掛 ${m.hung} 隻</div>
+ <div class="card"><b>📈 襪子進度</b><div class="muted">活動期間寫了 <b>${m.answered}</b> 題（期末考範圍）・每 ${c.per} 題得 1 隻襪子・已得 ${r.test?"（測試帳號不限）":m.earned+" 隻"}、已掛 ${m.hung} 隻</div>
   ${r.phase==="on"||r.test?`<div class="xbar"><i style="width:${(c.per-m.toNext)/c.per*100}%"></i></div><div class="muted">下一隻還差 ${m.toNext} 題</div>`:""}
   ${m.pts?`<div style="margin-top:6px">🎓 聖誕襪期末加分：<b>+${m.pts}</b></div>`:""}</div>
  ${m.items.length?`<div class="card"><b>🧦 拆過的襪子</b><div class="gifts">${m.items.map(g=>`<div class="gift ${g.eff==="襪分"?"pt":""} ${g.gold?"gd":""}" style="opacity:1;transform:none;animation:none"><div class="gi">${esc(g.ic)}</div><div class="gn">${esc(g.name)}</div><div class="gd2">${M(g.night)} 晚上${g.gold?"的金襪子":""}</div></div>`).join("")}</div></div>`:""}
  <div class="card"><b>📜 聖誕襪規則</b><ul>
-  <li>${M(c.a)} 起，寫 <b>第 ${CH} 章</b> 的題目就會累積襪子：<b>每日衝刺、每日修煉、小考／闖關</b>都算，每 ${c.per} 題得 1 隻（空白不算）。</li>
+  <li>${M(c.a)} 起，寫 <b>期末考範圍</b> 的題目就會累積襪子：<b>每日衝刺、每日修煉、小考／闖關</b>都算，每 ${c.per} 題得 1 隻（空白不算）。<br>📖 期末考範圍：<b>第 3 章（米勒指標之後）、第 4 章、第 6 章、第 12 章（到陶瓷結構為止）</b>。</li>
   <li>${M(c.a)}～${M(c.g)} 每晚最多掛 ${c.night} 隻襪子；沒掛完的可以留到下一晚。</li>
   <li>⏰ <b>當天 23:59 前掛好</b>，聖誕老公公當晚才會來。白天就可以先掛；過了午夜才掛的，算下一晚的襪子。</li>
   <li>🌟 ${M(c.g)} 平安夜的前 ${c.gold} 隻是 <b>金襪子</b>，裡面一定是老師菜菜撈撈的「祝福」。</li>
