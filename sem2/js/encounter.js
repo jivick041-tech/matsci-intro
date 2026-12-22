@@ -14,6 +14,15 @@
     boon: { n: "天降機緣", ic: "🌠", v: ["一顆流星落在腳邊，還冒著煙。", "你在石縫裡踢到一個發光的小玉瓶。", "路過的仙鶴掉下一個包裹，收件人居然寫著你的名字。"] },
     funny: { n: "怪事一樁", ic: "🤪", v: ["宗門廚房爆炸了，長老說是「非穩態擴散」，飯菜香味已經飄到三座山外。", "你對著一塊石頭打坐一小時，後來發現那是師兄。", "一隻碳原子跑來問路：「請問間隙位置怎麼走？」你指了路，它塞給你一樣東西。", "煉丹爐今天罷工，理由是「活化能不足」。", "你不小心把書包放進滲碳爐，現在它表面特別硬。"] }
   };
+  /* 還沒遇過時只給一句線索，遇過才顯示名字；都不說明規則 */
+  const LORE = {
+    hermit: ["山裡好像有人，一直在看你練功。", "他說下次會出難一點的。不知道是不是說真的。"],
+    demon: ["你答錯的那一題，似乎沒有真的離開。", "它記得你每一次猶豫。"],
+    boon: ["昨晚的星星，好像少了一顆。", "撿到的東西，最好別問是誰掉的。"],
+    funny: ["有人在門縫塞了張紙條：「別問，收下就對了。」", "宗門至今沒有人能解釋這件事。"]
+  };
+  /* 不是考驗的奇遇，打開之前看不出是好運還是怪事 */
+  const VEIL = ["草叢裡有東西在發光。要不要碰碰看？", "你的影子忽然停下來，指了指右邊的石縫。", "四周安靜得不太對勁，腳邊多了一個布包。", "遠處傳來一聲悶響，接著有什麼東西滾到你面前。", "有人拍了拍你的肩膀。回頭，沒有人，但地上多了一個盒子。"];
   /* 奇物：gem = 珍寶（隱士、心魔答對才有機會），junk = 廢寶（怪事送的）。純收藏，不影響成績 */
   const ITEMS = {
     g1: ["💎", "無差排單晶", "完美到不真實，連空位都找不到幾個。", 1], g2: ["🔥", "不滅爐心", "D₀ 再小的系統，放在它旁邊都動得起來。", 1], g3: ["🗡️", "滲碳玄鐵劍", "外硬內韌，表面 0.9 wt% C。", 1], g4: ["📜", "誤差函數真經", "表 5.1 完整版，據說背得出來的人都飛升了。", 1],
@@ -52,7 +61,7 @@
 
   /* ---------- 結算 ---------- */
   function give(k) { const m = M(); m.items[k] = (m.items[k] || 0) + 1 }
-  function done(txt, ok) { const m = M(); m.hist.push({ d: MS.today(), t: m.pend.type, r: txt, ok: ok ? 1 : 0 }); if (m.hist.length > 60) m.hist.shift(); m.total++; m.pend = null; MS.save(true) }
+  function done(txt, ok) { const m = M(); m.hist.push({ d: MS.today(), t: m.pend.type, r: txt, ok: ok ? 1 : 0 }); if (m.hist.length > 60) m.hist.shift(); m.total++; (m.seen = m.seen || {})[m.pend.type] = 1; m.pend = null; MS.save(true) }
   function resolve(val) {
     const m = M(), p = m.pend; if (!p) return null; const type = p.type;
     if (p.ref) {
@@ -79,9 +88,9 @@
     const m = M(), p = m.pend; if (!p || !on() || document.querySelector(".ov")) return false;
     const T = TYPES[p.type], q = p.ref && QG.make(p.ref); if (p.ref && !q) { m.pend = null; MS.save(); return false }
     const ov = document.createElement("div"); ov.className = "ov encov";
-    ov.innerHTML = `<div class="encbox ${p.type}" role="dialog" aria-modal="true" aria-label="奇遇：${T.n}"><div class="ench"><span class="encic">${T.ic}</span><div><small>奇遇</small><h3>${T.n}</h3></div></div>
-      <p class="encst">${esc(T.v[p.i % T.v.length])}</p>${q ? QG.html(q, "enc") : ""}<div class="encr" aria-live="polite"></div>
-      <div class="encb"><span class="encmsg"></span><button class="btn ghost" data-e="later">稍後再說</button><button class="btn" data-e="go">${q ? "作答" : p.type === "boon" ? "打開看看" : "收下"}</button></div></div>`;
+    ov.innerHTML = `<div class="encbox ${q ? p.type : ""}" role="dialog" aria-modal="true" aria-label="奇遇"><div class="ench"><span class="encic">${q ? T.ic : "❔"}</span><div><small>奇遇</small><h3>${q ? T.n : "……？"}</h3></div></div>
+      <p class="encst">${esc(q ? T.v[p.i % T.v.length] : VEIL[(p.i + m.total) % VEIL.length])}</p>${q ? QG.html(q, "enc") : ""}<div class="encr" aria-live="polite"></div>
+      <div class="encb"><span class="encmsg"></span><button class="btn ghost" data-e="later">稍後再說</button><button class="btn" data-e="go">${q ? "作答" : "碰碰看"}</button></div></div>`;
     document.body.appendChild(ov); const $ = s => ov.querySelector(s); let over = false;
     const close = () => { ov.remove(); if (window.UI) UI.render() };
     $("[data-e=later]").onclick = close;
@@ -89,7 +98,7 @@
       if (over) return close();
       let v; if (q) { v = QG.read(q, "enc"); if (v === null) { $(".encmsg").textContent = "請先作答"; return } if (q.t !== "mc" && isNaN(v)) { $(".encmsg").textContent = "看不懂這個數字，請再檢查"; return } }
       if (M().pend !== p) return close();                                  // 已在另一個分頁處理過
-      over = true; $(".encmsg").textContent = ""; if (q) QG.mark(q, "enc", v);
+      over = true; $(".encmsg").textContent = ""; if (q) QG.mark(q, "enc", v); else { $(".encic").textContent = T.ic; $("h3").textContent = T.n; $(".encst").textContent = T.v[p.i % T.v.length]; $(".encbox").classList.add(p.type) }
       const r = resolve(v); $(".encr").innerHTML = `${r.say ? `<p>${esc(r.say)}</p>` : ""}<p class="encgain">${esc(r.txt)}</p>${r.item ? itemHTML(r.item) : ""}`;
       $("[data-e=later]").remove(); $("[data-e=go]").textContent = "繼續修煉"; $("[data-e=go]").focus(); $(".encr").scrollIntoView({ block: "nearest" });
     };
@@ -101,12 +110,12 @@
 
   MS.on("merge", ({ base, other }) => {
     const a = (base.mod || {}).encounter, b = (other.mod || {}).encounter; if (!a || !b || a === b) return;
-    const items = Object.assign({}, a.items); Object.entries(b.items || {}).forEach(([k, v]) => { items[k] = Math.max(items[k] || 0, v) });
-    if ((b.d || "") > (a.d || "") || (b.total || 0) > (a.total || 0)) Object.assign(a, b); a.items = items;
+    const items = Object.assign({}, a.items), seen = a.seen || {}; Object.entries(b.items || {}).forEach(([k, v]) => { items[k] = Math.max(items[k] || 0, v) });
+    if ((b.d || "") > (a.d || "") || (b.total || 0) > (a.total || 0)) Object.assign(a, b); a.items = items; a.seen = Object.assign({}, b.seen, seen);
   });
   MS.on("badge", () => on() && M().pend ? `<a href="encounter.html" class="bdg lot great" data-enc="1">✨ 奇遇等你</a>` : "");
   document.addEventListener("click", e => { if (e.target.closest("[data-enc]") && popup()) e.preventDefault() });
   MS.on("summary", () => { if (!MS.state.sid) return null; const m = M(); return { enc: m.total ? `${m.total} 次・奇物 ${Object.keys(m.items).length}/${Object.keys(ITEMS).length}` : "" } });
   window.SEM2_READY = Object.assign(window.SEM2_READY || {}, { encounter: true });
-  window.ENC = { TYPES, ITEMS, M, on, trigger, popup, resolve, itemHTML, cfg: O };
+  window.ENC = { TYPES, ITEMS, LORE, M, on, trigger, popup, resolve, itemHTML, cfg: O };
 })();
