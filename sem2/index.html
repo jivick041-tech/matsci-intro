@@ -7,21 +7,23 @@
 <style>.featrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.featrow a,.featrow span{display:inline-block;padding:6px 14px;border-radius:999px;border:1.5px solid var(--steel);color:var(--steel);text-decoration:none;font-weight:700;font-size:.92rem}.featrow .soon{border-style:dashed;color:var(--muted);border-color:var(--line);font-weight:600}.featrow .soon small{font-weight:400;margin-left:4px}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="css/wb.css?v=202612260238">
-<link rel="stylesheet" href="css/msbar.css?v=202612260238">
-<script src="cohorts/active.js?v=202612260238"></script>
-<script src="js/boot.js?v=202612260238"></script>
-<script src="js/core.js?v=202612260238"></script>
-<script src="js/gate.js?v=202612260238"></script>
-<script src="js/ui.js?v=202612260238"></script>
-<script src="js/beast.js?v=202612260238"></script>
-<script src="js/omen.js?v=202612260238"></script>
-<script src="js/qgen.js?v=202612260238"></script>
-<script src="js/daily.js?v=202612260238"></script>
-<script src="js/encounter.js?v=202612260238"></script>
-<script src="js/wbfig.js?v=202612260238"></script>
+<link rel="stylesheet" href="css/wb.css?v=202612260300">
+<link rel="stylesheet" href="css/msbar.css?v=202612260300">
+<script src="cohorts/active.js?v=202612260300"></script>
+<script src="js/boot.js?v=202612260300"></script>
+<script src="js/core.js?v=202612260300"></script>
+<script src="js/gate.js?v=202612260300"></script>
+<script src="js/ui.js?v=202612260300"></script>
+<script src="js/beast.js?v=202612260300"></script>
+<script src="js/omen.js?v=202612260300"></script>
+<script src="js/qgen.js?v=202612260300"></script>
+<script src="js/daily.js?v=202612260300"></script>
+<script src="js/encounter.js?v=202612260300"></script>
+<script src="js/wbfig.js?v=202612260300"></script>
+<script src="js/pd.js?v=202612260300"></script>
 <!-- 各章內容：照上課順序加在這裡 -->
-<script src="chapters/ch5.js?v=202612260238"></script>
+<script src="chapters/ch5.js?v=202612260300"></script>
+<script src="chapters/ch9.js?v=202612260300"></script>
 </head>
 <body>
 <div class="wrap">
@@ -49,6 +51,6 @@
   const ready=window.SEM2_READY||{};
   document.getElementById("featrow").innerHTML=F.filter(([k])=>MS.C.features[k]).map(([k,n,h])=>ready[k]&&MS.isOpen(k)&&h?`<a href="${h}">${n} →</a>`:`<span class="soon">${n}<small>${MS.isOpen(k)?"製作中":"開學後開放"}</small></span>`).join("");})();
 </script>
-<script src="js/wb.js?v=202612260238"></script>
+<script src="js/wb.js?v=202612260300"></script>
 </body>
 </html>

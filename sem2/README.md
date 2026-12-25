@@ -25,6 +25,9 @@ sem2/                 下學期修煉場
   js/daily.js         每日修煉模組
   js/encounter.js     奇遇模組（答題後隨機觸發）
   chapters/ch5-gen.js 第 5 章隨機題型；新章節照這個格式寫 chN-gen.js，並在屆別設定的章節加 gen:true
+  js/pd.js            相圖引擎（Cu–Ni、Pb–Sn、Cu–Ag、Mg–Pb、Fe–Fe₃C）：圖解、附圖、教具共用
+  phase.html          第 9 章互動教具（拖動合金、連結線、槓桿、慢慢冷卻）
+  chapters/ch9.js     第 9 章內容；ch9-gen.js 為隨機題型
   js/core.js          核心引擎：存檔、每日結算、修為、有練習判定、雲端同步、事件匯流排
   apps-script/Code.gs Google Sheet 後端（每屆一份 Sheet）
 ```

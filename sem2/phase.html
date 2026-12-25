@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>相圖互動教具｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css?v=202612260300">
+<link rel="stylesheet" href="css/msbar.css?v=202612260300">
+<script src="cohorts/active.js?v=202612260300"></script>
+<script src="js/boot.js?v=202612260300"></script>
+<script src="js/core.js?v=202612260300"></script>
+<script src="js/gate.js?v=202612260300"></script>
+<script src="js/ui.js?v=202612260300"></script>
+<script src="js/beast.js?v=202612260300"></script>
+<script src="js/omen.js?v=202612260300"></script>
+<script src="js/qgen.js?v=202612260300"></script>
+<script src="js/daily.js?v=202612260300"></script>
+<script src="js/encounter.js?v=202612260300"></script>
+<script src="js/pd.js?v=202612260300"></script>
+<style>
+.tw{max-width:980px;margin:0 auto;padding:32px 20px 72px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}.tabs button{font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid var(--steel);background:transparent;color:var(--steel);cursor:pointer}.tabs button[aria-pressed=true]{background:var(--steel);color:var(--paper)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;align-items:start}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);padding:12px}
+#pd svg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;color:var(--ink);user-select:none;-webkit-user-select:none}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:.92rem;margin-top:10px}.ctl input{width:100%}.ctl b{font-family:var(--f-mono);min-width:5.5em;text-align:right}
+.big{font-size:1.25rem;font-weight:900;margin:0 0 6px}.ph{margin:8px 0;padding-left:10px;border-left:4px solid var(--steel)}.ph.b{border-color:var(--accent)}
+.lv{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:10px 0 4px;font-size:.78rem;color:#fff;font-weight:700}.lv i{font-style:normal;display:grid;place-items:center;overflow:hidden;white-space:nowrap}.lv i:first-child{background:var(--steel)}.lv i:last-child{background:var(--accent)}
+.eq{font-family:var(--f-mono);font-size:.84rem;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}.note{font-size:.86rem;color:var(--muted)}
+#mi svg{display:block;width:min(210px,70%);height:auto;margin:6px auto;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./#ch9" style="color:var(--steel);font-weight:700;text-decoration:none">← 回第 9 章 相圖</a>
+  <div class="eyebrow" style="margin-top:14px">Chapter 9 · 互動教具</div><h2>相圖：動手點點看</h2>
+  <p class="lead">在圖上按住拖動，右邊會告訴你有哪些相、各相成分與比例。按「慢慢冷卻」，看組織怎麼變。</p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid"><div class="panel"><div id="pd"></div>
+    <div class="ctl"><label for="rc">成分</label><input type="range" id="rc"><b id="vc"></b><label for="rt">溫度</label><input type="range" id="rt"><b id="vt"></b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="cool">▶ 慢慢冷卻</button><button class="btn ghost" id="hot">回到高溫</button><button class="btn ghost" id="zoom" hidden>放大鋼的區域</button></div></div>
+   <div class="panel"><div id="info" aria-live="polite"></div><div id="mi"></div></div></div>
+  <p class="note" style="margin-top:12px">曲線依課本第 10 版的相圖繪製，讀值與課本圖對齊；教學用，邊界可能有 1～2 wt% 或 5～10°C 的誤差。組織圖是示意圖，假設極慢冷卻。</p>
+</div>
+<script>
+(function(){
+  "use strict";if(window.SEM2_LOCKED)return;
+  const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),KS=["cuni","pbsn","cuag","mgpb","fec"],DEF={cuni:[35,1250],pbsn:[40,220],cuag:[30,850],mgpb:[60,500],fec:[.4,780]};
+  let k=KS.includes(Q.get("s"))?Q.get("s"):"cuni",C=DEF[k][0],T=DEF[k][1],D=null,zoom=k==="fec"&&!!Q.get("c"),tm=null,last=0;
+  if(Q.get("c")&&!isNaN(+Q.get("c")))C=Math.min(PD.SYS[k].c[1],Math.max(PD.SYS[k].c[0],+Q.get("c")));
+  const use=()=>{if(Date.now()-last>20000&&MS.state.sid){last=Date.now();MS.act(1,"tool")}};
+  const cf=v=>k==="fec"?(v<.1?v.toFixed(3):v.toFixed(2)):v.toFixed(1);
+  const opt=()=>zoom?{w:640,h:420,c:[0,2.2],t:[500,1200],ct:.2,tt:100}:{w:640,h:420};
+  function micro(st){                                             // 顯微組織示意圖
+    const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77),cx=100,cy=100,ph=st.ph,m=PD.micro(k,C,T);let b="",cap="";
+    const pos=[];for(let i=0;i<400&&pos.length<34;i++){const a=R()*6.283,r=88*Math.sqrt(R()),x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);if(pos.every(p=>(p[0]-x)**2+(p[1]-y)**2>520))pos.push([x,y])}
+    const blobs=(f,cl)=>{const n=Math.min(pos.length,Math.max(f>0?3:0,Math.round(10+16*f))),r=Math.min(26,Math.sqrt(f*96*96/n)*1.04);return f<=0?"":pos.slice(0,n).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" class="${cl} st" style="stroke-width:.7"/>`).join("")};
+    const lam=`<rect x="0" y="0" width="200" height="200" class="fss"/>`+Array.from({length:40},(_,i)=>`<path d="M0 ${i*6-20}q50 ${i%2?8:-8} 100 0t100 0" stroke="currentColor" stroke-width="1.6" fill="none" opacity=".6"/>`).join("");
+    const net=`<path d="M0 70L60 55L85 5M60 55L80 110L20 160M80 110L130 105L200 65M130 105L120 200M60 55L125 48L130 105M125 48L165 0M130 105L175 140L200 135M20 160L0 150M20 160L40 200" class="lna" style="stroke-width:CWpx;stroke-linejoin:round"/>`;
+    const grains=c=>`<rect width="200" height="200" class="${c}"/>`+net.replace('class="lna"','class="ln"').replace("CWpx","1.2");
+    if(m){b=lam;if(m.net)b+=m.Wp>.002?net.replace("CWpx",(2+m.Wp*45).toFixed(1)):"";else b+=blobs(m.Wp,m.pri.includes("α")?"fp":"fas");cap=m.Wp<.005?`全部是${m.mat}`:`${m.pri} ${(m.Wp*100).toFixed(0)}%　＋　${m.mat} ${((1-m.Wp)*100).toFixed(0)}%`}
+    else if(ph.length===1){b=ph[0].p==="L"?`<rect width="200" height="200" class="fss"/>`:grains("fp");cap=ph[0].p==="L"?"全部是液體":`單相 ${ph[0].p} 晶粒`}
+    else{const li=ph.findIndex(p=>p.p==="L"),s=li>=0?ph[1-li]:(ph[0].W>ph[1].W?ph[1]:ph[0]);if(li>=0){b=`<rect width="200" height="200" class="fss"/>`+blobs(s.W,"fas");cap=`${s.p} 顆粒浮在液體中`}else{b=grains("fp")+blobs(s.W*.9,"fas").replace(/r="([\d.]+)"/g,(_,r)=>`r="${Math.min(+r,15)}"`);cap=`${ph[0].W>ph[1].W?ph[0].p:ph[1].p} 為主，其中有 ${s.p}`}}
+    $("#mi").innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="顯微組織示意圖"><defs><clipPath id="mc"><circle cx="100" cy="100" r="96"/></clipPath></defs><g clip-path="url(#mc)">${b}</g><circle cx="100" cy="100" r="96" fill="none" class="ln"/></svg><div class="note" style="text-align:center">${cap}</div>`;
+  }
+  function info(){
+    const s=PD.SYS[k],st=PD.state(k,C,T),u=s.x,m=PD.micro(k,C,T);let h=`<p class="big">${st.ph.map(p=>p.p).join(" ＋ ")||"—"}</p>`;
+    if(st.ph.length===1)h+=`<div class="ph">單相區：相的成分就是合金成分 <b>${cf(C)}</b> ${u}</div>`;
+    else if(st.tie){const [a,b]=st.ph,[p,q]=st.tie;h+=`<div class="ph"><b>${a.p}</b>：成分 ${cf(a.C)} ${u}</div><div class="ph b"><b>${b.p}</b>：成分 ${cf(b.C)} ${u}</div><div class="lv"><i style="width:${a.W*100}%">${a.W>.14?a.p+" "+a.W.toFixed(2):""}</i><i style="width:${b.W*100}%">${b.W>.14?b.p+" "+b.W.toFixed(2):""}</i></div>
+      <div class="eq">W(${a.p}) = (${cf(q)} − ${cf(C)})/(${cf(q)} − ${cf(p)}) = <b>${a.W.toFixed(3)}</b><br>W(${b.p}) = (${cf(C)} − ${cf(p)})/(${cf(q)} − ${cf(p)}) = <b>${b.W.toFixed(3)}</b></div>`}
+    if(m&&m.Wp>.005)h+=`<div class="note" style="margin-top:8px">顯微組成：${m.pri} ${m.Wp.toFixed(2)}、${m.mat} ${(1-m.Wp).toFixed(2)}</div>`;
+    $("#info").innerHTML=h;micro(st);
+  }
+  function draw(){
+    const s=PD.SYS[k],o=opt();D=PD.draw(k,Object.assign({alloy:C,T},o));$("#pd").innerHTML=`<svg viewBox="0 0 ${D.W} ${D.H}" role="img" aria-label="${s.n} 相圖，可拖動">${D.body}</svg>`;
+    const c=o.c||s.c,t=o.t||s.t,rc=$("#rc"),rt=$("#rt");rc.min=c[0];rc.max=c[1];rc.step=k==="fec"?.01:.5;rc.value=C;rt.min=t[0];rt.max=t[1];rt.step=1;rt.value=T;$("#vc").textContent=cf(C)+" "+s.x.replace("wt% ","% ");$("#vt").textContent=Math.round(T)+"°C";$("#zoom").hidden=k!=="fec";$("#zoom").textContent=zoom?"看整張相圖":"放大鋼的區域";
+    document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));info();
+  }
+  const stop=()=>{clearInterval(tm);tm=null;$("#cool").textContent="▶ 慢慢冷卻"};
+  $("#tabs").innerHTML=KS.map(x=>`<button data-k="${x}">${PD.SYS[x].n}<small style="font-weight:400">　${PD.SYS[x].note}</small></button>`).join("");
+  $("#tabs").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;stop();k=b.dataset.k;zoom=false;[C,T]=DEF[k];draw();use()};
+  const mv=e=>{const r=$("#pd svg").getBoundingClientRect(),o=opt(),s=PD.SYS[k],[c,t]=D.inv((e.clientX-r.left)/r.width*D.W,(e.clientY-r.top)/r.height*D.H),cl=(v,a)=>Math.min(a[1],Math.max(a[0],v));C=cl(c,o.c||s.c);T=cl(t,o.t||s.t);C=k==="fec"?Math.round(C*100)/100:Math.round(C*2)/2;T=Math.round(T);draw()};
+  let drag=false;$("#pd").addEventListener("pointerdown",e=>{drag=true;stop();$("#pd").setPointerCapture(e.pointerId);mv(e);use();e.preventDefault()});$("#pd").addEventListener("pointermove",e=>{if(drag)mv(e)});["pointerup","pointercancel"].forEach(n=>$("#pd").addEventListener(n,()=>{drag=false}));
+  $("#rc").oninput=e=>{stop();C=+e.target.value;draw();use()};$("#rt").oninput=e=>{stop();T=+e.target.value;draw();use()};
+  $("#hot").onclick=()=>{stop();const o=opt();T=(o.t||PD.SYS[k].t)[1];draw()};
+  $("#zoom").onclick=()=>{stop();zoom=!zoom;if(zoom){C=Math.min(C,2.2);T=Math.min(1200,Math.max(500,T))}draw()};
+  $("#cool").onclick=()=>{if(tm)return stop();const t=opt().t||PD.SYS[k].t,st=(t[1]-t[0])/220;if(T<=t[0]+st)T=t[1];$("#cool").textContent="⏸ 暫停";use();tm=setInterval(()=>{T-=st;if(T<=t[0]){T=t[0];stop()}draw()},60)};
+  UI.mountBar("#msbar");UI.start();draw();
+})();
+</script>
+</body>
+</html>

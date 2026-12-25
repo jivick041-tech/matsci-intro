@@ -56,7 +56,7 @@
   }
   const raw = (q, k) => q.t === "mc" ? read(q, k) : document.getElementById("gi-" + k).value;
   function fill(q, k, v) { if (v == null || v === "") return; if (q.t === "mc") { const c = document.querySelector(`input[name="gr-${k}"][value="${v}"]`); if (c) c.checked = true } else document.getElementById("gi-" + k).value = v }
-  const grade = (q, v) => v != null && (q.t === "mc" ? v === q.a : Math.abs(v - q.a) <= Math.abs(q.a) * (q.tol || 3) / 100);
+  const grade = (q, v) => v != null && (q.t === "mc" ? v === q.a : Math.abs(v - q.a) <= Math.max(Math.abs(q.a) * (q.tol || 3) / 100, q.abs || 0) + 1e-12);
   const ansText = q => q.t === "mc" ? `(${"ABCD"[q.a]}) ${q.o[q.a]}` : fmt(q.a, 3) + (q.u ? " " + q.u : "");
   function mark(q, k, v) {
     const ok = grade(q, v), box = document.getElementById("gq-" + k);

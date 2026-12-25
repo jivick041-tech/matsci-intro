@@ -23,7 +23,7 @@ window.COHORT = {
      gen:true = 有隨機題檔 chapters/chN-gen.js（每日修煉、奇遇會出這一章）。 */
   chapters: [
     { ch: 5,  name: "擴散", en: "Diffusion",                                   open: "", gen: true },
-    { ch: 9,  name: "相圖", en: "Phase Diagrams",                               open: null },
+    { ch: 9,  name: "相圖", en: "Phase Diagrams",                               open: null, gen: true },
     { ch: 10, name: "相變態", en: "Phase Transformations: Development of Microstructure and Alteration of Mechanical Properties",                      open: null },
     { ch: 7,  name: "差排與強化機制", en: "Dislocations and Strengthening Mechanisms", open: null },
     { ch: 11, name: "金屬合金的應用與加工", en: "Applications and Processing of Metal Alloys",     open: null }

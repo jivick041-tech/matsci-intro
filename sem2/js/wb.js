@@ -265,7 +265,10 @@ window.GAME={stars(n,f,t){if(!t)return"";const s=n<t?(n>0?1:0):(f>=Math.ceil(t*2
 
 /* ================= 啟動 ================= */
 const CHAPTERS=[],LOCKED=[];
-(MS.C.chapters||[]).forEach(c=>{const d=(window.WB_CHAPTERS||{})[c.ch];if(d&&MS.chapterOpen(c))CHAPTERS.push(d);else LOCKED.push(Object.assign({sym:d&&d.sym},c))});
+/* 老師登入後可看未開放的章節，所以登入、登出時要重新整理清單；回傳清單是否有變 */
+function listChapters(){const was=CHAPTERS.map(c=>c.num).join(),keep=CHAPTERS[cur];CHAPTERS.length=LOCKED.length=0;(MS.C.chapters||[]).forEach(c=>{const d=(window.WB_CHAPTERS||{})[c.ch];if(d&&MS.chapterOpen(c))CHAPTERS.push(d);else LOCKED.push(Object.assign({sym:d&&d.sym},c))});
+  const m=location.hash.match(/^#ch(\d+)$/),i=CHAPTERS.findIndex(c=>m&&c.num===+m[1]);if(was!==CHAPTERS.map(c=>c.num).join())cur=i>=0?i:Math.max(0,CHAPTERS.indexOf(keep));return was!==CHAPTERS.map(c=>c.num).join()}
+listChapters();
 function boot(){
   bindState();
   if(!CHAPTERS.length){$("main").innerHTML=`<p class="lead">目前還沒有開放的章節。<a href="../">← 上學期練習簿</a></p>`;return}
@@ -274,9 +277,9 @@ function boot(){
   if(!MS.state.sid&&!resuming)setTimeout(showLogin,300);
 }
 UI.mountBar("#msbar");
-MS.on("login",()=>{const was=state;bindState();if(was!==state)render(cur)});
+MS.on("login",()=>{const was=state,ch=listChapters();bindState();if(ch||was!==state)render(cur)});
 MS.on("sync",()=>{bindState();if(CHAPTERS[cur])updScores(CHAPTERS[cur])});
-MS.on("logout",()=>{bindState();render(cur)});
+MS.on("logout",()=>{listChapters();bindState();render(cur)});
 const resuming=UI.start();
 if(!window.SEM2_LOCKED)boot();
 

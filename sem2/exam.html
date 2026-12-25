@@ -6,18 +6,18 @@
 <title>小考與情境闖關｜材料科學與工程導論（下）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="css/wb.css?v=202612260238">
-<link rel="stylesheet" href="css/msbar.css?v=202612260238">
-<script src="cohorts/active.js?v=202612260238"></script>
-<script src="js/boot.js?v=202612260238"></script>
-<script src="js/core.js?v=202612260238"></script>
-<script src="js/gate.js?v=202612260238"></script>
-<script src="js/ui.js?v=202612260238"></script>
-<script src="js/beast.js?v=202612260238"></script>
-<script src="js/omen.js?v=202612260238"></script>
-<script src="js/qgen.js?v=202612260238"></script>
-<script src="js/daily.js?v=202612260238"></script>
-<script src="js/encounter.js?v=202612260238"></script>
+<link rel="stylesheet" href="css/wb.css?v=202612260300">
+<link rel="stylesheet" href="css/msbar.css?v=202612260300">
+<script src="cohorts/active.js?v=202612260300"></script>
+<script src="js/boot.js?v=202612260300"></script>
+<script src="js/core.js?v=202612260300"></script>
+<script src="js/gate.js?v=202612260300"></script>
+<script src="js/ui.js?v=202612260300"></script>
+<script src="js/beast.js?v=202612260300"></script>
+<script src="js/omen.js?v=202612260300"></script>
+<script src="js/qgen.js?v=202612260300"></script>
+<script src="js/daily.js?v=202612260300"></script>
+<script src="js/encounter.js?v=202612260300"></script>
 <style>
 .tw{max-width:860px;margin:0 auto;padding:32px 20px 90px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
@@ -122,9 +122,9 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1.5px
         sent=true;$("#sub").disabled=true;$("#msg").textContent="……";const x=await send({act:"submit",id:r.id,part:si,ans:c.a,refl:p.boss?$("#rf").value:""});
         if(x.err){if(x.dup){ls.del(did);return quest(it,role)}sent=false;$("#sub").disabled=false;$("#msg").innerHTML=`<span class="err">${esc(x.err)}</span>`;return}
         ls.del(did);MS.act(4,"quest");show(p.qs,x.res);const ok=x.res.filter(y=>y.ok).length,n=x.res.length;let say;
-        if(p.boss){const hp=Math.round(100*(1-ok/n));$("#hp").style.width=hp+"%";say=hp===0?"老祖愣了一下，笑了。「原來……還是要有高有低，才好看。」他散成千萬個原子，往四面八方去了。":hp<=50?"老祖退了三步，身影淡了一半。「有意思。下次再來，老夫等你。」":"老祖連手都沒抬。「還太淡了。回去練濃一點再來。」"}
+        if(p.boss){const hp=Math.round(100*(1-ok/n));$("#hp").style.width=hp+"%";say=x.say||""}
         else say=ok===n?"門後的路自己亮了起來。":ok?"門開了一半，你側著身子擠了過去。":"門沒開。但牆壁看你可憐，讓了一條縫。";
-        $("#ft").outerHTML=`<div class="card" id="rs"><p style="margin-top:0">${say}</p><div class="note">答對 ${ok} / ${n}</div><div class="row"><button class="btn" id="nx">${x.finished?"看看地上留下了什麼":"往前走"}</button></div></div>`;$("#rs").scrollIntoView({block:"center",behavior:"smooth"});
+        $("#ft").outerHTML=`<div class="card" id="rs"><p style="margin-top:0">${esc(say)}</p><div class="note">答對 ${ok} / ${n}</div><div class="row"><button class="btn" id="nx">${x.finished?"看看地上留下了什麼":"往前走"}</button></div></div>`;$("#rs").scrollIntoView({block:"center",behavior:"smooth"});
         $("#nx").onclick=()=>x.finished?loot(x):stage(x.stage,x.part)}};
     const loot=x=>{view="loot";const t=x.treasure;let ex="";
       if(BEAST.has()&&BEAST.M().el===role&&x.first){BEAST.M().bond=(BEAST.M().bond||0)+3;MS.save();ex=`<p>${esc(BEAST.M().name)} 在門口等你，高興得轉了三圈。親密度 +3</p>`}
