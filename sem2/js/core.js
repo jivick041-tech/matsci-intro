@@ -148,6 +148,13 @@
         else if (failed.length || logQ.length) save();
       }).catch(retry);
   }
+  /* 小考、闖關：伺服器出題與批改。回傳 Promise，結果一定是物件（失敗時有 err） */
+  function api(o) {
+    if (!ONLINE) return Promise.resolve({ err: "小考需要連上雲端" }); if (!S.sid || !H_) return Promise.resolve({ err: "請先登入" });
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+    return fetch(C.saveUrl, { method: "POST", credentials: "omit", signal: ctl.signal, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ op: "quiz", sid: S.sid, h: H_ }, o)) })
+      .then(r => r.json()).then(r => r.err === "auth" ? { err: "密碼已變更，請重新登入" } : r).catch(() => ({ err: "連線失敗，請檢查網路後再試", net: 1 })).finally(() => clearTimeout(t));
+  }
   /* 同一台裝置開了好幾個分頁（練習簿、教具、每日修煉）：以最新的本機存檔為準，避免舊分頁蓋掉新紀錄 */
   function adopt() {
     if (!S.sid || !H_) return; const l = readAll()[S.sid];
@@ -226,7 +233,7 @@
     lvOf, titleOf, MAXLV, isOpen, chapterOpen, isTeacher,
     setDayOffset(n) { try { n ? localStorage.setItem("ms2-dayoff", n) : localStorage.removeItem("ms2-dayoff") } catch (e) { } }, get dayOffset() { return dayOff() },
     resetMe() { const sid = S.sid, name = S.name; const all = readAll(); delete all[sid]; try { localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } const keepH = H_; S = blank(); S.sid = sid; S.name = name; H_ = keepH; ensureDay(); store(); save(true); emit("login", S) },
-    gain, lose, act, answer, log, save, store, login, logout, resume, ensureDay,
+    gain, lose, act, answer, log, api, save, store, login, logout, resume, ensureDay,
     mod(name, init) { S.mod[name] = S.mod[name] || (init ? init() : {}); return S.mod[name] },
     online: ONLINE
   };

@@ -55,7 +55,7 @@ function checkPw(sid, h) {                                                // 存
 /* ---------- 老師用的選單 ---------- */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("修煉場管理")
-    .addItem("重設學生密碼", "menuReset").addItem("更改學號", "menuRename").addToUi();
+    .addItem("重設學生密碼", "menuReset").addItem("更改學號", "menuRename").addItem("重新計算小考成績", "menuRegrade").addToUi();
 }
 function ask(t) { const ui = SpreadsheetApp.getUi(), r = ui.prompt(t, ui.ButtonSet.OK_CANCEL); return r.getSelectedButton() === ui.Button.OK ? r.getResponseText().trim().toUpperCase() : "" }
 function menuReset() {
@@ -72,6 +72,7 @@ function menuRename() {
   if (!findRow(ac, from)) { ui.alert("帳號表裡找不到 " + from); return }
   if (findRow(ac, to)) { ui.alert(to + " 已經有帳號了。請先確認哪一個才是本人，必要時手動刪掉其中一列再改。"); return }
   ["acct", "stu", "save"].forEach(k => { const sh = sheet(k), r = findRow(sh, from); if (r) sh.getRange(r, 1).setValue(to) });
+  ["qlog", "grade"].forEach(k => { const sh = SH[k] && sheet(k), n = sh ? sh.getLastRow() : 0, c = k === "qlog" ? 2 : 1; for (let i = 2; i <= n; i++) if (String(sh.getRange(i, c).getValue()).toUpperCase() === from) sh.getRange(i, c).setValue(to) });
   const sv = sheet("save"), r = findRow(sv, to);
   if (r) { try { const d = JSON.parse(readSave(sv, r)); d.sid = to; writeSave(sv, r, JSON.stringify(d)) } catch (e) { } }
   ac.getRange(findRow(ac, to), 6).setValue("學號由 " + from + " 更正，" + new Date().toLocaleString());
@@ -148,6 +149,7 @@ function doGet(e) {
 
 /* ---------- 寫入：存檔＋練習紀錄 ---------- */
 function doPost(e) {
+  try { const q = JSON.parse(e.postData.contents); if (q.op === "quiz") return out(typeof quizApi === "function" ? quizApi(q) : { err: "小考功能尚未安裝" }) } catch (err) { return out({ err: String(err) }) }
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return out({ err: "busy" });                    // 前端收到錯誤會稍後重送
   try {
@@ -160,10 +162,10 @@ function doPost(e) {
     sv.getRange(r, 2, 1, 2).setValues([[safe(b.cohort), now]]); writeSave(sv, r, b.data);
 
     const st = sheet("stu"); let k = findRow(st, sid);
-    const first = k ? st.getRange(k, 13).getValue() : now;
+    const first = k ? st.getRange(k, 13).getValue() : now, quiz = k ? st.getRange(k, 16).getValue() : "";   // 小考欄由伺服器寫，不接受前端送來的值
     if (!k) k = st.getLastRow() + 1;
     st.getRange(k, 1, 1, 18).setValues([[sid, safe(b.name, 30), safe(b.nick, 30), safe(b.title), num(b.lv) || 1, num(b.xp), num(b.streak), num(b.best), num(b.days),
-      safe(b.char), safe(b.beast), safe(b.sect), first, now, /^TEACHER/.test(sid) ? "老師" : "學生", safe(b.quiz), safe(b.daily), safe(b.enc)]]);
+      safe(b.char), safe(b.beast), safe(b.sect), first, now, /^TEACHER/.test(sid) ? "老師" : "學生", quiz, safe(b.daily), safe(b.enc)]]);
 
     const cache = CacheService.getScriptCache(), bid = /^\w{1,40}$/.test(b.bid || "") ? "b:" + b.bid : "";
     if (!(bid && cache.get(bid))) {                                         // 同一批紀錄重送時不重複記

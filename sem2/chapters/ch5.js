@@ -208,7 +208,7 @@ const CH5 = {
  ],
  practice: [],
  moreRange: "5.1–5.D3",
- exam: false
+ exam: true
 };
 
 /* ---------- 實力加強：第 10 版第 5 章習題（全收）＋舊版第 7 章延伸練習 ---------- */

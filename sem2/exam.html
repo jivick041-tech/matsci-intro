@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小考與情境闖關｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css?v=202612260238">
+<link rel="stylesheet" href="css/msbar.css?v=202612260238">
+<script src="cohorts/active.js?v=202612260238"></script>
+<script src="js/boot.js?v=202612260238"></script>
+<script src="js/core.js?v=202612260238"></script>
+<script src="js/gate.js?v=202612260238"></script>
+<script src="js/ui.js?v=202612260238"></script>
+<script src="js/beast.js?v=202612260238"></script>
+<script src="js/omen.js?v=202612260238"></script>
+<script src="js/qgen.js?v=202612260238"></script>
+<script src="js/daily.js?v=202612260238"></script>
+<script src="js/encounter.js?v=202612260238"></script>
+<style>
+.tw{max-width:860px;margin:0 auto;padding:32px 20px 90px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+@media(max-width:560px){.it{grid-template-columns:1fr}}
+.note{font-size:.88rem;color:var(--muted)}.err{color:#b03a2e;font-weight:600}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.qs .gq{padding:14px 0;border-bottom:1px solid var(--line)}
+.timer{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;gap:10px;background:#1f2a36;color:#fff;border-radius:0 0 12px 12px;padding:10px 16px;font-weight:700}.timer.low{background:#b03a2e}
+.score{font-size:2.2rem;font-weight:900;color:var(--accent)}
+.tier,.encitem .tier{display:inline-block;padding:1px 12px;border-radius:999px;font-weight:700;color:#fff;font-size:.82rem;line-height:1.7}.t0{background:linear-gradient(90deg,#b8860b,#e0b84a)}.t1{background:#7b1fa2}.t2{background:#2f5d78}.t3{background:#6b7a84}
+.gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.gate{font:inherit;color:inherit;text-align:left;background:var(--paper);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:14px;padding:14px;cursor:pointer}.gate:hover:not(:disabled){border-color:var(--c)}.gate:disabled{opacity:.5;cursor:not-allowed}
+.gate h4{margin:0 0 4px}.gate .say{color:var(--muted);font-size:.9rem}.gate .tr{margin-top:8px;font-size:.88rem}
+.scene{background:linear-gradient(160deg,#1e2a38,#3a2f4f);color:#f3ead2;border-radius:16px;padding:22px;margin:16px 0;line-height:1.9}.scene h3{margin:0 0 8px;color:#f0c96a}.scene.boss{background:linear-gradient(160deg,#2b1a1a,#4a4a4a)}
+.path{display:flex;gap:8px;align-items:center;margin:14px 0;font-weight:700}.path i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal}.path i.d{background:#2f8a57;border-color:#2f8a57;color:#fff}.path i.c{border-color:var(--accent);color:var(--accent)}
+.hp{height:12px;background:#0003;border-radius:9px;overflow:hidden;margin-top:12px}.hp b{display:block;height:100%;background:#d9482b;transition:width 1.2s}
+.loot{text-align:center}.loot .big{font-size:4.6rem;line-height:1.2;animation:pop .6s}@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:inherit}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./" id="back" style="color:var(--steel);font-weight:700;text-decoration:none">← 回練習簿</a>
+  <div class="eyebrow" style="margin-top:14px" id="eb"></div><h2>📝 小考與情境闖關</h2>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <div id="app"></div>
+</div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s),app=$("#app"),esc=UI.esc,CH=+(new URLSearchParams(location.search).get("ch")||5),BR=BEAST.ROLES,TN=["傳說","史詩","稀有","普通"];
+  const cc=MS.C.chapters.find(c=>c.ch===CH);$("#eb").textContent="Chapter "+CH+(cc?"　"+cc.name:"");$("#back").href="./#ch"+CH;
+  const ls={k:id=>"ms2-qz-"+id,get(id){try{return JSON.parse(localStorage.getItem(this.k(id))||"{}")}catch(e){return{}}},set(id,v){try{localStorage.setItem(this.k(id),JSON.stringify(v))}catch(e){}},del(id){try{localStorage.removeItem(this.k(id))}catch(e){}}};
+  const tier=t=>`<span class="tier t${TN.indexOf(t)}">${t}</span>`,sectOf=k=>BR[k]?BR[k].sect+"・"+BR[k].cls:k;
+  let busy=false,tick=null,data=null,view="";
+  const wait=t=>{app.innerHTML=`<p class="note" style="margin-top:20px">${t}</p>`};
+  const fail=(e,f)=>{app.innerHTML=`<p class="err" style="margin-top:20px">${esc(e)}</p><button class="btn" id="rt">返回</button>`;$("#rt").onclick=f||list};
+
+  async function list(){
+    clearInterval(tick);view="list";
+    if(!MS.state.sid){app.innerHTML=`<p style="margin-top:20px">請先登入。</p><button class="btn" data-ui="login">登入</button>`;return}
+    wait("載入中…");const r=await MS.api({act:"list",ch:CH});if(view!=="list")return;if(r.err)return fail(r.err);data=r;
+    const quiz=r.items.filter(i=>i.type==="小考"),quest=r.items.filter(i=>i.type==="闖關");
+    if(!r.items.length){app.innerHTML=`<p class="note" style="margin-top:20px">這一章還沒有小考。</p>`;return}
+    app.innerHTML=`<h3 style="margin-top:24px">小考</h3>${quiz.map(i=>{const left=i.tries-i.used;return `<div class="card it"><div><b>${esc(i.name)}</b><div class="note">${i.n} 題・${i.min?"限時 "+i.min+" 分":"不限時"}・已作答 ${i.used}${i.tries>=99?"":" / "+i.tries} 次${i.best!==null?`・最高 <b>${i.best}</b> 分`:""}</div>${i.open?"":'<div class="err">尚未開放</div>'}</div><button class="btn" data-q="${i.code}" ${!i.open||(!i.cur&&left<=0)?"disabled":""}>${i.cur?"繼續作答":left<=0?"次數已用完":i.used?"再考一次":"開始"}</button></div>`}).join("")}
+      <p class="note">題目隨機抽，每次數字都不同，成績取最高分。開始後計時，時間到自動交卷；超過時間沒交卷不計分，也算用掉一次。</p>
+      ${quest.map(i=>{const got=i.roles.filter(x=>x.treasure).length;return `<h3 style="margin-top:28px">情境闖關</h3><div class="card it"><div><b>${esc(i.name)}</b><div class="note">五個宗門，五條路。寶物 ${got} / ${i.roles.length}</div>${i.open?"":'<div class="err">尚未開放</div>'}</div><button class="btn" data-s="${i.code}" ${i.open?"":"disabled"}>${i.roles.some(x=>x.cur)?"繼續闖關":"啟程"}</button></div>
+        ${got?`<div class="gates">${i.roles.filter(x=>x.treasure).map(x=>`<div class="encitem ${x.treasure.tier==="傳說"?"gem":""}"><span>${x.treasure.ic}</span><div><b>${esc(x.treasure.name)}</b> ${tier(x.treasure.tier)}<small>${esc(x.treasure.desc)}</small></div></div>`).join("")}</div>`:""}`}).join("")}`;
+    app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ask(r.items.find(x=>x.code===b.dataset.q)));
+    app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>gates(r.items.find(x=>x.code===b.dataset.s)));
+  }
+
+  /* ---------- 作答共用 ---------- */
+  const collect=(qs)=>{const a={},raw={};let bad=-1,blank=0;qs.forEach((q,i)=>{const v=QG.read(q,q.k);raw[q.k]=QG.raw(q,q.k);if(v===null)blank++;else if(isNaN(v)){if(bad<0)bad=i}else a[q.k]=v});return{a,raw,bad,blank}};
+  const bind=(id,qs)=>{const d=ls.get(id);qs.forEach(q=>QG.fill(q,q.k,d[q.k]));const f=()=>ls.set(id,collect(qs).raw);$("#qs").addEventListener("input",f);$("#qs").addEventListener("change",f)};
+  const show=(qs,res)=>res.forEach(x=>{const el=document.getElementById("gq-"+x.k);if(!el)return;el.querySelectorAll("input").forEach(i=>i.disabled=true);el.querySelector(".gout").innerHTML=`<div class="gres ${x.ok?"ok":"bad"}"><b>${x.ok?"✓ 答對":"✗ 答錯"}　正確答案：${esc(x.ans)}</b>${x.sol?"\n"+esc(x.sol):""}</div>`});
+  const qh=(q,i)=>QG.html(Object.assign({z:""},q),q.k,(i+1)+".").replace('<span class="gtag"></span>',"");
+  async function send(o){let r=null;for(let t=0;t<3;t++){r=await MS.api(o);if(!r.net)break}return r}
+
+  /* ---------- 小考 ---------- */
+  function ask(it){
+    if(it.cur)return quiz(it);view="ask";
+    app.innerHTML=`<div class="card" style="margin-top:24px"><h3 style="margin-top:0">${esc(it.name)}</h3><p>${it.n} 題，${it.min?`限時 <b>${it.min} 分鐘</b>，按下開始就計時`:"不限時"}。${it.tries>=99?"":`這是第 ${it.used+1} 次，共 ${it.tries} 次。`}</p><p class="note">先準備好計算機和紙筆。關掉頁面時間還是會繼續走，回來可以接著寫。</p><div class="row"><button class="btn" id="go">開始作答</button><button class="btn ghost" id="no">先不要</button></div></div>`;
+    $("#go").onclick=()=>quiz(it);$("#no").onclick=list;
+  }
+  async function quiz(it){
+    if(busy)return;busy=true;view="quiz";wait("出題中…");const r=await send({act:"start",code:it.code});busy=false;if(r.err)return fail(r.err);
+    const qs=r.parts[0].qs,off=r.now-Date.now();
+    app.innerHTML=`${r.deadline?`<div class="timer" id="tm"><span>第 ${r.n} 次作答</span><span id="tl"></span></div>`:""}<div class="card qs" id="qs">${qs.map(qh).join("")}</div><div class="row" id="ft"><button class="btn" id="sub">交卷</button><span class="note" id="msg">答案會暫存在這台裝置。</span></div>`;
+    scrollTo(0,0);bind(r.id,qs);let sent=false,sure=false;$("#qs").addEventListener("input",()=>{sure=false});
+    const go=async auto=>{
+      if(sent)return;const c=collect(qs);
+      if(!auto){if(c.bad>=0){$("#msg").innerHTML=`<span class="err">第 ${c.bad+1} 題的數字看不懂，請再檢查。</span>`;return}
+        if(!sure){sure=true;$("#msg").innerHTML=`<span class="err">${c.blank?`還有 ${c.blank} 題沒作答。`:""}交卷後不能修改，再按一次「交卷」確認。</span>`;return}}
+      sent=true;$("#sub").disabled=true;$("#msg").textContent="批改中…";const x=await send({act:"submit",id:r.id,ans:c.a});
+      if(x.err&&!x.dup){sent=false;$("#sub").disabled=false;$("#msg").innerHTML=`<span class="err">${esc(x.err)}。答案還在，請再按一次交卷。</span>`;sure=true;if(auto)clearInterval(tick);return}
+      clearInterval(tick);ls.del(r.id);if(x.dup)return fail("這份已經交卷了，成績請看列表。");MS.act(MS.C.rules.activeActs,"quiz");show(qs,x.res);if($("#tm"))$("#tm").remove();
+      $("#ft").outerHTML=`<div class="card" id="rs"><span class="score">${x.score}</span> 分　${x.late?'<span class="err">超過時間太久，這次不計分</span>':`目前最高 <b>${x.best}</b> 分`}<div class="note">答對 ${x.res.filter(y=>y.ok).length} / ${x.res.length} 題，詳解在每題下方。</div><div class="row"><button class="btn" id="bk">回列表</button></div></div>`;$("#bk").onclick=list;$("#rs").scrollIntoView({block:"center"})};
+    $("#sub").onclick=()=>go(false);
+    if(r.deadline){const f=()=>{const s=Math.round((r.deadline-Date.now()-off)/1000);if(s<=0){$("#tl").textContent="時間到，自動交卷";go(true);return}$("#tl").textContent=`剩餘 ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;$("#tm").classList.toggle("low",s<=120)};clearInterval(tick);tick=setInterval(f,1000);f()}
+  }
+
+  /* ---------- 闖關 ---------- */
+  function gates(it){
+    view="gates";const my=BEAST.has()?BEAST.M().el:"";
+    app.innerHTML=`<h3 style="margin-top:24px">${esc(it.name)}</h3><p class="note">選一扇門。門後面是什麼，沒有人願意先說。${it.tries>=99?"":`每扇門可以進去 ${it.tries} 次，留下最好的那件寶物。`}</p><div class="gates">${it.roles.map(x=>{const b=BR[x.key]||{color:"#888",el:""},left=it.tries-x.used;return `<button class="gate" data-r="${x.key}" style="--c:${b.color}" ${!x.cur&&left<=0?"disabled":""}><h4>${b.el}　${esc(sectOf(x.key))}${my===x.key?" ⭐":""}</h4><b>${esc(x.route)}</b><div class="say">「${esc(x.line)}」</div><div class="tr">${x.cur?"🔥 還在裡面，點此繼續":x.treasure?x.treasure.ic+" "+tier(x.treasure.tier)+" "+esc(x.treasure.name):"❔"}</div></button>`}).join("")}</div>${my?'<p class="note">⭐ 是你的本門。你的靈獸在門口走來走去。</p>':""}<div class="row"><button class="btn ghost" id="bk">返回</button></div>`;
+    $("#bk").onclick=list;app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>quest(it,b.dataset.r));
+  }
+  async function quest(it,role){
+    if(busy)return;busy=true;view="quest";wait("門慢慢打開了…");const r=await send({act:"start",code:it.code,role});busy=false;if(r.err)return fail(r.err);
+    const b=BR[role]||{color:"#888"};
+    const stage=(si,p)=>{
+      app.innerHTML=`<div class="path">${[0,1,2,3].map(i=>`<i class="${i<si?"d":i===si?"c":""}">${i<si?"✓":i===3?(i===si?"👁":"？"):i+1}</i>`).join("—")}<span class="note">${esc(sectOf(role))}・${esc(r.route)}</span></div>
+        <div class="scene ${p.boss?"boss":""}"><h3>${esc(p.title)}</h3>${esc(p.story)}${p.boss?`<div class="hp"><b id="hp" style="width:100%"></b></div>`:""}</div>
+        <div class="card qs" id="qs">${p.qs.map(qh).join("")}</div>
+        ${p.boss?`<div class="card"><b>戰後想一想</b>（不計分，會傳給老師）<p class="note">這一章學到的東西，生活中哪裡看得到？舉一個例子。</p><textarea id="rf" rows="3" maxlength="500"></textarea></div>`:""}
+        <div class="row" id="ft"><button class="btn" id="sub">${p.boss?"⚔️ 出手":"過關"}</button><span class="note" id="msg">不限時。送出後立刻揭曉，不能重答。</span></div>`;
+      scrollTo(0,0);const did=r.id+"-"+si;bind(did,p.qs);let sent=false,sure=false;$("#qs").addEventListener("input",()=>{sure=false});
+      $("#sub").onclick=async()=>{
+        if(sent)return;const c=collect(p.qs);if(c.bad>=0){$("#msg").innerHTML=`<span class="err">第 ${c.bad+1} 題的數字看不懂，請再檢查。</span>`;return}
+        if(!sure){sure=true;$("#msg").innerHTML=`<span class="err">${c.blank?`還有 ${c.blank} 題沒作答。`:""}再按一次確認送出。</span>`;return}
+        sent=true;$("#sub").disabled=true;$("#msg").textContent="……";const x=await send({act:"submit",id:r.id,part:si,ans:c.a,refl:p.boss?$("#rf").value:""});
+        if(x.err){if(x.dup){ls.del(did);return quest(it,role)}sent=false;$("#sub").disabled=false;$("#msg").innerHTML=`<span class="err">${esc(x.err)}</span>`;return}
+        ls.del(did);MS.act(4,"quest");show(p.qs,x.res);const ok=x.res.filter(y=>y.ok).length,n=x.res.length;let say;
+        if(p.boss){const hp=Math.round(100*(1-ok/n));$("#hp").style.width=hp+"%";say=hp===0?"老祖愣了一下，笑了。「原來……還是要有高有低，才好看。」他散成千萬個原子，往四面八方去了。":hp<=50?"老祖退了三步，身影淡了一半。「有意思。下次再來，老夫等你。」":"老祖連手都沒抬。「還太淡了。回去練濃一點再來。」"}
+        else say=ok===n?"門後的路自己亮了起來。":ok?"門開了一半，你側著身子擠了過去。":"門沒開。但牆壁看你可憐，讓了一條縫。";
+        $("#ft").outerHTML=`<div class="card" id="rs"><p style="margin-top:0">${say}</p><div class="note">答對 ${ok} / ${n}</div><div class="row"><button class="btn" id="nx">${x.finished?"看看地上留下了什麼":"往前走"}</button></div></div>`;$("#rs").scrollIntoView({block:"center",behavior:"smooth"});
+        $("#nx").onclick=()=>x.finished?loot(x):stage(x.stage,x.part)}};
+    const loot=x=>{view="loot";const t=x.treasure;let ex="";
+      if(BEAST.has()&&BEAST.M().el===role&&x.first){BEAST.M().bond=(BEAST.M().bond||0)+3;MS.save();ex=`<p>${esc(BEAST.M().name)} 在門口等你，高興得轉了三圈。親密度 +3</p>`}
+      app.innerHTML=`<div class="card loot"><div class="big">${t.ic}</div>${tier(t.tier)}<h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><div class="score">${x.score} 分</div><p class="note">寶物加分 ${t.bonus}　·　收藏 ${x.collected} / 5${x.best>x.score?"　·　這條路你最好的紀錄是 "+x.best+" 分":""}</p>${ex}<div class="row" style="justify-content:center"><button class="btn" id="bk">離開</button></div></div>`;scrollTo(0,0);$("#bk").onclick=list};
+    stage(r.stage,r.part);
+  }
+  UI.mountBar("#msbar");MS.on("login",list);MS.on("logout",list);
+  if(!UI.start())list();
+})();
+</script>
+</body>
+</html>
