@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>相變態互動教具｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css?v=202612262314">
+<link rel="stylesheet" href="css/msbar.css?v=202612262314">
+<script src="cohorts/active.js?v=202612262314"></script>
+<script src="js/boot.js?v=202612262314"></script>
+<script src="js/core.js?v=202612262314"></script>
+<script src="js/gate.js?v=202612262314"></script>
+<script src="js/ui.js?v=202612262314"></script>
+<script src="js/beast.js?v=202612262314"></script>
+<script src="js/omen.js?v=202612262314"></script>
+<script src="js/qgen.js?v=202612262314"></script>
+<script src="js/daily.js?v=202612262314"></script>
+<script src="js/encounter.js?v=202612262314"></script>
+<script src="js/ttt.js?v=202612262314"></script>
+<style>
+.tw{max-width:980px;margin:0 auto;padding:32px 20px 72px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}.tabs button{font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid var(--steel);background:transparent;color:var(--steel);cursor:pointer}.tabs button[aria-pressed=true]{background:var(--steel);color:var(--paper)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;align-items:start}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);padding:12px}
+#pd svg{display:block;width:100%;height:auto;color:var(--ink);user-select:none;-webkit-user-select:none}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:.92rem;margin-top:10px}.ctl input{width:100%}.ctl b{font-family:var(--f-mono);min-width:5.5em;text-align:right}
+.big{font-size:1.25rem;font-weight:900;margin:0 0 6px}.ph{margin:8px 0;padding-left:10px;border-left:4px solid var(--steel)}.ph.b{border-color:var(--accent)}
+.lv{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:10px 0 4px;font-size:.78rem;color:#fff;font-weight:700}.lv i{font-style:normal;display:grid;place-items:center;overflow:hidden;white-space:nowrap}.lv i:first-child{background:var(--steel)}.lv i:last-child{background:var(--accent)}
+.eq{font-family:var(--f-mono);font-size:.84rem;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}.note{font-size:.86rem;color:var(--muted)}
+#mi svg{display:block;width:min(210px,70%);height:auto;margin:6px auto;color:var(--ink)}
+.stp{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:.92rem;border-top:1px solid var(--line);padding:9px 0}.stp input{width:100%}.stp b{font-family:var(--f-mono);min-width:5.5em;text-align:right}.stp h5{grid-column:1/-1;margin:0;display:flex;justify-content:space-between;align-items:center;font-size:.92rem}.stp h5 button{font:inherit;font-weight:400;font-size:.85rem;border:0;background:none;color:var(--accent);cursor:pointer;padding:4px}
+.mix{display:flex;height:24px;border-radius:6px;overflow:hidden;margin:10px 0}.mix i{height:100%}.res{list-style:none;padding:0;margin:0 0 8px}.res li{display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:700}.res i{width:14px;height:14px;border-radius:3px;flex:none}.res b{margin-left:auto;font-family:var(--f-mono)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.pre button{font:inherit;font-size:.85rem;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./#ch10" style="color:var(--steel);font-weight:700;text-decoration:none">← 回第 10 章 相變態</a>
+  <div class="eyebrow" style="margin-top:14px">Chapter 10 · 互動教具</div><h2>相變態：你來當熱處理師傅</h2>
+  <p class="lead" id="ld"></p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid"><div class="panel"><div id="pd"></div><div id="ct"></div></div>
+   <div class="panel"><div id="info" aria-live="polite"></div><div id="mi"></div></div></div>
+  <p class="note" id="nt" style="margin-top:12px"></p>
+</div>
+<script>
+(function(){
+  "use strict";if(window.SEM2_LOCKED)return;
+  const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),TB=[["nuc","核生成"],["avr","Avrami 曲線"],["iso","恆溫熱處理"],["cct","連續冷卻"]];
+  let k=TB.some(t=>t[0]===Q.get("s"))?Q.get("s"):"iso",last=0;
+  const use=()=>{if(Date.now()-last>20000&&MS.state.sid){last=Date.now();MS.act(1,"tool")}};
+  const COL={"粗波來鐵":"#4f86a6","細波來鐵":"#2f5d78","變韌鐵":"#5b8f5a","麻田散鐵":"#c0622b"},fm=QG.fmt,pc=w=>(w*100).toFixed(0)+"%";
+  const LD={nuc:"把過冷度往右拉，看臨界半徑和能障怎麼縮小。",avr:"調整 n 與 t₀.₅，看 S 形曲線怎麼變。",iso:"設計每一段的溫度和時間，最後急冷到室溫。看看你會得到什麼鋼。",cct:"拉動冷卻速率，看冷卻曲線有沒有避開鼻部。"};
+  const NT={nuc:"以鎳為例：T_m = 1728 K、ΔH_f = −2.53 × 10⁹ J/m³、γ = 0.255 J/m²（習題 10.2）。",avr:"Avrami 方程式 y = 1 − exp(−ktⁿ)。t₀.₅ 固定時 k = 0.693/t₀.₅ⁿ。",iso:"共析鋼（0.76 wt% C），曲線依課本第 10 版的恆溫轉變圖。每一段重新計時，只計算剩下的沃斯田鐵（和課本習題的作法相同）；百分比為讀圖等級的估計。已生成的麻田散鐵若再加熱，實際上還會被回火，這裡不計。",cct:"共析鋼，臨界冷卻速率 140 與 35°C/s 依課本第 10 版。兩者之間的比例、硬度與延性是估計值。"};
+  function result(R){const [h,d]=TTT.prop(R),S=R.slice().sort((a,b)=>b.w-a.w);
+    $("#mi").innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="${S[0].n} 顯微組織示意圖"><defs><clipPath id="mc"><circle cx="100" cy="100" r="96"/></clipPath></defs><g clip-path="url(#mc)">${TTT.micro(S[0].n)}</g><circle cx="100" cy="100" r="96" class="ln"/></svg><div class="note" style="text-align:center">${S.length>1?"占最多的組織：":""}${S[0].n}（示意）</div>`;
+    return `<ul class="res">${R.map(r=>`<li><i style="background:${COL[r.n]}"></i>${r.n}<b>${pc(r.w)}</b></li>`).join("")}</ul><div class="mix">${R.map(r=>`<i style="width:${r.w*100}%;background:${COL[r.n]}"></i>`).join("")}</div><div class="eq">硬度約 <b>${Math.round(h/5)*5} HB</b>　延性約 <b>${Math.round(d)} %RA</b><br>抗拉強度約 ${Math.round(h*3.45/10)*10} MPa</div>`}
+
+  /* ---------- 恆溫 ---------- */
+  let S=[[600,.6],[450,1]];                                       // [溫度, log 時間]
+  const PRE=[["粗波來鐵",[[675,4]]],["細波來鐵",[[575,1.5]]],["變韌鐵",[[350,3]]],["麻田散鐵",[]],["習題 10.10(b)",[[600,.6],[450,1]]],["M 50% 停留",[[165,2]]]];
+  const tm=l=>{const t=10**l;return t<60?fm(t,2)+" s":t<3600?fm(t/60,2)+" min":fm(t/3600,2)+" h"};
+  function isoPath(){let P=[[-1,760]],l=-1,cur=0;S.forEach(([T,g],i)=>{const st=i?Math.max(l+.03,-.9):-.85;P.push([st,T]);cur=10**st+10**g;l=Math.min(4.9,Math.log10(cur));P.push([l,T])});P.push([Math.min(5,l+(S.length?.06:.35)),25]);return P}
+  function iso(ctl){
+    $("#pd").innerHTML=TTT.fig("eut",{w:640,h:430,paths:[{p:isoPath()}]});
+    if(ctl){$("#ct").innerHTML=`<div class="pre">${PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join("")}</div>`+S.map((s,i)=>`<div class="stp"><h5>第 ${i+1} 段<button data-x="${i}">移除</button></h5><label for="T${i}">溫度</label><input type="range" id="T${i}" data-i="${i}" data-j="0" min="100" max="720" step="5" value="${s[0]}"><b></b><label for="t${i}">時間</label><input type="range" id="t${i}" data-i="${i}" data-j="1" min="-0.5" max="4.8" step="0.02" value="${s[1]}"><b></b></div>`).join("")+`<div style="margin-top:8px"><button class="btn ghost" id="ad" ${S.length>=3?"disabled":""}>＋ 加一段</button>　<span class="note">最後自動急冷到室溫</span></div>`;
+      $("#ct").querySelectorAll("input").forEach(e=>e.oninput=()=>{S[+e.dataset.i][+e.dataset.j]=+e.value;iso();use()});
+      $("#ct").querySelectorAll("[data-x]").forEach(e=>e.onclick=()=>{S.splice(+e.dataset.x,1);iso(1);use()});$("#ct").querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{S=PRE[+e.dataset.p][1].map(a=>a.slice());iso(1);use()});$("#ad").onclick=()=>{S.push([400,2]);iso(1);use()}}
+    $("#ct").querySelectorAll(".stp input").forEach(e=>e.nextElementSibling.textContent=e.dataset.j==="0"?S[+e.dataset.i][0]+"°C":tm(S[+e.dataset.i][1]));
+    const r=TTT.run("eut",S.map(([T,l])=>[T,10**l]));$("#info").innerHTML=`<p class="big">最終組織</p>`+result(r.R)+`<div style="margin-top:10px">${r.log.map((g,i)=>`<div class="ph"><b>第 ${i+1} 段・${g[0]}°C</b><br>${g[2]}</div>`).join("")}<div class="ph b"><b>急冷到室溫</b><br>${S.length&&r.R.every(x=>x.n!=="麻田散鐵")?"沒有沃斯田鐵了，不再變化":"剩下的沃斯田鐵變成麻田散鐵"}</div></div>`;
+  }
+  /* ---------- 連續冷卻 ---------- */
+  let cr=1.7;
+  function cct(ctl){const r=10**cr;$("#pd").innerHTML=TTT.fig("cct",{w:640,h:430,paths:[{p:TTT.path(r,727)}]});
+    if(ctl){$("#ct").innerHTML=`<div class="ctl"><label for="cr">冷卻速率</label><input type="range" id="cr" min="-1" max="3" step="0.02" value="${cr}"><b id="cv"></b></div><div class="pre">${[["爐冷 0.1",-1],["空冷 5",.7],["油淬 50",1.7],["水淬 200",2.3]].map(p=>`<button data-r="${p[1]}">${p[0]}°C/s</button>`).join("")}</div><p class="note">按鈕的冷卻方式只是大概的量級，實際速率和零件大小有關。</p>`;$("#cr").oninput=e=>{cr=+e.target.value;cct();use()};$("#ct").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{cr=+b.dataset.r;$("#cr").value=cr;cct();use()})}
+    $("#cv").textContent=fm(r,2)+"°C/s";$("#info").innerHTML=`<p class="big">冷卻到室溫後</p>`+result(TTT.cool(r))+`<div class="ph b" style="margin-top:10px">${r>=140?"冷卻曲線完全避開波來鐵區，全部變成麻田散鐵。":r>35?"穿過開始線，但在完成之前就從底部離開，剩下的沃斯田鐵變成麻田散鐵。":"完整穿過波來鐵區，全部變成波來鐵。冷得越慢，轉變溫度越高，層越厚。"}</div>`}
+  /* ---------- 核生成（鎳） ---------- */
+  let dT=319;const Tm=1728,Hf=2.53e9,g=.255;
+  function nuc(ctl){const Gv=-Hf*dT/Tm,rs=-2*g/Gv*1e9,Gs=16*Math.PI*g**3/(3*Gv*Gv),W=600,H=360,X=r=>64+r/6*510,Y=v=>200-v*22,E=1e-18,Gt=r=>(4/3*Math.PI*(r*1e-9)**3*Gv+4*Math.PI*(r*1e-9)**2*g)/E;
+    const pl=(f,c)=>{let d="";for(let r=0;r<=6;r+=.04){const v=f(r);if(v>8.2||v<-6)break;d+=(d?"L":"M")+X(r).toFixed(1)+" "+Y(v).toFixed(1)}return `<path d="${d}" class="${c}"/>`},tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" class="${c||""}">${s}</text>`;
+    let b="";for(let v=-6;v<=8;v+=2)b+=`<line x1="64" y1="${Y(v)}" x2="574" y2="${Y(v)}" class="${v?"stl":"ln"}"/>`+tx(58,Y(v)+4,v,"sm mut","end");for(let r=0;r<=6;r++)b+=tx(X(r),350,r,"sm mut")+`<line x1="${X(r)}" y1="${Y(-6)}" x2="${X(r)}" y2="${Y(8)}" class="stl"/>`;
+    b+=pl(r=>4*Math.PI*(r*1e-9)**2*g/E,"lnm dash")+pl(r=>4/3*Math.PI*(r*1e-9)**3*Gv/E,"lnm dash")+pl(Gt,"lna");const on=rs<=6&&Gs/E<=8.2;if(on)b+=`<line x1="${X(rs)}" y1="${Y(0)}" x2="${X(rs)}" y2="${Y(Gs/E)}" class="lns dash"/><circle cx="${X(rs)}" cy="${Y(Gs/E)}" r="5" class="fa"/>`+tx(X(rs)+9,Y(Gs/E)-8,"r*、ΔG*","b ts","start");
+    $("#pd").innerHTML=`<svg viewBox="0 0 ${W} 372" role="img" aria-label="總自由能對半徑">${b}${tx(320,368,"半徑 r（nm）")}<text transform="translate(16 180) rotate(-90)" text-anchor="middle">ΔG（10⁻¹⁸ J）</text></svg>`;
+    if(ctl){$("#ct").innerHTML=`<div class="ctl"><label for="dt">過冷度</label><input type="range" id="dt" min="20" max="400" step="1" value="${dT}"><b id="dv"></b></div>`;$("#dt").oninput=e=>{dT=+e.target.value;nuc();use()}}
+    $("#dv").textContent=dT+" K";const n=4*(4/3*Math.PI*rs**3)/.36**3;$("#mi").innerHTML="";
+    $("#info").innerHTML=`<p class="big">鎳，過冷 ${dT} K</p><div class="ph"><b>臨界半徑</b> r* = ${fm(rs)} nm</div><div class="ph"><b>能障</b> ΔG* = ${fm(Gs)} J</div><div class="ph"><b>臨界晶核</b> 約 ${n>9999?fm(n,2):Math.round(n)} 個原子</div><div class="eq" style="margin-top:8px">ΔG_v = ΔH_f(T_m − T)/T_m = ${fm(Gv)} J/m³</div><div class="note" style="margin-top:8px">${dT<100?"過冷太少：要好幾千、幾萬個原子剛好湊在一起才行，幾乎不可能。":dT<280?"能障還是很高。實際的鎳水在這之前，早就靠模壁或雜質（異質核生成）凝固了。":"約 319 K：純淨的鎳液滴實際觀察到均質核生成的過冷度。"}</div>`}
+  /* ---------- Avrami ---------- */
+  let n=3,l5=2;
+  function avr(ctl){const t5=10**l5,kk=Math.LN2/t5**n,X=l=>60+l/4*510,Y=y=>300-y*270,tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" class="${c||""}">${s}</text>`;let b="",d="";
+    [0,.25,.5,.75,1].forEach(v=>b+=`<line x1="60" y1="${Y(v)}" x2="570" y2="${Y(v)}" class="stl"/>`+tx(54,Y(v)+4,v,"sm mut","end"));["1","10","10²","10³","10⁴"].forEach((t,l)=>b+=`<line x1="${X(l)}" y1="30" x2="${X(l)}" y2="300" class="stl"/>`+tx(X(l),316,t,"sm mut"));
+    for(let l=0;l<=4;l+=.03)d+=(d?"L":"M")+X(l).toFixed(1)+" "+Y(1-Math.exp(-kk*10**(l*n))).toFixed(1);b+=`<path d="${d}" class="lna"/><path d="M60 ${Y(.5)}H${X(l5)}V300" class="lns dash"/><circle cx="${X(l5)}" cy="${Y(.5)}" r="5" class="fa"/>`+tx(X(l5)+6,292,"t₀.₅","b ts","start")+'<rect x="60" y="30" width="510" height="270" class="ln" fill="none"/>';
+    $("#pd").innerHTML=`<svg viewBox="0 0 600 344" role="img" aria-label="Avrami 曲線">${b}${tx(315,338,"時間（s，對數刻度）")}<text transform="translate(16 165) rotate(-90)" text-anchor="middle">轉變分率 y</text></svg>`;
+    if(ctl){$("#ct").innerHTML=`<div class="ctl"><label for="an">n</label><input type="range" id="an" min="1" max="5" step="0.1" value="${n}"><b id="nv"></b><label for="a5">t₀.₅</label><input type="range" id="a5" min="0.7" max="3.3" step="0.02" value="${l5}"><b id="v5"></b></div>`;$("#an").oninput=e=>{n=+e.target.value;avr();use()};$("#a5").oninput=e=>{l5=+e.target.value;avr();use()}}
+    $("#nv").textContent=n.toFixed(1);$("#v5").textContent=fm(t5)+" s";const at=y=>t5*(-Math.log(1-y)/Math.LN2)**(1/n);$("#mi").innerHTML="";
+    $("#info").innerHTML=`<p class="big">轉變時間</p>`+[.01,.1,.5,.9,.99].map(y=>`<div class="ph ${y===.5?"b":""}">完成 ${Math.round(y*100)}%：<b>${fm(at(y))} s</b></div>`).join("")+`<div class="eq" style="margin-top:8px">k = 0.693/t₀.₅ⁿ = ${fm(kk)}<br>速率 = 1/t₀.₅ = ${fm(1/t5)} s⁻¹</div><div class="note" style="margin-top:8px">n 越大，曲線越陡：前面等很久，然後一下子就變完。</div>`}
+  const F={nuc,avr,iso,cct};
+  function go(){document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));$("#ld").textContent=LD[k];$("#nt").textContent=NT[k];F[k](1)}
+  $("#tabs").innerHTML=TB.map(t=>`<button data-k="${t[0]}">${t[1]}</button>`).join("");$("#tabs").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;k=b.dataset.k;go();use()};
+  UI.mountBar("#msbar");UI.start();go();
+})();
+</script>
+</body>
+</html>

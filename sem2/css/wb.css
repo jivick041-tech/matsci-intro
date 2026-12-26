@@ -140,7 +140,7 @@ svg .st{stroke:currentColor;stroke-width:1.2} svg .sts{stroke:var(--steel);strok
 .opt input{margin-top:5px;accent-color:var(--accent)}
 .opt.right{border-color:var(--ok);background:var(--ok-soft)}
 .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
-.rows{display:grid;gap:8px;margin-top:10px}
+.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
 .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .row .lab{min-width:7.5em;font-size:.93rem}
 .row input,.row select,textarea{font:inherit;font-size:.95rem;padding:6px 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}

@@ -28,6 +28,9 @@ sem2/                 下學期修煉場
   js/pd.js            相圖引擎（Cu–Ni、Pb–Sn、Cu–Ag、Mg–Pb、Fe–Fe₃C）：圖解、附圖、教具共用
   phase.html          第 9 章互動教具（拖動合金、連結線、槓桿、慢慢冷卻）
   chapters/ch9.js     第 9 章內容；ch9-gen.js 為隨機題型
+  js/ttt.js           轉變圖引擎（共析鋼、1.13 與 0.35 wt% C 的 TTT／CCT、顯微組織示意圖）：圖解、附圖、教具共用
+  ttt.html            第 10 章互動教具（核生成、Avrami、恆溫熱處理、連續冷卻）
+  chapters/ch10.js    第 10 章內容；ch10-gen.js 為隨機題型
   js/core.js          核心引擎：存檔、每日結算、修為、有練習判定、雲端同步、事件匯流排
   apps-script/Code.gs Google Sheet 後端（每屆一份 Sheet）
 ```
@@ -86,4 +89,5 @@ sem2/                 下學期修煉場
 - 題庫、劇情、寶物在 Apps Script 的程式後半段（`Quiz.gs`），**不放在這個公開的 repo**；備份在老師的 Google Drive「材料科學導論」資料夾。
 - Sheet「小考設定」：把「開放」改成「是」學生才看得到，可設開始日、截止日、限時、次數。「小考紀錄」每次作答一列，「成績總表」是每人各項最高分。手動改過紀錄後，用選單「修煉場管理 → 重新計算小考成績」。
 - 部署的程式 = `apps-script/Code.gs` ＋ `js/qgen.js` 的核心 ＋ `chapters/chN-gen.js` ＋ `Quiz.gs`，改了任何一份都要重新合併、部署新版本。
+- 章節觀念區除了主圖 `fig`，可再加 `figs: [[圖名, 說明]]` 放第二張以後的圖。
 - 章節檔 `exam: true` 時，章節頁才會出現入口按鈕。
