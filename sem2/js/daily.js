@@ -29,16 +29,16 @@
   function submit(id, vals) {
     const m = M(); if (!m.cur || m.cur.id !== id) return null;
     const refs = m.cur.refs; m.cur = null; m.n++; m.rounds++;               // 先收卷再給分，重複按不會重複算
-    let ok = 0, got = 0, done = 0;
+    let ok = 0, got = 0, done = 0; const mended = [];
     refs.forEach((ref, i) => {
       const q = QG.make(ref), v = vals[i], good = QG.grade(q, v), k = QG.key(ref); m.total++;
-      if (good) { ok++; m.correct++; delete m.wrong[k] } else m.wrong[k] = (m.wrong[k] || 0) + 1;
+      if (good) { ok++; m.correct++; if (m.wrong[k]) { delete m.wrong[k]; const e = { k, ch: ref.c, fresh: [] }; MS.emit("mend", e); if (e.fresh.length) mended.push(i) } } else m.wrong[k] = (m.wrong[k] || 0) + 1;
       if (v == null) return; done++;
       got += MS.answer({ id: k, ch: ref.c, ok: good, src: "daily", fresh: true, silent: true, xp: ref.re ? O.xpRe : O.xp, why: "每日修煉" });
     });
     if (done >= 3) { if (m.last !== MS.today()) { m.last = MS.today(); m.days++ } MS.act(MS.C.rules.activeActs, "daily-round") }
     MS.log({ kind: "daily", id, ok, src: ok + "/" + refs.length }); MS.save(true);
-    return { ok, total: refs.length, got, done };
+    return { ok, total: refs.length, got, done, mended };
   }
 
   MS.on("merge", ({ base, other }) => {                                    // 兩台裝置：取日期較新、題數較多的那份

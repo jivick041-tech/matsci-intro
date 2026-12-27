@@ -10,7 +10,7 @@
    ============================================================ */
 (function () {
   "use strict";
-  const C = MS.C, B = Object.assign({ changeDays: 3, hatchLv: 3, adultLv: 10, branch: { "動": [5, 10], "構": [9, 7, 11] } }, C.beast || {});
+  const C = MS.C, B = Object.assign({ changeDays: 3, hatchLv: 4, adultLv: 12, holyLv: 18, branch: { "動": [5, 10], "構": [9, 7, 11] } }, C.beast || {});
 
   const ROLES = {
     metal: { hint: "蛋殼很涼。貼近耳朵，好像有極輕的一聲鳴響。",
@@ -34,23 +34,33 @@
       lore: "陶瓷與耐火材料，厚重堅實，不畏高溫。", skill: "守護｜秘境中替同門擋傷害；平時每 " + ((C.omen || {}).earthWeek || 7) + " 天可擋一次天雷",
       adult: { "動": "奔雷麒麟", "構": "岩甲麒麟" } }
   };
+  const HOLY = { metal: { "動": "裂空聖虎", "構": "不壞聖虎" }, wood: { "動": "乘雲聖龍", "構": "長生聖龍" }, water: { "動": "滄溟聖龜", "構": "玄冰聖龜" }, fire: { "動": "焚天聖凰", "構": "琉璃聖凰" }, earth: { "動": "鳴雷聖麟", "構": "鎮岳聖麟" } };
   const ORDER = ["metal", "wood", "water", "fire", "earth"];
 
   /* ---------- 模組資料 ---------- */
-  const M = () => MS.mod("beast", () => ({ el: "", since: "", name: "", chs: {}, bond: 0, hatched: false, pets: 0 }));
+  const M = () => MS.mod("beast", () => ({ el: "", since: "", name: "", chs: {}, bond: 0, hatched: false, form: "", holy: false, marks: [], pets: 0 }));
   const has = () => !!(MS.state.sid && MS.isOpen("beast") && M().el);
 
   function stage() {
     const lv = MS.lvOf(MS.state.xp).lv;
     if (lv < B.hatchLv) return { k: "egg", n: "靈蛋", lv };
     if (!M().hatched) return { k: "egg", n: "靈蛋", lv, ready: true };          // 可以破殼了，等學生自己點開
-    if (lv >= B.adultLv && MS.isOpen("adult")) return { k: "adult", n: "成獸", lv };
-    return { k: "cub", n: "幼獸", lv };
+    /* ready＝可以變化了，等學生自己摸牠；wait＝境界到了，但老師還沒開放（到時全班一起） */
+    const m = M(), step = (k, n, need, f) => ({ k, n, lv, ready: lv >= need && MS.isOpen(f), wait: lv >= need && !MS.isOpen(f) });
+    if (!m.form) return step("cub", "幼獸", B.adultLv, "adult");
+    if (!m.holy) return step("adult", "成獸", B.holyLv, "holy");
+    return { k: "holy", n: "聖獸", lv };
   }
   /* 對學生顯示的名字：破殼前不洩漏蛋裡是什麼（舊紀錄的預設名字也當成還沒取名） */
-  const named = () => { const m = M(); return m.name && m.name !== "靈蛋" && !Object.values(ROLES).some(r => r.cub === m.name) ? m.name : "" };
-  const callName = () => named() || (stage().k === "egg" ? "靈蛋" : ROLES[M().el].cub);
-  function hatch() { const m = M(); if (!m.el || !stage().ready) return false; m.hatched = true; MS.log({ kind: "beast", act: "hatch", el: m.el }); MS.save(true); return true }
+  const defaults = new Set(Object.keys(ROLES).flatMap(k => [ROLES[k].cub, ...Object.values(ROLES[k].adult), ...Object.values(HOLY[k])]));
+  const kindName = () => { const m = M(), k = stage().k; return k === "egg" ? "靈蛋" : k === "holy" ? HOLY[m.el][m.form] : k === "adult" ? ROLES[m.el].adult[m.form] : ROLES[m.el].cub };
+  const named = () => { const m = M(); return m.name && m.name !== "靈蛋" && !defaults.has(m.name) ? m.name : "" };
+  const callName = () => named() || kindName();
+  /* 破殼、成獸、聖獸都由學生自己點開；進化方向在變成獸的那一刻決定，一樣多時用學號決定 */
+  function evolve() {
+    const m = M(), st = stage(); if (!m.el || !st.ready) return "";
+    if (st.k === "egg") m.hatched = true; else if (st.k === "cub") { const b = branch(); m.form = b.lead || b.names[MS.hash(MS.state.sid + "form") % 2] } else m.holy = true;
+    MS.log({ kind: "beast", act: st.k === "egg" ? "hatch" : st.k === "cub" ? "adult" : "holy", el: m.el }); MS.save(true); return st.k; }
   function mood() {
     const S = MS.state;
     if (S.day && S.day.active) return { k: "happy", n: "活潑" };
@@ -66,24 +76,30 @@
   const canChange = () => { const m = M(); return !m.el || MS.isTeacher() || (m.since && MS.dayDiff(m.since, MS.today()) < B.changeDays) };
   function choose(k) {
     if (!ROLES[k] || !canChange()) return false;
-    const m = M(), first = !m.el; m.el = k; if (first) m.since = MS.today(); m.name = named(); m.hatched = false;
+    const m = M(), first = !m.el; m.el = k; if (first) m.since = MS.today(); m.name = named(); m.hatched = false; m.form = ""; m.holy = false;
     MS.log({ kind: "beast", act: "choose", el: k }); MS.save(true); return true;
   }
 
   /* ---------- 事件 ---------- */
   MS.on("answer", a => { if (!has() || !a.ch) return; const c = M().chs; c[a.ch] = (c[a.ch] || 0) + 1; MS.store() });
   MS.on("active", () => { if (has()) M().bond++ });
-  MS.on("levelUp", e => { if (has() && e.lv === B.hatchLv && window.UI) setTimeout(() => UI.toast("🥚 蛋殼傳來敲擊聲……"), 900) });
+  /* 練對一種曾經答錯的題型：身上多一道花紋（同一題型只算一次） */
+  MS.on("mend", e => { if (!has()) return; const m = M(); m.marks = m.marks || []; if (!m.marks.includes(e.k)) { m.marks.push(e.k); e.fresh.push(e.k) } });
+  MS.on("levelUp", e => {
+    if (!has() || !window.UI) return; const st = stage(), t = e.lv === B.hatchLv ? "🥚 蛋殼傳來敲擊聲……" : (e.lv === B.adultLv && st.k === "cub") || (e.lv === B.holyLv && st.k === "adult") ? (st.ready ? "牠今天不太一樣，好像在等你。" : "牠望著遠方，坐了很久。") : "";
+    if (t) setTimeout(() => UI.toast(t), 900);
+  });
   MS.on("merge", ({ base, other }) => {                      // 兩台裝置的章節練習次數取較大值
     const a = (base.mod || {}).beast, b = (other.mod || {}).beast; if (!a || !b) return;
     if (!a.el && b.el) Object.assign(a, b);
     a.chs = a.chs || {}; Object.entries(b.chs || {}).forEach(([k, v]) => { a.chs[k] = Math.max(a.chs[k] || 0, v) });
-    a.bond = Math.max(a.bond || 0, b.bond || 0); a.hatched = a.hatched || b.hatched;
+    a.bond = Math.max(a.bond || 0, b.bond || 0); if (a.el === b.el) { a.hatched = a.hatched || b.hatched; a.form = a.form || b.form || ""; a.holy = a.holy || b.holy || false }
+    a.marks = [...new Set([...(a.marks || []), ...(b.marks || [])])];
   });
   MS.on("summary", () => {
     if (!MS.state.sid) return null; const m = M(); if (!m.el) return { char: "", beast: "" };
     const r = ROLES[m.el], st = stage(), br = branch();
-    return { char: r.el + "・" + r.sect + r.cls, beast: callName() + "（" + r.beast + "・" + st.n + (br.lead ? "・傾向" + br.lead : "") + "）" };
+    return { char: r.el + "・" + r.sect + r.cls, beast: callName() + "（" + r.beast + "・" + st.n + (m.form ? "・" + m.form : br.lead ? "・傾向" + br.lead : "") + ((m.marks || []).length ? "・花紋 " + m.marks.length : "") + "）" };
   });
   MS.on("badge", () => {
     if (!has()) return MS.state.sid && MS.isOpen("beast") ? `<a href="beast.html" class="bdg">🥚 選一顆蛋</a>` : "";
@@ -169,10 +185,12 @@
       ${crack ? `<path d="M64 92 l12 8 l8 -10 l10 12 l10 -8" fill="none" stroke="#6b5a3a" stroke-width="2.5" stroke-linejoin="round"/>` : ""}
       <path d="M80 44 q-10 12 -12 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
   }
-  function art(k, st, md, size, lv) {
-    const inner = st === "egg" ? egg(k, lv || MS.lvOf(MS.state.xp).lv) : CUB[k](md) + fx(md);
-    return `<svg viewBox="0 0 200 200" width="${size || 200}" height="${size || 200}" class="beast b-${md}" role="img" aria-label="${st === "egg" ? "靈蛋" : ROLES[k].cub}">${inner}</svg>`;
+  /* o：{ form, marks }；不給就用自己的靈獸 */
+  function art(k, st, md, size, lv, o) {
+    const m = MS.state.sid ? M() : {}; o = o || (m.el === k && !lv ? { form: m.form, marks: m.marks } : {});
+    const inner = st === "egg" ? egg(k, lv || MS.lvOf(MS.state.xp).lv) : st === "adult" || st === "holy" ? BEAST_ART[st](k, o.form, md) + (md === "weak" ? fx(md) : "") : CUB[k](md) + fx(md);
+    return `<svg viewBox="0 0 200 200" width="${size || 200}" height="${size || 200}" class="beast b-${md}" role="img" aria-label="${st === "egg" ? "靈蛋" : ROLES[k].beast}">${inner}${window.BEAST_ART ? BEAST_ART.marks(k, st, o.marks) : ""}</svg>`;
   }
 
-  window.BEAST = { ROLES, ORDER, M, has, stage, mood, branch, canChange, choose, hatch, callName, art, cfg: B };
+  window.BEAST = { ROLES, HOLY, ORDER, M, has, stage, mood, branch, canChange, choose, evolve, kindName, callName, art, cfg: B };
 })();

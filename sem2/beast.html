@@ -6,20 +6,21 @@
 <title>靈蛋｜材料科學與工程導論（下）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="css/wb.css?v=202612272325">
-<link rel="stylesheet" href="css/msbar.css?v=202612272325">
-<script src="cohorts/active.js?v=202612272325"></script>
-<script src="js/boot.js?v=202612272325"></script>
-<script src="js/core.js?v=202612272325"></script>
-<script src="js/gate.js?v=202612272325"></script>
-<script src="js/ui.js?v=202612272325"></script>
-<script src="js/beast.js?v=202612272325"></script>
-<script src="js/fetch.js?v=202612272325"></script>
-<script src="js/cards.js?v=202612272325"></script>
-<script src="js/omen.js?v=202612272325"></script>
-<script src="js/qgen.js?v=202612272325"></script>
-<script src="js/daily.js?v=202612272325"></script>
-<script src="js/encounter.js?v=202612272325"></script>
+<link rel="stylesheet" href="css/wb.css?v=202612272331">
+<link rel="stylesheet" href="css/msbar.css?v=202612272331">
+<script src="cohorts/active.js?v=202612272331"></script>
+<script src="js/boot.js?v=202612272331"></script>
+<script src="js/core.js?v=202612272331"></script>
+<script src="js/gate.js?v=202612272331"></script>
+<script src="js/ui.js?v=202612272331"></script>
+<script src="js/beast.js?v=202612272331"></script>
+<script src="js/beast-art.js?v=202612272331"></script>
+<script src="js/fetch.js?v=202612272331"></script>
+<script src="js/cards.js?v=202612272331"></script>
+<script src="js/omen.js?v=202612272331"></script>
+<script src="js/qgen.js?v=202612272331"></script>
+<script src="js/daily.js?v=202612272331"></script>
+<script src="js/encounter.js?v=202612272331"></script>
 <style>
 .tw{max-width:960px;margin:0 auto;padding:32px 20px 72px}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
@@ -52,7 +53,7 @@
 .note{font-size:.85rem;color:var(--muted)}
 .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--dblk)}
 .tbox{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:12px}
-.tbox svg{width:90px;height:90px}
+
 .gift{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 16px;border:2px dashed var(--rc);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}.gift i{font-style:normal;font-size:1.7rem;animation:wob .8s ease-in-out infinite}
 .loot{text-align:left}.loot .kc{border:1px solid var(--line);border-top:4px solid var(--steel);border-radius:10px;padding:12px 14px;margin:10px 0;color:#1f2a36;background:#fff}.loot .ex{display:flex;gap:10px;align-items:center;margin:8px 0}.loot .ex i{font-style:normal;font-size:1.6rem}
 .bag{margin-top:26px}.bag details{border-top:1px solid var(--line);padding:10px 0}.bag summary{cursor:pointer;font-weight:700}.kcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:10px}
@@ -84,11 +85,11 @@
 
   function home(){
     const m=BEAST.M(),r=R[m.el],st=BEAST.stage(),md=BEAST.mood(),L=MS.lvOf(MS.state.xp).lv,egg=st.k==="egg";
-    const feel=egg?(st.ready?"裡面有東西在敲。一下，兩下。":L>=CB.hatchLv-1?"殼上多了一道細紋。昨天好像還沒有。":md.k==="happy"?"摸起來比早上暖一點。":md.k==="weak"?"有點涼。它好像等了很久。":"很安靜。太安靜了。")
+    const feel=!egg&&(st.ready||st.wait)?(st.ready?"牠今天一直繞著你走，好像在等你摸摸牠。":"牠最近常常望著遠方。你跟著看過去，什麼都沒有。"):egg?(st.ready?"裡面有東西在敲。一下，兩下。":L>=CB.hatchLv-1?"殼上多了一道細紋。昨天好像還沒有。":md.k==="happy"?"摸起來比早上暖一點。":md.k==="weak"?"有點涼。它好像等了很久。":"很安靜。太安靜了。")
       :{happy:"牠今天精神很好，一直跟著你。",calm:"牠看著你，好像在等什麼。",weak:"牠縮成一團，聽見你的腳步聲才抬頭。"}[md.k];
-    const more=egg?"":st.k==="adult"?"":`<p class="note">${BEAST.branch().lead?"牠最近的樣子，和前陣子有點不一樣。":"牠還在長。會長成什麼，現在看不出來。"}</p>`;
+    const mk=(m.marks||[]).length,more=(egg||st.ready||st.wait?"":st.k==="cub"?`<p class="note">${BEAST.branch().lead?"牠最近的樣子，和前陣子有點不一樣。":"牠還在長。會長成什麼，現在看不出來。"}</p>`:st.k==="adult"?`<p class="note">牠已經很大了。你總覺得，還沒結束。</p>`:"")+(mk?`<p class="note">${egg?"殼上":"牠身上"}的紋，你數了一下，有 ${mk} 道。</p>`:"");
     return `<div class="home" style="--rc:${r.color}">
-      <div class="stagebox ${st.ready?"ready":""}" id="stagebox">${BEAST.art(m.el,st.k,md.k,230)}<div class="note">${st.ready?"輕輕敲一下蛋殼":"點牠一下"}</div></div>
+      <div class="stagebox ${st.ready?"ready":""}" id="stagebox">${BEAST.art(m.el,st.k,md.k,230)}<div class="note">${st.ready?(egg?"輕輕敲一下蛋殼":"摸摸牠"):"點牠一下"}</div></div>
       <div><div><span class="chip" style="background:${r.color};color:#fff">${r.sect}</span> <b>${esc(MS.state.name)}</b></div>
         <h3 style="margin:10px 0 2px">${esc(BEAST.callName())} <button class="btn ghost sm" data-a="rename">取名字</button></h3>
         <p>${feel}</p>${more}${gift(egg)}
@@ -111,8 +112,8 @@
 
   function teacher(){
     if(!MS.isTeacher())return "";
-    return `<div class="tbox"><b>🧑‍🏫 老師預覽（學生看不到）</b><p class="note">學生只看得到蛋：境界第 ${CB.hatchLv} 級起可以自己敲開，成獸門檻第 ${CB.adultLv} 級。選定後 ${CB.changeDays} 天內可換。做過的題目決定進化方向：${Object.entries(CB.branch).map(([k,v])=>k+"＝"+v.map(chName).join("、")).join("；")}。<br>有練習的隔天會叼回一份東西：必有一張重點卡（優先挑每日修煉答錯的觀念），偶爾附羽毛、避雷符或小東西。破殼後每天可在每日修煉幫一題：金＝刪兩個錯的選項、木＝說出目前答案對不對、水＝列出第一步算式、火＝換一題、土＝給答案範圍（另可擋天雷）。羽毛＝選擇題刪一個錯的選項，計算題給範圍。測試時可用「模擬到下一天」。</p>
-      ${BEAST.ORDER.map(k=>`<div><b>${R[k].el}・${R[k].sect}${R[k].cls}・${R[k].cub}</b>　<span class="note">${R[k].skill}；進化：${Object.values(R[k].adult).join("／")}</span><br>${BEAST.art(k,"egg","calm",90,1)}${["happy","calm","weak"].map(md=>BEAST.art(k,"cub",md,90)).join("")}</div>`).join("")}
+    return `<div class="tbox"><b>🧑‍🏫 老師預覽（學生看不到）</b><p class="note">學生只看得到蛋：境界第 ${CB.hatchLv} 級起可以自己敲開，成獸門檻第 ${CB.adultLv} 級、聖獸第 ${CB.holyLv} 級，另外要等老師在設定檔填開放日期；都由學生自己摸牠才變。在每日修煉把曾經答錯的題型練對，身上多一道花紋（同一題型只算一次，顏色看章節）。選定後 ${CB.changeDays} 天內可換。做過的題目決定成獸的樣子：${Object.entries(CB.branch).map(([k,v])=>k+"＝"+v.map(chName).join("、")).join("；")}。<br>有練習的隔天會叼回一份東西：必有一張重點卡（優先挑每日修煉答錯的觀念），偶爾附羽毛、避雷符或小東西。破殼後每天可在每日修煉幫一題：金＝刪兩個錯的選項、木＝說出目前答案對不對、水＝列出第一步算式、火＝換一題、土＝給答案範圍（另可擋天雷）。羽毛＝選擇題刪一個錯的選項，計算題給範圍。測試時可用「模擬到下一天」。</p>
+      ${BEAST.ORDER.map(k=>`<div><b>${R[k].el}・${R[k].sect}${R[k].cls}・${R[k].cub}</b>　<span class="note">${R[k].skill}</span><br>${BEAST.art(k,"egg","calm",90,1)}${["happy","calm","weak"].map(md=>BEAST.art(k,"cub",md,90)).join("")}${["動","構"].map(f=>["adult","holy"].map(s=>`<span style="display:inline-block;text-align:center">${BEAST.art(k,s,"calm",110,1,{form:f})}<br><small>${s==="adult"?R[k].adult[f]:BEAST.HOLY[k][f]}</small></span>`).join("")).join("")}</div>`).join("")}
       <button class="btn ghost sm" data-a="unset">清除我的角色（重選）</button></div>`;
   }
 
@@ -134,7 +135,7 @@
       else if(k==="unset"){if(confirm("清除角色？")){const s=MS.state.mod;delete s.beast;sel="";MS.save(true);UI.render()}}
       return}
     const sv=e.target.closest("#stagebox svg");
-    if(sv&&BEAST.stage().ready){if(BEAST.hatch()){UI.render();$("#stagebox").classList.add("born");UI.toast("牠睜開眼睛，第一個看到的是你。")}return}
+    if(sv&&BEAST.stage().ready){const k=BEAST.evolve();if(k){UI.render();$("#stagebox").classList.add("born");UI.toast({egg:"牠睜開眼睛，第一個看到的是你。",cub:"光退下去的時候，你得抬頭才看得到牠的眼睛。",adult:"整個山門安靜了一下。"}[k])}return}
     if(sv){const box=$("#stagebox"),h=document.createElement("span"),md=BEAST.mood().k;h.className="heart";h.textContent=BEAST.stage().k==="egg"?"✨":md==="weak"?"💧":"💗";
       h.style.left=(30+Math.random()*60)+"%";h.style.top="30%";box.appendChild(h);setTimeout(()=>h.remove(),1000);const m=BEAST.M();m.pets=(m.pets||0)+1;MS.store()}
   });

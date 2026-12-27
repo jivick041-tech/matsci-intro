@@ -36,8 +36,8 @@ window.COHORT = {
     fetch:     { name: "靈獸叼東西與小本事", on: true },
     omen:      { name: "天機籤",   on: true },
     beast:     { name: "靈蛋", on: true },
-    adult:     { name: "成獸進化", open: null },
-    holy:      { name: "聖獸與隱藏靈獸", open: null },
+    adult:     { name: "成獸進化", open: null },      // 建議期中考那週：填日期後，境界到的人都能摸牠變成獸
+    holy:      { name: "聖獸", open: null },          // 建議最後一堂課當天：全班一起揭曉
     sect:      { name: "宗門",     open: null },
     realm:     { name: "宗門秘境", open: null },
     codex:     { name: "材料萬象圖鑑", open: null },
@@ -58,8 +58,9 @@ window.COHORT = {
   /* 五行角色與幼獸 */
   beast: {
     changeDays: 3,      // 選定角色後幾天內可以免費轉修（換角色）；之後要請老師重設
-    hatchLv: 3,         // 境界到第幾級（練氣期・後期）靈蛋可以破殼（學生自己敲開才看得到是什麼）
-    adultLv: 10,        // 成獸進化門檻（「成獸進化」功能開放後才生效）
+    hatchLv: 4,         // 境界到第幾級（累計 240 修為，約第一週）靈蛋可以破殼（學生自己敲開才看得到是什麼）
+    adultLv: 12,        // 成獸門檻（累計 1760 修為，約第 7～8 週）；還要「成獸進化」開放
+    holyLv: 18,         // 聖獸門檻（累計 3740 修為，約第 15～16 週）；還要「聖獸」開放
     // 進化分支看練得最多的章節類型：動（動力學）／構（結構與平衡）
     branch: { "動": [5, 10], "構": [9, 7, 11] }
   },

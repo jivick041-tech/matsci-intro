@@ -6,19 +6,20 @@
 <title>每日修煉｜材料科學與工程導論（下）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="css/wb.css?v=202612272325">
-<link rel="stylesheet" href="css/msbar.css?v=202612272325">
-<script src="cohorts/active.js?v=202612272325"></script>
-<script src="js/boot.js?v=202612272325"></script>
-<script src="js/core.js?v=202612272325"></script>
-<script src="js/gate.js?v=202612272325"></script>
-<script src="js/ui.js?v=202612272325"></script>
-<script src="js/beast.js?v=202612272325"></script>
-<script src="js/fetch.js?v=202612272325"></script>
-<script src="js/omen.js?v=202612272325"></script>
-<script src="js/qgen.js?v=202612272325"></script>
-<script src="js/daily.js?v=202612272325"></script>
-<script src="js/encounter.js?v=202612272325"></script>
+<link rel="stylesheet" href="css/wb.css?v=202612272331">
+<link rel="stylesheet" href="css/msbar.css?v=202612272331">
+<script src="cohorts/active.js?v=202612272331"></script>
+<script src="js/boot.js?v=202612272331"></script>
+<script src="js/core.js?v=202612272331"></script>
+<script src="js/gate.js?v=202612272331"></script>
+<script src="js/ui.js?v=202612272331"></script>
+<script src="js/beast.js?v=202612272331"></script>
+<script src="js/beast-art.js?v=202612272331"></script>
+<script src="js/fetch.js?v=202612272331"></script>
+<script src="js/omen.js?v=202612272331"></script>
+<script src="js/qgen.js?v=202612272331"></script>
+<script src="js/daily.js?v=202612272331"></script>
+<script src="js/encounter.js?v=202612272331"></script>
 <style>
 .tw{max-width:860px;margin:0 auto;padding:32px 20px 72px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
@@ -27,6 +28,7 @@
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips span{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 12px;font-size:.9rem}
 .note{font-size:.88rem;color:var(--muted)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.score{font-size:2rem;font-weight:900;color:var(--accent)}.err{color:#b03a2e}
 .pal{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}.pal button{font:inherit;font-size:.85rem;padding:5px 12px;border:1px dashed var(--line);border-radius:999px;background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}.pal button:hover{border-style:solid}.pal svg{display:block}.palt{margin:8px 0 2px;padding:8px 12px;border-left:3px solid var(--gold,#b8860b);background:var(--dblk);font-size:.92rem;white-space:pre-wrap;overflow-wrap:anywhere}.gopt.gone{opacity:.28;text-decoration:line-through;pointer-events:none}
+.mend{display:flex;gap:12px;align-items:center;margin:10px 0}.mend p{margin:0}.mend .mk:last-child{animation:mk 1s ease-in-out 4}@keyframes mk{50%{opacity:.15}}
 </style>
 </head>
 <body>
@@ -65,7 +67,7 @@
     const pals=()=>{const cur=live(),A=(cur&&cur.aid)||{};qs.forEach((q,i)=>{const g=document.getElementById("gq-"+i);g.querySelectorAll(".pal,.palt").forEach(x=>x.remove());const L=A[i]||[],out=g.querySelector(".gout");
       L.forEach(h=>{(h.cut||[]).forEach(o=>{const r=g.querySelector(`input[value="${o}"][name="gr-${i}"]`);if(r){r.disabled=true;r.checked=false;r.closest(".gopt").classList.add("gone")}});const d=document.createElement("div");d.className="palt";d.textContent=h.txt;out.before(d)});
       if(!cur||!window.FETCH||!FETCH.on())return;const el=BEAST.M().el,b=document.createElement("div");b.className="pal";
-      b.innerHTML=(FETCH.canHelp()&&FETCH.fits(el,q)?`<button data-pal="${i}">${BEAST.art(el,"cub",BEAST.mood().k,24)}讓${UI.esc(BEAST.callName())}看看</button>`:"")+(FETCH.M().feather>0&&!L.some(h=>h.f)?`<button data-fea="${i}">🪶 ×${FETCH.M().feather}</button>`:"");if(b.innerHTML)out.before(b)})};
+      b.innerHTML=(FETCH.canHelp()&&FETCH.fits(el,q)?`<button data-pal="${i}">${BEAST.art(el,BEAST.stage().k,BEAST.mood().k,24)}讓${UI.esc(BEAST.callName())}看看</button>`:"")+(FETCH.M().feather>0&&!L.some(h=>h.f)?`<button data-fea="${i}">🪶 ×${FETCH.M().feather}</button>`:"");if(b.innerHTML)out.before(b)})};
     $("#stg").addEventListener("click",e=>{const b=e.target.closest("[data-pal],[data-fea]");if(!b)return;const cur=live();if(!cur)return;keep();
       const f=b.dataset.fea!==undefined,i=+(f?b.dataset.fea:b.dataset.pal),r=f?FETCH.feather(qs[i],seed(i)+1):FETCH.help(qs[i],QG.read(qs[i],i),seed(i));if(!r)return;
       if(r.ask){UI.toast(r.ask);return}
@@ -82,7 +84,7 @@
       if(blank&&!sure){sure=true;$("#msg").innerHTML=`<span class="err">還有 ${blank} 題沒作答。再按一次「交卷」就直接交。</span>`;return}
       view="result";const r=DAILY.submit(c.id,v);if(!r){UI.toast("這一輪已經交卷了");return home()}
       document.querySelectorAll(".pal").forEach(x=>x.remove());qs.forEach((q,i)=>QG.mark(q,i,v[i]));const m=DAILY.M();
-      $("#ft").outerHTML=`<div class="card" id="res"><span class="score">${r.ok} / ${r.total}</span>　答對，修為 +${r.got}${r.done<3?'<div class="note">作答不到 3 題，這一輪不算「有練習」。</div>':""}<div class="note">今天已完成 ${m.n} / ${O.rounds} 輪。詳解在每題下方。</div>
+      $("#ft").outerHTML=`<div class="card" id="res"><span class="score">${r.ok} / ${r.total}</span>　答對，修為 +${r.got}${r.done<3?'<div class="note">作答不到 3 題，這一輪不算「有練習」。</div>':""}${r.mended.length?`<div class="mend"><span>${BEAST.art(BEAST.M().el,BEAST.stage().k,"happy",72)}</span><p>第 ${r.mended.map(i=>i+1).join("、")} 題，你以前錯過。<br><b>${UI.esc(BEAST.callName())}${BEAST.stage().k==="egg"?"的殼上":"身上"}，多了${r.mended.length>1?" "+r.mended.length+" ":"一"}道以前沒有的紋。</b></p></div>`:""}<div class="note">今天已完成 ${m.n} / ${O.rounds} 輪。詳解在每題下方。</div>
         <div class="row">${m.n<O.rounds?'<button class="btn" id="again">再來一輪</button>':""}<button class="btn ghost" id="bk">回每日修煉</button></div></div>`;
       if($("#again"))$("#again").onclick=()=>{round();scrollTo(0,0)};$("#bk").onclick=()=>{home();scrollTo(0,0)};$("#res").scrollIntoView({block:"center"});
     };
