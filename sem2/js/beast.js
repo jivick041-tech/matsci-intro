@@ -1,7 +1,8 @@
 /* ============================================================
    五行角色與幼獸
    - 學生選一個五行角色（金木水火土），各自養一隻幼獸
-   - 修為（境界）決定成長：靈蛋 → 幼獸 → 成獸（之後開放）
+   - 一開始只看得到蛋：破殼前，畫面上任何地方都不寫蛋裡是什麼、門檻、技能與進化（完整說明只在老師帳號顯示）
+   - 修為（境界）決定成長：靈蛋 → 學生自己點開蛋殼 → 幼獸 → 成獸（之後開放）
    - 練了哪些章節決定之後的進化分支（動／構）
    - 心情看最近有沒有練習：連續沒練超過寬限天數就「萎靡」
    - 靈獸不直接加修為、不影響小考；秘境技能等宗門秘境開放後生效
@@ -12,19 +13,24 @@
   const C = MS.C, B = Object.assign({ changeDays: 3, hatchLv: 3, adultLv: 10, branch: { "動": [5, 10], "構": [9, 7, 11] } }, C.beast || {});
 
   const ROLES = {
-    metal: { el: "金", sect: "鍛金堂", cls: "劍修", color: "#c9a227", beast: "白虎", cub: "小白虎",
+    metal: { hint: "蛋殼很涼。貼近耳朵，好像有極輕的一聲鳴響。",
+      el: "金", sect: "鍛金堂", cls: "劍修", color: "#c9a227", beast: "白虎", cub: "小白虎",
       lore: "以金屬為劍。強度、硬度、差排滑移，都是你的劍意。", skill: "金鋒｜秘境中造成爆發傷害",
       adult: { "動": "疾風白虎", "構": "金剛白虎" } },
-    wood: { el: "木", sect: "青木谷", cls: "丹修", color: "#3f9b62", beast: "青龍", cub: "小青龍",
+    wood: { hint: "放在窗邊的第二天，蛋殼上多了一點點綠。",
+      el: "木", sect: "青木谷", cls: "丹修", color: "#3f9b62", beast: "青龍", cub: "小青龍",
       lore: "高分子與生醫材料如草木生長，擅長調和與修復。", skill: "回春｜秘境中治癒同門",
       adult: { "動": "流雲青龍", "構": "古木青龍" } },
-    water: { el: "水", sect: "玄水宮", cls: "陣修", color: "#2f6f9f", beast: "玄武", cub: "小玄武",
+    water: { hint: "它從來不滾動。可是每次回頭，位置都不太一樣。",
+      el: "水", sect: "玄水宮", cls: "陣修", color: "#2f6f9f", beast: "玄武", cub: "小玄武",
       lore: "溶液、擴散與相平衡，看穿濃度往哪裡流。", skill: "洞察｜秘境中看穿 Boss 弱點",
       adult: { "動": "潮汐玄武", "構": "冰晶玄武" } },
-    fire: { el: "火", sect: "赤焰峰", cls: "器修", color: "#d9482b", beast: "朱雀", cub: "小朱雀",
+    fire: { hint: "有點燙手。夜裡，它自己會亮一下。",
+      el: "火", sect: "赤焰峰", cls: "器修", color: "#d9482b", beast: "朱雀", cub: "小朱雀",
       lore: "熱處理、相變態、淬火回火，以火煉器。", skill: "疾火｜秘境中延長作答時限",
       adult: { "動": "流焰朱雀", "構": "熔晶朱雀" } },
-    earth: { el: "土", sect: "厚土門", cls: "體修", color: "#b07a1e", beast: "麒麟", cub: "小麒麟",
+    earth: { hint: "比看起來重很多。你搬它的時候，它好像嘆了口氣。",
+      el: "土", sect: "厚土門", cls: "體修", color: "#b07a1e", beast: "麒麟", cub: "小麒麟",
       lore: "陶瓷與耐火材料，厚重堅實，不畏高溫。", skill: "守護｜秘境中替同門擋傷害；平時每 " + ((C.omen || {}).earthWeek || 7) + " 天可擋一次天雷",
       adult: { "動": "奔雷麒麟", "構": "岩甲麒麟" } }
   };
@@ -37,9 +43,14 @@
   function stage() {
     const lv = MS.lvOf(MS.state.xp).lv;
     if (lv < B.hatchLv) return { k: "egg", n: "靈蛋", lv };
+    if (!M().hatched) return { k: "egg", n: "靈蛋", lv, ready: true };          // 可以破殼了，等學生自己點開
     if (lv >= B.adultLv && MS.isOpen("adult")) return { k: "adult", n: "成獸", lv };
     return { k: "cub", n: "幼獸", lv };
   }
+  /* 對學生顯示的名字：破殼前不洩漏蛋裡是什麼（舊紀錄的預設名字也當成還沒取名） */
+  const named = () => { const m = M(); return m.name && m.name !== "靈蛋" && !Object.values(ROLES).some(r => r.cub === m.name) ? m.name : "" };
+  const callName = () => named() || (stage().k === "egg" ? "靈蛋" : ROLES[M().el].cub);
+  function hatch() { const m = M(); if (!m.el || !stage().ready) return false; m.hatched = true; MS.log({ kind: "beast", act: "hatch", el: m.el }); MS.save(true); return true }
   function mood() {
     const S = MS.state;
     if (S.day && S.day.active) return { k: "happy", n: "活潑" };
@@ -55,15 +66,14 @@
   const canChange = () => { const m = M(); return !m.el || MS.isTeacher() || (m.since && MS.dayDiff(m.since, MS.today()) < B.changeDays) };
   function choose(k) {
     if (!ROLES[k] || !canChange()) return false;
-    const m = M(), first = !m.el; m.el = k; if (first) m.since = MS.today(); m.name = m.name || ROLES[k].cub;
-    if (!first && m.name && Object.values(ROLES).some(r => r.cub === m.name)) m.name = ROLES[k].cub;
+    const m = M(), first = !m.el; m.el = k; if (first) m.since = MS.today(); m.name = named(); m.hatched = false;
     MS.log({ kind: "beast", act: "choose", el: k }); MS.save(true); return true;
   }
 
   /* ---------- 事件 ---------- */
   MS.on("answer", a => { if (!has() || !a.ch) return; const c = M().chs; c[a.ch] = (c[a.ch] || 0) + 1; MS.store() });
   MS.on("active", () => { if (has()) M().bond++ });
-  MS.on("levelUp", e => { if (has() && e.lv === B.hatchLv && window.UI) setTimeout(() => UI.toast("🥚 靈蛋裂開了！快去看看你的" + ROLES[M().el].cub), 900) });
+  MS.on("levelUp", e => { if (has() && e.lv === B.hatchLv && window.UI) setTimeout(() => UI.toast("🥚 蛋殼傳來敲擊聲……"), 900) });
   MS.on("merge", ({ base, other }) => {                      // 兩台裝置的章節練習次數取較大值
     const a = (base.mod || {}).beast, b = (other.mod || {}).beast; if (!a || !b) return;
     if (!a.el && b.el) Object.assign(a, b);
@@ -73,11 +83,11 @@
   MS.on("summary", () => {
     if (!MS.state.sid) return null; const m = M(); if (!m.el) return { char: "", beast: "" };
     const r = ROLES[m.el], st = stage(), br = branch();
-    return { char: r.el + "・" + r.sect + r.cls, beast: (m.name || r.cub) + "（" + r.beast + "・" + st.n + (br.lead ? "・傾向" + br.lead : "") + "）" };
+    return { char: r.el + "・" + r.sect + r.cls, beast: callName() + "（" + r.beast + "・" + st.n + (br.lead ? "・傾向" + br.lead : "") + "）" };
   });
   MS.on("badge", () => {
-    if (!has()) return MS.state.sid && MS.isOpen("beast") ? `<a href="beast.html" class="bdg">🐣 選角色</a>` : "";
-    const m = M(); return `<a href="beast.html" class="bdg" title="${m.name}">${art(m.el, stage().k, mood().k, 26)}</a>`;
+    if (!has()) return MS.state.sid && MS.isOpen("beast") ? `<a href="beast.html" class="bdg">🥚 選一顆蛋</a>` : "";
+    const m = M(); return `<a href="beast.html" class="bdg" title="${UI.esc(callName())}">${art(m.el, stage().k, mood().k, 26)}</a>`;
   });
   window.SEM2_READY = Object.assign(window.SEM2_READY || {}, { beast: true });
 
@@ -151,18 +161,18 @@
     }
   };
   function egg(k, lv) {
-    const r = ROLES[k], crack = lv >= B.hatchLv - 1;
+    const r = ROLES[k], crack = lv === B.hatchLv - 1;
     return `<ellipse cx="100" cy="186" rx="46" ry="8" fill="#000" opacity=".08"/>
       <path d="M100 26 C142 26 160 98 160 130 C160 168 134 186 100 186 C66 186 40 168 40 130 C40 98 58 26 100 26z" fill="#fbf7ec" stroke="${r.color}" stroke-width="3"/>
       <g fill="${r.color}" opacity=".75"><circle cx="78" cy="96" r="9"/><circle cx="124" cy="78" r="7"/><circle cx="118" cy="138" r="11"/><circle cx="72" cy="148" r="6"/></g>
-      <text x="100" y="128" text-anchor="middle" font-size="30" font-weight="900" fill="${r.color}" font-family="'Noto Sans TC',sans-serif">${r.el}</text>
+      ${lv >= B.hatchLv ? `<path d="M46 108 l16 -12 l14 16 l16 -18 l14 18 l16 -14 l14 14 l16 -10" fill="none" stroke="#6b5a3a" stroke-width="3.5" stroke-linejoin="round"/><path d="M92 94 l-6 -18 M122 98 l8 -16" fill="none" stroke="#6b5a3a" stroke-width="2.5" stroke-linecap="round"/>` : ""}
       ${crack ? `<path d="M64 92 l12 8 l8 -10 l10 12 l10 -8" fill="none" stroke="#6b5a3a" stroke-width="2.5" stroke-linejoin="round"/>` : ""}
       <path d="M80 44 q-10 12 -12 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
   }
-  function art(k, st, md, size) {
-    const inner = st === "egg" ? egg(k, MS.lvOf(MS.state.xp).lv) : CUB[k](md) + fx(md);
-    return `<svg viewBox="0 0 200 200" width="${size || 200}" height="${size || 200}" class="beast b-${md}" role="img" aria-label="${ROLES[k].cub}">${inner}</svg>`;
+  function art(k, st, md, size, lv) {
+    const inner = st === "egg" ? egg(k, lv || MS.lvOf(MS.state.xp).lv) : CUB[k](md) + fx(md);
+    return `<svg viewBox="0 0 200 200" width="${size || 200}" height="${size || 200}" class="beast b-${md}" role="img" aria-label="${st === "egg" ? "靈蛋" : ROLES[k].cub}">${inner}</svg>`;
   }
 
-  window.BEAST = { ROLES, ORDER, M, has, stage, mood, branch, canChange, choose, art, cfg: B };
+  window.BEAST = { ROLES, ORDER, M, has, stage, mood, branch, canChange, choose, hatch, callName, art, cfg: B };
 })();

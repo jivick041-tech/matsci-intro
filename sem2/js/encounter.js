@@ -75,7 +75,7 @@
     if (type === "funny") { item = p.item; give(item); const x = MS.gain(1 + Math.floor(Math.random() * 5), "怪事", { capped: O.capped, silent: true }); txt = `獲得「${ITEMS[item][1]}」，修為 +${x}` }
     else {
       if (g === "charm" && window.OMEN && OMEN.on() && !OMEN.M().charm) { OMEN.M().charm = 1; txt = "獲得避雷符一張（自動替你擋下一次天雷）" }
-      else if (g === "bond" && window.BEAST && BEAST.has()) { BEAST.M().bond = (BEAST.M().bond || 0) + 2; txt = `包裹裡是靈獸點心，${BEAST.M().name} 親密度 +2` }
+      else if (g === "bond" && window.BEAST && BEAST.has()) { BEAST.M().bond = (BEAST.M().bond || 0) + 2; txt = `包裹裡是一份小點心，${BEAST.callName()} 好像很喜歡` }
       else txt = `修為 +${MS.gain(O.xp.boon, "天降機緣", { capped: O.capped, silent: true })}`;
     }
     done(txt, true); return { ok: true, item, txt, say: "" };

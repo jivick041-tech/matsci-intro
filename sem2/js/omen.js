@@ -79,7 +79,7 @@
   function card(m) {
     const L = LOTS[m.r], v = L.v[m.i % L.v.length], mult = O.mult[m.r];
     let eff = mult ? `今天接下來得到的修為 ×${mult}` : m.r === "flat" ? "今天沒有加成，也沒有懲罰" : "";
-    if (m.r === "thunder") eff = m.blocked === "charm" ? "🧧 避雷符化作青煙，天雷落空！" : m.blocked === "earth" ? "⛰️ 小麒麟張開岩甲，替你擋下天雷！（厚土守護）" : `修為 −${m.lost || 0}（不會掉境界）`;
+    if (m.r === "thunder") eff = m.blocked === "charm" ? "🧧 避雷符化作青煙，天雷落空！" : m.blocked === "earth" ? (window.BEAST && BEAST.has() && BEAST.stage().k === "egg" ? "🥚 懷裡的蛋忽然變得很重。雷打在殼上，連一道痕都沒有。" : "⛰️ 牠張開岩甲，替你擋下天雷！") : `修為 −${m.lost || 0}（不會掉境界）`;
     return `<div class="lotcard ${L.cls}"><div class="lotn">${L.n}</div><div class="lotv">${v[0]}</div><div class="lotx">${v[1]}</div>
       <div class="lote">${eff}</div>${m.gotCharm === m.d ? `<div class="lote">🧧 附贈避雷符一張（自動替你擋下一次天雷）</div>` : ""}</div>`;
   }

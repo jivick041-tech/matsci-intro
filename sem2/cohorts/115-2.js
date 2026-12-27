@@ -34,7 +34,7 @@ window.COHORT = {
     daily:     { name: "每日修煉", on: true },
     encounter: { name: "奇遇",     on: true },
     omen:      { name: "天機籤",   on: true },
-    beast:     { name: "角色與幼獸", on: true },
+    beast:     { name: "靈蛋", on: true },
     adult:     { name: "成獸進化", open: null },
     holy:      { name: "聖獸與隱藏靈獸", open: null },
     sect:      { name: "宗門",     open: null },
@@ -57,7 +57,7 @@ window.COHORT = {
   /* 五行角色與幼獸 */
   beast: {
     changeDays: 3,      // 選定角色後幾天內可以免費轉修（換角色）；之後要請老師重設
-    hatchLv: 3,         // 境界到第幾級（練氣期・後期）靈蛋破殼成幼獸
+    hatchLv: 3,         // 境界到第幾級（練氣期・後期）靈蛋可以破殼（學生自己敲開才看得到是什麼）
     adultLv: 10,        // 成獸進化門檻（「成獸進化」功能開放後才生效）
     // 進化分支看練得最多的章節類型：動（動力學）／構（結構與平衡）
     branch: { "動": [5, 10], "構": [9, 7, 11] }
