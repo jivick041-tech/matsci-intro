@@ -6,18 +6,20 @@
 <title>靈蛋｜材料科學與工程導論（下）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="css/wb.css?v=202612272315">
-<link rel="stylesheet" href="css/msbar.css?v=202612272315">
-<script src="cohorts/active.js?v=202612272315"></script>
-<script src="js/boot.js?v=202612272315"></script>
-<script src="js/core.js?v=202612272315"></script>
-<script src="js/gate.js?v=202612272315"></script>
-<script src="js/ui.js?v=202612272315"></script>
-<script src="js/beast.js?v=202612272315"></script>
-<script src="js/omen.js?v=202612272315"></script>
-<script src="js/qgen.js?v=202612272315"></script>
-<script src="js/daily.js?v=202612272315"></script>
-<script src="js/encounter.js?v=202612272315"></script>
+<link rel="stylesheet" href="css/wb.css?v=202612272325">
+<link rel="stylesheet" href="css/msbar.css?v=202612272325">
+<script src="cohorts/active.js?v=202612272325"></script>
+<script src="js/boot.js?v=202612272325"></script>
+<script src="js/core.js?v=202612272325"></script>
+<script src="js/gate.js?v=202612272325"></script>
+<script src="js/ui.js?v=202612272325"></script>
+<script src="js/beast.js?v=202612272325"></script>
+<script src="js/fetch.js?v=202612272325"></script>
+<script src="js/cards.js?v=202612272325"></script>
+<script src="js/omen.js?v=202612272325"></script>
+<script src="js/qgen.js?v=202612272325"></script>
+<script src="js/daily.js?v=202612272325"></script>
+<script src="js/encounter.js?v=202612272325"></script>
 <style>
 .tw{max-width:960px;margin:0 auto;padding:32px 20px 72px}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
@@ -51,6 +53,11 @@
 .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--dblk)}
 .tbox{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:12px}
 .tbox svg{width:90px;height:90px}
+.gift{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 16px;border:2px dashed var(--rc);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}.gift i{font-style:normal;font-size:1.7rem;animation:wob .8s ease-in-out infinite}
+.loot{text-align:left}.loot .kc{border:1px solid var(--line);border-top:4px solid var(--steel);border-radius:10px;padding:12px 14px;margin:10px 0;color:#1f2a36;background:#fff}.loot .ex{display:flex;gap:10px;align-items:center;margin:8px 0}.loot .ex i{font-style:normal;font-size:1.6rem}
+.bag{margin-top:26px}.bag details{border-top:1px solid var(--line);padding:10px 0}.bag summary{cursor:pointer;font-weight:700}.kcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:10px}
+.kc{border:1px solid var(--line);border-top:4px solid var(--steel);border-radius:10px;padding:10px 12px;background:var(--paper)}.kc b{display:block;overflow-wrap:anywhere}.kc.f b{font-family:var(--f-mono,monospace);font-weight:600}.kc p{margin:4px 0 0;font-size:.9rem}.kc small{color:var(--muted)}
+.funs{display:flex;flex-wrap:wrap;gap:6px;font-size:1.5rem;margin-top:8px}
 </style>
 </head>
 <body>
@@ -84,13 +91,27 @@
       <div class="stagebox ${st.ready?"ready":""}" id="stagebox">${BEAST.art(m.el,st.k,md.k,230)}<div class="note">${st.ready?"輕輕敲一下蛋殼":"點牠一下"}</div></div>
       <div><div><span class="chip" style="background:${r.color};color:#fff">${r.sect}</span> <b>${esc(MS.state.name)}</b></div>
         <h3 style="margin:10px 0 2px">${esc(BEAST.callName())} <button class="btn ghost sm" data-a="rename">取名字</button></h3>
-        <p>${feel}</p>${more}
+        <p>${feel}</p>${more}${gift(egg)}
         <div class="note">一起走過 ${m.bond||0} 天</div></div></div>`;
+  }
+
+  function gift(egg){if(!window.FETCH||!FETCH.ready().length)return "";return `<button class="gift" data-a="gift"><i>🎁</i><span>${egg?"早上醒來，蛋的旁邊多了一樣東西。":"牠嘴裡叼著什麼，不肯先說。"}</span></button>`}
+  const KN={p:"重點",f:"公式",t:"名詞"},kc=x=>`<div class="kc ${x.k[1]}"><small>${chName(x.c)}・${KN[x.k[1]]}</small><b>${esc(x.k[3])}</b><p>${esc(x.k[4])}</p></div>`;
+  function open1(){
+    const egg=BEAST.stage().k==="egg",g=FETCH.claim();if(!g)return;const ov=document.createElement("div");ov.className="ov";
+    const say=g.card&&g.card.weak?(egg?"一張紙，折得很小。上面寫的事，你最近好像才卡過。":"牠盯著你看了一會兒，才把紙放下。上面寫的事，你最近好像才卡過。"):egg?"一張紙，折得很小。沒有署名。":"是一張皺皺的紙，邊邊有齒痕。";
+    ov.innerHTML=`<div class="dlg loot" role="dialog" aria-modal="true">${g.card?`<p style="margin:0">${say}</p>${kc(FETCH.card(g.card.id))}`:""}${g.fun?`<div class="ex"><i>${g.fun[0]}</i><span><b>${g.fun[1]}</b><br>${g.fun[2]}</span></div>`:""}${g.feather?`<div class="ex"><i>🪶</i><span><b>一根羽毛</b><br>輕得好像不存在。修煉的時候帶著吧。</span></div>`:""}${g.charm?`<div class="ex"><i>🧧</i><span><b>避雷符</b><br>邊角有點濕。</span></div>`:""}<button class="btn" style="margin-top:8px">收進布袋</button></div>`;
+    document.body.appendChild(ov);const b=ov.querySelector("button");b.focus();b.onclick=()=>{ov.remove();UI.render()};
+  }
+  function bag(){
+    if(!window.FETCH)return "";const F=FETCH.M(),L=Object.keys(F.got).map(FETCH.card).filter(Boolean),fu=Object.keys(F.fun);if(!L.length&&!fu.length)return "";
+    const by={};L.forEach(x=>(by[x.c]=by[x.c]||[]).push(x));
+    return `<section class="bag"><h3>小布袋</h3>${Object.keys(by).map((c,i)=>`<details ${i===0?"open":""}><summary>${chName(+c)}　${by[c].length} 張</summary><div class="kcs">${by[c].map(kc).join("")}</div></details>`).join("")}${fu.length?`<div class="funs">${fu.map(i=>`<span title="${FETCH.FUN[i][1]}：${FETCH.FUN[i][2]}">${FETCH.FUN[i][0]}</span>`).join("")}</div>`:""}</section>`;
   }
 
   function teacher(){
     if(!MS.isTeacher())return "";
-    return `<div class="tbox"><b>🧑‍🏫 老師預覽（學生看不到）</b><p class="note">學生只看得到蛋：境界第 ${CB.hatchLv} 級起可以自己敲開，成獸門檻第 ${CB.adultLv} 級。選定後 ${CB.changeDays} 天內可換。做過的題目決定進化方向：${Object.entries(CB.branch).map(([k,v])=>k+"＝"+v.map(chName).join("、")).join("；")}。</p>
+    return `<div class="tbox"><b>🧑‍🏫 老師預覽（學生看不到）</b><p class="note">學生只看得到蛋：境界第 ${CB.hatchLv} 級起可以自己敲開，成獸門檻第 ${CB.adultLv} 級。選定後 ${CB.changeDays} 天內可換。做過的題目決定進化方向：${Object.entries(CB.branch).map(([k,v])=>k+"＝"+v.map(chName).join("、")).join("；")}。<br>有練習的隔天會叼回一份東西：必有一張重點卡（優先挑每日修煉答錯的觀念），偶爾附羽毛、避雷符或小東西。破殼後每天可在每日修煉幫一題：金＝刪兩個錯的選項、木＝說出目前答案對不對、水＝列出第一步算式、火＝換一題、土＝給答案範圍（另可擋天雷）。羽毛＝選擇題刪一個錯的選項，計算題給範圍。測試時可用「模擬到下一天」。</p>
       ${BEAST.ORDER.map(k=>`<div><b>${R[k].el}・${R[k].sect}${R[k].cls}・${R[k].cub}</b>　<span class="note">${R[k].skill}；進化：${Object.values(R[k].adult).join("／")}</span><br>${BEAST.art(k,"egg","calm",90,1)}${["happy","calm","weak"].map(md=>BEAST.art(k,"cub",md,90)).join("")}</div>`).join("")}
       <button class="btn ghost sm" data-a="unset">清除我的角色（重選）</button></div>`;
   }
@@ -100,14 +121,15 @@
     if(!MS.state.sid){a.innerHTML=`<p style="margin-top:20px">請先登入。</p><button class="btn" data-ui="login">登入</button>`;return}
     if(!MS.isOpen("beast")){a.innerHTML=`<p style="margin-top:20px">山門還關著。</p>`;return}
     const m=BEAST.M();if(!sel)sel=m.el;$("#ttl").textContent=!m.el?"五顆蛋":BEAST.stage().k==="egg"?"你的蛋":BEAST.callName();$("#ld").hidden=!!m.el;
-    a.innerHTML=(m.el?home():"")+(!m.el||BEAST.canChange()?chooser():"")+teacher();
+    a.innerHTML=(m.el?home()+bag():"")+(!m.el||BEAST.canChange()?chooser():"")+teacher();
   }
 
   document.addEventListener("click",e=>{
     const rc=e.target.closest(".role");if(rc){sel=rc.dataset.k;render();$("#pick").scrollIntoView({behavior:"smooth",block:"nearest"});return}
     const b=e.target.closest("[data-a]");
     if(b){const k=b.dataset.a,m=BEAST.M();
-      if(k==="go"){const r=R[sel];if(confirm(m.el?"換成這顆蛋？":`帶走這顆蛋？\n${CB.changeDays} 天內可以反悔，之後就是它了。`)&&BEAST.choose(sel)){UI.toast(`${r.sect}的門，開了一條縫。`);UI.render();scrollTo({top:0,behavior:"smooth"})}}
+      if(k==="gift")open1();
+      else if(k==="go"){const r=R[sel];if(confirm(m.el?"換成這顆蛋？":`帶走這顆蛋？\n${CB.changeDays} 天內可以反悔，之後就是它了。`)&&BEAST.choose(sel)){UI.toast(`${r.sect}的門，開了一條縫。`);UI.render();scrollTo({top:0,behavior:"smooth"})}}
       else if(k==="rename"){const n=prompt("幫牠取個名字（最多 8 個字）",BEAST.callName());if(n&&n.trim()){m.name=n.trim().slice(0,8);MS.save();UI.render()}}
       else if(k==="unset"){if(confirm("清除角色？")){const s=MS.state.mod;delete s.beast;sel="";MS.save(true);UI.render()}}
       return}

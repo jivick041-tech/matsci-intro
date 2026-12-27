@@ -33,6 +33,7 @@ window.COHORT = {
   features: {
     daily:     { name: "每日修煉", on: true },
     encounter: { name: "奇遇",     on: true },
+    fetch:     { name: "靈獸叼東西與小本事", on: true },
     omen:      { name: "天機籤",   on: true },
     beast:     { name: "靈蛋", on: true },
     adult:     { name: "成獸進化", open: null },
@@ -61,6 +62,14 @@ window.COHORT = {
     adultLv: 10,        // 成獸進化門檻（「成獸進化」功能開放後才生效）
     // 進化分支看練得最多的章節類型：動（動力學）／構（結構與平衡）
     branch: { "動": [5, 10], "構": [9, 7, 11] }
+  },
+
+  /* 靈獸叼回來的東西（學生端不公布）：每份必有一張重點卡；以下是附帶東西的機率 % */
+  fetch: {
+    max: 3,             // 沒領的最多留幾份
+    weak: 60,           // 有答錯的題型時，重點卡從那個觀念挑的機率
+    funny: 40, feather: 25, charm: 6,   // 小東西、羽毛、避雷符
+    featherMax: 3       // 羽毛最多持有幾根
   },
 
   /* 天機籤：每天第一次練習時自動抽一支（同一人同一天結果固定，重新整理也一樣） */

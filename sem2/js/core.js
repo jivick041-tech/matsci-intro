@@ -219,7 +219,7 @@
     });
   }
   function logout() { push(); authSet(S.sid, ""); H_ = ""; const all = readAll(); all.last = ""; try { localStorage.setItem(KEY, JSON.stringify(all)) } catch (e) { } S = blank(); emit("logout") }
-  function dailyLogin() { if (S.day.login) return; S.day.login = true; S.day.loginX = gain(R.loginBase + Math.min(20, 2 * (S.streak || 0)), "今日上山修煉") }
+  function dailyLogin() { if (S.day.login) return; S.day.login = true; const x = R.loginBase + Math.min(20, 2 * (S.streak || 0)); S.day.loginX = x; S.day.loginX = gain(x, "今日上山修煉") }   // 先記下登入修為再給，光登入不算「有練習」
   function resume() {
     const all = readAll(), sid = all.last, h = sid && authGet(sid); if (!h) return false;
     loadLocal(sid); if (!S.name) return false;
