@@ -125,11 +125,19 @@
   }
   let syncT = null, logQ = [], loadedFor = null, dirty = false, lastPush = 0;
   const failed = [];                                                        // 沒送成功的紀錄批次；用同一個 bid 重送，後端不會重複記
+  /* 寄件匣：還沒確認送達的紀錄先存在這台裝置，換頁或斷線都不會遺失；送達後刪除。
+     後端記得批號 6 小時，所以「不確定有沒有送到」的只在 5 小時內重送，「確定沒送到」的（fail）保留到送出為止 */
+  const OUT = KEY + ":out";
+  const outbox = f => { let a = []; try { a = JSON.parse(localStorage.getItem(OUT) || "[]") } catch (e) { } if (f) { a = f(a).slice(-20); try { a.length ? localStorage.setItem(OUT, JSON.stringify(a)) : localStorage.removeItem(OUT) } catch (e) { } } return a };
+  function refill() { const now = Date.now(); outbox(a => a.filter(b => b.fail || now - b.at < 18e6)).filter(b => b.sid === S.sid && !failed.some(f => f.bid === b.bid)).forEach(b => failed.push(b)); if (failed.length) save() }
+  /* 離開頁面時還沒送出的紀錄（例如一開頁就斷線），也收進寄件匣 */
+  function stash() { if (!ONLINE || !S.sid || !logQ.length) return; const b = { sid: S.sid, bid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), logs: logQ.splice(0), at: Date.now(), fail: 1 }; outbox(a => a.concat(b)); failed.push(b); dirty = true }
   function log(ev) { if (!S.sid) return; ev.t = new Date().toISOString(); logQ.push(ev); if (logQ.length > 200) logQ.shift() }
   const GAP = 25000;                                                        // 全班同時練習時，同一人至少隔 25 秒才上傳一次（離開頁面時立即上傳）
+  let gapNow = GAP;                                                         // 後端變慢（全班同時在線）時自動拉長間隔，讓出時間給小考
   function save(now) {
     store(); dirty = true; if (syncT && !now) return; clearTimeout(syncT);
-    syncT = setTimeout(push, now ? 50 : Math.max(4000, GAP - (Date.now() - lastPush)));
+    syncT = setTimeout(push, now ? 50 : Math.max(4000, gapNow - (Date.now() - lastPush)));
   }
   function push() {
     clearTimeout(syncT); syncT = null;
@@ -139,10 +147,11 @@
     if (batch.sid !== sid) return push();                                  // 換人登入：丟掉前一位沒送出的批次，不混在一起
     const body = JSON.stringify(Object.assign({ cohort: C.id, sid, h: H_, bid: batch.bid, role: isTeacher() ? "老師" : "學生", name: S.name, nick: S.nick, lv: L, title: titleOf(L), xp: S.xp, streak: S.streak, best: S.best, days: S.activeDays, data: JSON.stringify(S), logs: batch.logs }, sum));
     dirty = false; lastPush = Date.now();
-    const retry = () => { if (S.sid !== sid) return; failed.push(batch); dirty = true; if (!syncT) syncT = setTimeout(push, GAP + Math.random() * 10000) };
+    if (batch.logs.length) outbox(a => a.filter(x => x.bid !== batch.bid).concat({ sid, bid: batch.bid, logs: batch.logs, at: batch.at || Date.now() }));
+    const retry = () => { outbox(a => { a.forEach(x => { if (x.bid === batch.bid) x.fail = 1 }); return a }); if (S.sid !== sid) return; failed.push(batch); dirty = true; gapNow = Math.min(180000, gapNow * 2); if (!syncT) syncT = setTimeout(push, gapNow * (.7 + Math.random() * .6)) };
     fetch(C.saveUrl, { method: "POST", keepalive: new Blob([body]).size < 60000, credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body })   // keepalive 上限 64 KB
       .then(r => r.json()).then(r => {
-        if (S.sid !== sid) return;
+        gapNow = Math.min(180000, Math.max(GAP, (Date.now() - lastPush) * 15)); if (r.ok) outbox(a => a.filter(x => x.bid !== batch.bid)); if (S.sid !== sid) return;
         if (r.err === "auth") { authSet(sid, ""); H_ = ""; S = blank(); emit("logout", { reason: "密碼已變更，請重新登入" }) }
         else if (r.err) retry();
         else if (failed.length || logQ.length) save();
@@ -162,7 +171,8 @@
   }
   addEventListener("storage", e => { if (e.key === KEY) adopt() });
   addEventListener("pageshow", adopt);
-  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") push(); else adopt() });
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { push(); stash() } else adopt() });
+  addEventListener("pagehide", stash);
 
   function merge(r) {                                                       // 手機、電腦兩邊都有紀錄時，取修為較高的一份，其他欄位取聯集／較大值
     if (!r || typeof r !== "object" || r.cohort !== C.id) return;
@@ -196,7 +206,7 @@
     if (C.sidPattern && !(C.teachers || []).map(norm0).includes(sid) && !new RegExp(C.sidPattern).test(sid)) return cb("學號格式不對，請再檢查一次");
     let h = o.h || "";
     if (!h) { const pw = String(o.pw || ""); if (pw.length < 4) return cb("密碼至少 4 個字"); h = await pwHash(sid, pw) }
-    const finish = () => { loadedFor = sid; H_ = h; authSet(sid, h); ensureDay(); dailyLogin(); store(); emit("login", S); save(true); cb(null) };
+    const finish = () => { loadedFor = sid; H_ = h; authSet(sid, h); ensureDay(); dailyLogin(); store(); emit("login", S); refill(); save(true); cb(null) };
 
     if (!ONLINE) {                                                          // 沒設定雲端（開發測試）：改在本機比對
       const reg = readAll()._reg || {}, old = reg[sid];

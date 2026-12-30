@@ -6,20 +6,20 @@
 <title>天機籤｜材料科學與工程導論（下）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="css/wb.css?v=202612272331">
-<link rel="stylesheet" href="css/msbar.css?v=202612272331">
-<script src="cohorts/active.js?v=202612272331"></script>
-<script src="js/boot.js?v=202612272331"></script>
-<script src="js/core.js?v=202612272331"></script>
-<script src="js/gate.js?v=202612272331"></script>
-<script src="js/ui.js?v=202612272331"></script>
-<script src="js/beast.js?v=202612272331"></script>
-<script src="js/beast-art.js?v=202612272331"></script>
-<script src="js/fetch.js?v=202612272331"></script>
-<script src="js/omen.js?v=202612272331"></script>
-<script src="js/qgen.js?v=202612272331"></script>
-<script src="js/daily.js?v=202612272331"></script>
-<script src="js/encounter.js?v=202612272331"></script>
+<link rel="stylesheet" href="css/wb.css?v=202612302221">
+<link rel="stylesheet" href="css/msbar.css?v=202612302221">
+<script src="cohorts/active.js?v=202612302221"></script>
+<script src="js/boot.js?v=202612302221"></script>
+<script src="js/core.js?v=202612302221"></script>
+<script src="js/gate.js?v=202612302221"></script>
+<script src="js/ui.js?v=202612302221"></script>
+<script src="js/beast.js?v=202612302221"></script>
+<script src="js/beast-art.js?v=202612302221"></script>
+<script src="js/fetch.js?v=202612302221"></script>
+<script src="js/omen.js?v=202612302221"></script>
+<script src="js/qgen.js?v=202612302221"></script>
+<script src="js/daily.js?v=202612302221"></script>
+<script src="js/encounter.js?v=202612302221"></script>
 <style>
 .tw{max-width:860px;margin:0 auto;padding:32px 20px 72px}
 .today{display:flex;justify-content:center;margin:22px 0}
@@ -38,7 +38,7 @@
 <div class="tw">
   <a href="./" style="color:var(--steel);font-weight:700;text-decoration:none">← 回練習簿</a>
   <div class="eyebrow" style="margin-top:14px">修煉場</div><h2>🎋 天機籤</h2>
-  <p class="lead">每天第一次練習（做題、重做舊題、用教具都算）會自動抽一支籤。吉籤讓當天的修為多一點；偶爾會落下天雷，但只是小懲罰。</p>
+  <p class="lead">山門口有一筒籤。每天開始練功，它自己會掉出一支。</p>
   <div class="msbar" id="msbar" style="margin-top:14px"></div>
   <div id="app"></div>
 </div>
@@ -47,12 +47,13 @@
   const $=s=>document.querySelector(s),O=OMEN.cfg,L=OMEN.LOTS;
   function render(){
     const a=$("#app"),S=MS.state;
-    const rules=`<h3 style="margin-top:26px">籤的種類</h3><table class="rules"><tr><th>籤</th><th>機率</th><th>效果</th></tr>
+    const talk=`<h3 style="margin-top:26px">籤筒旁的老人說</h3><p class="note">綠的籤，拿到的那天練功特別順。<br>金的更少，他活到現在只看過幾次，而且從不空手。<br>也有人抽到過一聲雷。頭髮豎了一天，境界倒是沒掉。<br>剛入門的人，雷好像會繞開。<br>「一天只有一支。搖第二次，還是它。」</p>`,
+      rules=talk+(MS.isTeacher()?`<div class="tbox"><b>🧑‍🏫 老師預覽（學生看不到）</b>`+`<h3 style="margin-top:26px">籤的種類</h3><table class="rules"><tr><th>籤</th><th>機率</th><th>效果</th></tr>
       <tr><td><b>大吉</b></td><td>${O.p.great}%</td><td>當天接下來的修為 ×${O.mult.great}${O.charm?"，並附贈避雷符一張（最多持有 1 張）":""}</td></tr>
       <tr><td><b>吉</b></td><td>${O.p.good}%</td><td>當天接下來的修為 ×${O.mult.good}</td></tr>
       <tr><td><b>平</b></td><td>${O.p.flat}%</td><td>沒有加成也沒有懲罰</td></tr>
       <tr><td><b>天雷</b></td><td>${O.p.thunder}%</td><td>修為 −${O.thunder}，不會變負數、不會掉境界。避雷符會自動替你擋下。聽說有的蛋不怕打雷。</td></tr></table>
-      <p class="note">倍率套用在抽籤之後拿到的修為，每日上限 ${MS.C.rules.dayCap} 不變。剛入門的前 ${O.safeFirst} 次抽籤不會遇到天雷。同一天的籤是固定的，重新整理或換裝置都一樣。</p>`;
+      <p class="note">倍率套用在抽籤之後拿到的修為，每日上限 ${MS.C.rules.dayCap} 不變。剛入門的前 ${O.safeFirst} 次抽籤不會遇到天雷。同一天的籤是固定的，重新整理或換裝置都一樣。</p>`+"</div>":"");
     if(!S.sid){a.innerHTML=`<p style="margin-top:20px">請先登入。</p><button class="btn" data-ui="login">登入</button>`+rules;return}
     if(!OMEN.on()){a.innerHTML=`<p style="margin-top:20px">天機籤尚未開放。</p>`+rules;return}
     const m=OMEN.M(),r=OMEN.todayLot(),el=window.BEAST&&BEAST.has()?BEAST.M().el:"";

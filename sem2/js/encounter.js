@@ -68,7 +68,7 @@
       const q = QG.make(p.ref), ok = QG.grade(q, val); let x = MS.answer({ id: QG.key(p.ref), ch: p.ref.c, ok, src: "encounter", fresh: true, silent: true, capped: O.capped, xp: O.xp[type], why: TYPES[type].n });
       if (!ok) x = MS.gain(O.xp.tried, TYPES[type].n, { capped: O.capped, silent: true });
       let txt = `修為 +${x}`, item = "";
-      if (ok) { if (type === "demon") delete wrongMap()[QG.key(p.ref)]; if (Math.random() * 100 < O.gem) { const L = Object.keys(ITEMS).filter(k => ITEMS[k][3]), un = L.filter(k => !m.items[k]); item = any(un.length ? un : L); give(item); txt += `，獲得「${ITEMS[item][1]}」` } }
+      if (ok) { if (type === "demon") { const k = QG.key(p.ref), had = wrongMap()[k]; delete wrongMap()[k]; if (had) MS.emit("mend", { k, ch: p.ref.c, fresh: [] }) } if (Math.random() * 100 < O.gem) { const L = Object.keys(ITEMS).filter(k => ITEMS[k][3]), un = L.filter(k => !m.items[k]); item = any(un.length ? un : L); give(item); txt += `，獲得「${ITEMS[item][1]}」` } }
       done(txt, ok); return { ok, item, txt, say: ok ? (type === "demon" ? "黑影哀號一聲，化成一縷青煙。心魔已除！" : "「不錯，後生可畏。」") : (type === "demon" ? "黑影得意地笑了笑，慢慢退去。看完詳解，下次再戰。答錯不扣修為。" : "「無妨，看看老夫怎麼解。」答錯不扣修為。") };
     }
     let txt = "", item = "", g = p.gift;

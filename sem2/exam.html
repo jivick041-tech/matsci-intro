@@ -6,20 +6,20 @@
 <title>小考與情境闖關｜材料科學與工程導論（下）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="css/wb.css?v=202612272331">
-<link rel="stylesheet" href="css/msbar.css?v=202612272331">
-<script src="cohorts/active.js?v=202612272331"></script>
-<script src="js/boot.js?v=202612272331"></script>
-<script src="js/core.js?v=202612272331"></script>
-<script src="js/gate.js?v=202612272331"></script>
-<script src="js/ui.js?v=202612272331"></script>
-<script src="js/beast.js?v=202612272331"></script>
-<script src="js/beast-art.js?v=202612272331"></script>
-<script src="js/fetch.js?v=202612272331"></script>
-<script src="js/omen.js?v=202612272331"></script>
-<script src="js/qgen.js?v=202612272331"></script>
-<script src="js/daily.js?v=202612272331"></script>
-<script src="js/encounter.js?v=202612272331"></script>
+<link rel="stylesheet" href="css/wb.css?v=202612302221">
+<link rel="stylesheet" href="css/msbar.css?v=202612302221">
+<script src="cohorts/active.js?v=202612302221"></script>
+<script src="js/boot.js?v=202612302221"></script>
+<script src="js/core.js?v=202612302221"></script>
+<script src="js/gate.js?v=202612302221"></script>
+<script src="js/ui.js?v=202612302221"></script>
+<script src="js/beast.js?v=202612302221"></script>
+<script src="js/beast-art.js?v=202612302221"></script>
+<script src="js/fetch.js?v=202612302221"></script>
+<script src="js/omen.js?v=202612302221"></script>
+<script src="js/qgen.js?v=202612302221"></script>
+<script src="js/daily.js?v=202612302221"></script>
+<script src="js/encounter.js?v=202612302221"></script>
 <style>
 .tw{max-width:860px;margin:0 auto;padding:32px 20px 90px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
@@ -105,7 +105,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1.5px
   /* ---------- 闖關 ---------- */
   function gates(it){
     view="gates";const my=BEAST.has()?BEAST.M().el:"";
-    app.innerHTML=`<h3 style="margin-top:24px">${esc(it.name)}</h3><p class="note">選一扇門。門後面是什麼，沒有人願意先說。${it.tries>=99?"":`每扇門可以進去 ${it.tries} 次，留下最好的那件寶物。`}</p><div class="gates">${it.roles.map(x=>{const b=BR[x.key]||{color:"#888",el:""},left=it.tries-x.used;return `<button class="gate" data-r="${x.key}" style="--c:${b.color}" ${!x.cur&&left<=0?"disabled":""}><h4>${b.el}　${esc(sectOf(x.key))}${my===x.key?" ⭐":""}</h4><b>${esc(x.route)}</b><div class="say">「${esc(x.line)}」</div><div class="tr">${x.cur?"🔥 還在裡面，點此繼續":x.treasure?x.treasure.ic+" "+tier(x.treasure.tier)+" "+esc(x.treasure.name):"❔"}</div></button>`}).join("")}</div>${my?'<p class="note">⭐ 是你的本門。${BEAST.stage().k==="egg"?"你的蛋在懷裡動了一下。":"你的靈獸在門口走來走去。"}</p>':""}<div class="row"><button class="btn ghost" id="bk">返回</button></div>`;
+    app.innerHTML=`<h3 style="margin-top:24px">${esc(it.name)}</h3><p class="note">選一扇門。門後面是什麼，沒有人願意先說。${it.tries>=99?"":`每扇門可以進去 ${it.tries} 次，留下最好的那件寶物。`}</p><div class="gates">${it.roles.map(x=>{const b=BR[x.key]||{color:"#888",el:""},left=it.tries-x.used;return `<button class="gate" data-r="${x.key}" style="--c:${b.color}" ${!x.cur&&left<=0?"disabled":""}><h4>${b.el}　${esc(sectOf(x.key))}${my===x.key?" ⭐":""}</h4><b>${esc(x.route)}</b><div class="say">「${esc(x.line)}」</div><div class="tr">${x.cur?"🔥 還在裡面，點此繼續":x.treasure?x.treasure.ic+" "+tier(x.treasure.tier)+" "+esc(x.treasure.name):"❔"}</div></button>`}).join("")}</div>${my?`<p class="note">⭐ 是你的本門。${BEAST.stage().k==="egg"?"你的蛋在懷裡動了一下。":"你的靈獸在門口走來走去。"}</p>`:""}<div class="row"><button class="btn ghost" id="bk">返回</button></div>`;
     $("#bk").onclick=list;app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>quest(it,b.dataset.r));
   }
   async function quest(it,role){
