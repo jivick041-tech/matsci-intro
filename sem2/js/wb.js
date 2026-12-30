@@ -1,7 +1,7 @@
-/* 章節頁：沿用上學期練習簿的版面與作答流程（由 ../index.html 抽出），學習紀錄改接修煉場帳號 */
+/* 章節頁：沿用上學期練習簿的版面與作答流程（由 ../index.html 抽出），學習紀錄改接練習簿帳號 */
 (function(){
 /* ================= State & helpers ================= */
-/* 下學期：作答紀錄存在修煉場帳號裡（MS.mod("wb")），跟著學號同步到雲端 */
+/* 下學期：作答紀錄存在練習簿帳號裡（MS.mod("wb")），跟著學號同步到雲端 */
 let state={q:{},star:{},prog:{ch:{},sub:{}}};
 function bindState(){if(!MS.state.sid){state={q:{},star:{},prog:{ch:{},sub:{}}};return}const m=MS.mod("wb",()=>({q:{},star:{},prog:{ch:{},sub:{}}}));m.q=m.q||{};m.star=m.star||{};m.prog=m.prog||{ch:{},sub:{}};m.prog.ch=m.prog.ch||{};m.prog.sub=m.prog.sub||{};state=m;state.prog.sid=MS.state.sid;state.prog.sname=MS.state.name}
 const save=()=>{if(MS.state.sid)MS.save()};
@@ -206,7 +206,7 @@ function pickPractice(all,plan){
   plan.forEach(([ref,grp,nth])=>{const cands=all.filter(q=>q.ref===ref);const q={...cands[nth||0]};delete q.grp;if(grp)q.grp=grp;used[ref]=(used[ref]||0)+1;q.pk="p_"+ref.replace(/\./g,"_")+(nth?"_"+nth:"");out.push(q)});
   return out;
 }
-/* ================= 下學期：學習紀錄接到修煉場帳號 ================= */
+/* ================= 下學期：學習紀錄接到練習簿帳號 ================= */
 const XPV={zone:8,prac:12,bank1:6,bank2:10,self:3,rate:5};
 const TR={owner:false,dash:false,lastAct:Date.now()};
 function openDash(){}
@@ -260,7 +260,7 @@ function wireFeedback(ch){
   updSubmit();
 }
 
-/* 上學期的 GAME 介面，在這裡改接到修煉場 */
+/* 上學期的 GAME 介面，在這裡改接到練習簿 */
 window.GAME={stars(n,f,t){if(!t)return"";const s=n<t?(n>0?1:0):(f>=Math.ceil(t*2/3)?3:2);return " "+"★".repeat(s)+"☆".repeat(3-s)},vocab(){MS.act(1,"vocab")},self(){},rate(){},time(){},answer(){},review(){},wrong(){},setWeak(){},refreshUser(){}};
 
 /* ================= 啟動 ================= */

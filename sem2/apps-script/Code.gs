@@ -1,6 +1,6 @@
 /** @OnlyCurrentDoc  只要求存取這一份試算表的權限 */
 /* ============================================================
-   材料科學導論（下）修煉場：Google Sheet 後端
+   材料科學導論（下）練習簿：Google Sheet 後端
    用法（每一屆做一次）：
    1. 開一份新的 Google Sheet → 擴充功能 → Apps Script，把這個檔案整份貼上。
    2. 執行一次 setup()（第一次會要求授權），自動建立四張工作表。
@@ -11,8 +11,8 @@
 
    帳號與密碼：
    - 學生第一次登入時自己設定密碼，「帳號」表只存密碼的雜湊值，老師也看不到原密碼。
-   - 選單「修煉場管理 → 重設學生密碼」：清掉密碼，學生下次登入時重新設定。
-   - 選單「修煉場管理 → 更改學號」：學生第一次填錯學號時，把錯的學號改成正確的，修為跟著搬過去。
+   - 選單「練習簿管理 → 重設學生密碼」：清掉密碼，學生下次登入時重新設定。
+   - 選單「練習簿管理 → 更改學號」：學生第一次填錯學號時，把錯的學號改成正確的，修為跟著搬過去。
    - 改姓名：直接在「帳號」表改姓名欄即可。
    ============================================================ */
 
@@ -54,7 +54,7 @@ function checkPw(sid, h) {                                                // 存
 
 /* ---------- 老師用的選單 ---------- */
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu("修煉場管理")
+  SpreadsheetApp.getUi().createMenu("練習簿管理")
     .addItem("重設學生密碼", "menuReset").addItem("更改學號", "menuRename").addItem("重新計算小考成績", "menuRegrade").addToUi();
 }
 function ask(t) { const ui = SpreadsheetApp.getUi(), r = ui.prompt(t, ui.ButtonSet.OK_CANCEL); return r.getSelectedButton() === ui.Button.OK ? r.getResponseText().trim().toUpperCase() : "" }

@@ -14,8 +14,8 @@ window.COHORT = {
      留空 = 只存在本機瀏覽器，不上傳（開發測試用）。 */
   saveUrl: "https://script.google.com/macros/s/AKfycbwTAcrtJH9DjcYyOXjzxON_UyqlLGtUXd8r6JuXHhfX1DajTIkAiowEgawS4cV_6HLY/exec",
 
-  siteOpen: "2027-01-11",             // 修煉場開放日：之前只看得到倒數頁（老師預覽：網址加 ?preview=foem）
-  termStart: "2027-01-11",            // 開學日（和修煉場開放日同一天）
+  siteOpen: "2027-01-11",             // 練習簿開放日：之前只看得到倒數頁（老師預覽：網址加 ?preview=foem）
+  termStart: "2027-01-11",            // 開學日（和練習簿開放日同一天）
   finalExam: "",                      // 期末考日期，之後會用來排期末限時活動
 
   /* 章節：照上課順序排列（ch 是 Callister 第 10 版 An Introduction 的章號，卡片上照課本顯示 Chapter N）。
