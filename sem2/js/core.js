@@ -18,9 +18,9 @@
   const today = () => ymd(new Date(Date.now() + dayOff() * 864e5));
   const dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
 
-  /* ---------- 境界（沿用上學期，學生熟悉） ---------- */
+  /* ---------- 境界（名稱由屆別設定 realms／stages／topRealm 決定） ---------- */
   const MAXLV = 30, need = L => 40 + 20 * L;
-  const REALMS = C.realms || ["鳴骨", "點墨", "觀山", "聽潮", "問雪", "照夜", "摘星", "煮海", "渡虛", "歸一"], STAGES = C.stages || ["初窺", "入微", "圓滿"], TOP = C.topRealm || "無名";
+  const REALMS = C.realms || ["凡境", "聞弦", "鳴骨", "成丹", "點墨", "種蓮", "觀山", "燃燈", "登樓", "執棋"], STAGES = C.stages || ["初窺", "入微", "圓滿"], TOP = C.topRealm || "畫境";
   function lvOf(xp) { let L = 1, r = xp; while (L < MAXLV && r >= need(L)) { r -= need(L); L++ } return { lv: L, into: r, next: L < MAXLV ? need(L) : 0 } }
   const titleOf = lv => lv >= MAXLV ? TOP : REALMS[Math.floor((lv - 1) / 3)] + "・" + STAGES[(lv - 1) % 3];
 
