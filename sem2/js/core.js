@@ -19,7 +19,7 @@
   const dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
 
   /* ---------- 境界（名稱由屆別設定 realms／stages／topRealm 決定） ---------- */
-  const MAXLV = 30, need = L => 40 + 20 * L;
+  const MAXLV = 30, EASE = C.ease || {}, need = L => Math.round((40 + 20 * L) * (L >= (EASE.from || 99) ? EASE.mult : 1));   // ease：後段降低升級所需修為
   const REALMS = C.realms || ["凡境", "聞弦", "鳴骨", "成丹", "點墨", "種蓮", "觀山", "燃燈", "登樓", "執棋"], STAGES = C.stages || ["初窺", "入微", "圓滿"], TOP = C.topRealm || "畫境";
   function lvOf(xp) { let L = 1, r = xp; while (L < MAXLV && r >= need(L)) { r -= need(L); L++ } return { lv: L, into: r, next: L < MAXLV ? need(L) : 0 } }
   const titleOf = lv => lv >= MAXLV ? TOP : REALMS[Math.floor((lv - 1) / 3)] + "・" + STAGES[(lv - 1) % 3];
