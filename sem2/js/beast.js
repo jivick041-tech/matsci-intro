@@ -99,7 +99,7 @@
   MS.on("summary", () => {
     if (!MS.state.sid) return null; const m = M(); if (!m.el) return { char: "", beast: "" };
     const r = ROLES[m.el], st = stage(), br = branch();
-    return { char: r.el + "・" + r.sect + r.cls, beast: callName() + "（" + r.beast + "・" + st.n + (m.form ? "・" + m.form : br.lead ? "・傾向" + br.lead : "") + ((m.marks || []).length ? "・花紋 " + m.marks.length : "") + "）" };
+    return { char: r.el + "・" + r.sect + r.cls, beast: callName() + "（" + r.beast + "・" + st.n + (m.form ? "・" + m.form : br.lead ? "・傾向" + br.lead : "") + ((m.marks || []).length ? "・花紋 " + m.marks.length : "") + (window.SCROLL && SCROLL.full() ? "・畫卷 " + SCROLL.full() : "") + "）" };
   });
   MS.on("badge", () => {
     if (!has()) return MS.state.sid && MS.isOpen("beast") ? `<a href="beast.html" class="bdg">🥚 選一顆蛋</a>` : "";

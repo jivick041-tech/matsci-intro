@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>畫卷｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css?v=202612310002">
+<link rel="stylesheet" href="css/msbar.css?v=202612310002">
+<script src="cohorts/active.js?v=202612310002"></script>
+<script src="js/boot.js?v=202612310002"></script>
+<script src="js/core.js?v=202612310002"></script>
+<script src="js/gate.js?v=202612310002"></script>
+<script src="js/ui.js?v=202612310002"></script>
+<script src="js/beast.js?v=202612310002"></script>
+<script src="js/beast-art.js?v=202612310002"></script>
+<script src="js/fetch.js?v=202612310002"></script>
+<script src="js/scroll.js?v=202612310002"></script>
+<script src="js/cards.js?v=202612310002"></script>
+<script src="js/omen.js?v=202612310002"></script>
+<script src="js/qgen.js?v=202612310002"></script>
+<script src="js/daily.js?v=202612310002"></script>
+<script src="js/encounter.js?v=202612310002"></script>
+<style>
+.tw{max-width:960px;margin:0 auto;padding:32px 20px 72px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+.role{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;cursor:pointer;transition:transform .15s}
+.role:hover{transform:translateY(-3px)}
+.role.sel{border-color:var(--rc);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 25%,transparent)}
+.role svg{display:block;margin:0 auto}.role.sel svg{animation:wob .9s ease-in-out infinite}
+.pick p{margin:0 0 12px;font-size:1.05rem}
+.stagebox.ready svg{animation:wob .5s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.stagebox.born svg{animation:born .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes born{0%{transform:scale(.2);opacity:0;filter:brightness(3)}100%{transform:scale(1);opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){.role svg,.stagebox svg{animation:none!important}}
+.role svg{width:120px;height:120px}
+.pick{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:none}
+.pick.on{display:block}
+.home{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start;margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+@media(max-width:680px){.home{grid-template-columns:1fr}}
+.stagebox{position:relative;text-align:center;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--rc) 18%,transparent),transparent 70%);border-radius:14px;padding:8px}
+.stagebox svg{width:230px;height:230px;cursor:pointer;animation:bob 2.6s ease-in-out infinite}
+.stagebox .b-weak{animation-duration:5s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.heart{position:absolute;font-size:1.4rem;pointer-events:none;animation:up 1s forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.95rem;margin:10px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.meter{height:9px;background:var(--dblk);border-radius:9px;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--rc)}
+.br{display:flex;height:12px;border-radius:9px;overflow:hidden;background:var(--dblk);margin:6px 0}
+.br i{display:block;height:100%}
+.note{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--dblk)}
+.tbox{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:12px}
+
+.gift{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 16px;border:2px dashed var(--rc);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}.gift i{font-style:normal;font-size:1.7rem;animation:wob .8s ease-in-out infinite}
+.loot{text-align:left}.loot .kc{border:1px solid var(--line);border-top:4px solid var(--steel);border-radius:10px;padding:12px 14px;margin:10px 0;color:#1f2a36;background:#fff}.loot .ex{display:flex;gap:10px;align-items:center;margin:8px 0}.loot .ex i{font-style:normal;font-size:1.6rem}
+.bag{margin-top:26px}.bag details{border-top:1px solid var(--line);padding:10px 0}.bag summary{cursor:pointer;font-weight:700}.kcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:10px}
+.kc{border:1px solid var(--line);border-top:4px solid var(--steel);border-radius:10px;padding:10px 12px;background:var(--paper)}.kc b{display:block;overflow-wrap:anywhere}.kc.f b{font-family:var(--f-mono,monospace);font-weight:600}.kc p{margin:4px 0 0;font-size:.9rem}.kc small{color:var(--muted)}
+.funs{display:flex;flex-wrap:wrap;gap:6px;font-size:1.5rem;margin-top:8px}
+.sc{margin:22px 0 34px}.sc h3{margin:0 0 6px}.pic{position:relative;border-radius:4px;overflow:hidden;background:#cbbf9f;box-shadow:0 6px 22px rgba(0,0,0,.18);line-height:0}
+.pic svg.p{display:block;width:100%;height:auto;touch-action:manipulation}.pic .cover{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(90deg,#b9a578 0 3px,#c7b58b 3px 7px);transition:width 1.6s cubic-bezier(.5,0,.2,1)}
+.pic .cover::before{content:"";position:absolute;left:-7px;top:-4px;bottom:-4px;width:14px;border-radius:7px;background:linear-gradient(90deg,#4a2f1b,#8a5a34 45%,#3b2415)}
+.say{margin:10px 0 0;line-height:1.8}.letter{white-space:pre-wrap;border-left:3px solid var(--line);padding:6px 14px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="beast.html" style="color:var(--steel);font-weight:700;text-decoration:none">← 回去</a>
+  <div class="eyebrow" style="margin-top:14px">材料科學導論（下）</div><h2>📜 畫卷</h2>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <div id="app"></div>
+</div>
+<script>
+(function(){
+  "use strict";if(window.SEM2_LOCKED)return;
+  const $=s=>document.querySelector(s),esc=UI.esc,W=600,H=300,K="#26231f";
+  const NAME=["一滴墨","空池","遠山","無燈之夜","高樓","殘局","最後一卷"];
+  const SAY=[
+    ["紙上只有一滴墨。還沒乾。","墨往右邊走了幾步。真的是「走」。","原來是腳印。那個傢伙踩翻了硯台，還一臉不知情。墨還沒乾，你也可以點點看。"],
+    ["一池水，什麼都沒有。","水面下好像有東西。","長出來了。畫是活的，過幾天再來看，它不會等你，但也不會枯。"],
+    ["遠處有山，看不清楚。","山的高低，有點眼熟。","你忽然認出來了。這些山是你一題一題堆起來的，練得越多，山越高。"],
+    ["一片漆黑。","有人點了第一盞燈。","你數了數，每一盞都是你來過的日子。"],
+    ["一座很高的樓，看不到頂。","樓上有人，好像在等誰。","到頂了。牠比你先到，旁邊放著一封信。"],
+    ["一盤下到一半的棋，對面沒有人。","輪到你了。","棋盤邊剩下兩顆子，一黑一白。只能拿一顆。"],
+    ["","","畫裡的人轉過身來。是你。"]];
+  /* ---------- 水墨元件 ---------- */
+  const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,rg=(d,o,x)=>`<path d="${d}" fill="${K}" opacity="${o}" ${x||""}/>`;
+  const pet=(x,y,s,ink,flip)=>{if(!BEAST.has())return "";const m=BEAST.M(),k=BEAST.stage().k;return `<g transform="translate(${x} ${y})${flip?` translate(${s} 0) scale(-1 1)`:""}" ${ink?'style="filter:grayscale(1) contrast(1.15)" opacity=".88"':""}>${BEAST.art(m.el,k,"calm",s).replace("<svg ",`<svg width="${s}" height="${s}" `)}</g>`};
+  function ridge(seed,base,amp,op,hs){const R=rng(seed);let d=`M0 ${H}L0 ${base}`;for(let x=0;x<=W;x+=12){let y=base-amp*(.25+.2*Math.sin(x/37+seed)+.12*R());(hs||[]).forEach(h=>{y-=h[1]*Math.exp(-(((x-h[0])/h[2])**2))});d+=`L${x} ${y.toFixed(1)}`}return rg(d+`L${W} ${H}Z`,op)}
+  const seal=(x,y,t)=>`<g transform="translate(${x} ${y})"><rect width="30" height="30" rx="3" fill="#b8321f"/><text x="15" y="21" text-anchor="middle" font-size="16" style="fill:#fff" font-weight="700">${t}</text></g>`;
+  const paw=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})" fill="${K}" opacity=".78"><ellipse rx="8" ry="6.5"/><circle cx="-8" cy="-9" r="3"/><circle cx="-2.6" cy="-12" r="3.2"/><circle cx="3.6" cy="-12" r="3.2"/><circle cx="9" cy="-8.5" r="3"/></g>`;
+  const drop=(x,y,r)=>`<g fill="${K}"><circle cx="${x}" cy="${y}" r="${r}" opacity=".85"/><circle cx="${x}" cy="${y}" r="${r*1.5}" opacity=".14"/><circle cx="${x+r*1.7}" cy="${y-r}" r="${r*.22}" opacity=".7"/><circle cx="${x-r*1.4}" cy="${y+r*1.2}" r="${r*.16}" opacity=".7"/></g>`;
+  const lotus=(x,y,h,s)=>`<g transform="translate(${x} ${y})"><path d="M0 0Q${s*6} ${-h/2} 0 ${-h}" stroke="${K}" stroke-width="2" fill="none" opacity=".6"/><g transform="translate(0 ${-h}) scale(${s})">${[-62,-34,34,62,0].map((a,i)=>`<path d="M0 4Q-9 -9 0 -26Q9 -9 0 4Z" transform="rotate(${a})" fill="${i===4?"#e58aa0":"#f1b3c1"}" stroke="#8c3b50" stroke-width="1"/>`).join("")}</g></g>`;
+  const lamp=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="22" fill="#ffcf6b" opacity=".16"/><circle r="12" fill="#ffcf6b" opacity=".25"/><path d="M-6 -8H6L8 5Q0 10 -8 5Z" fill="#ffb03b"/><path d="M-3 2Q0 -7 3 2Q0 5 -3 2Z" fill="#fff4c9"/></g>`;
+  
+  const PIC=[
+    ()=>{let b=drop(76,150,30);[[150,186,70],[196,150,60],[246,184,80],[292,146,64],[344,176,84],[388,138,70]].forEach(q=>b+=paw(...q));return b+pet(420,96,150,1)+SCROLL.M().ink.map(p=>drop(p[0],p[1],p[2])).join("")+seal(18,252,"墨")},
+    ()=>{const m=SCROLL.M(),n=Math.min(12,1+Math.floor(Math.max(0,(MS.state.activeDays||0)-(m.base||MS.state.activeDays||0))/3)),X=[430,300,520,190,365,110,560,245,470,60,400,150];let b=`<rect y="150" width="600" height="150" fill="#8fa9ab" opacity=".35"/>`;for(let i=0;i<7;i++)b+=`<path d="M${20+i*83} ${178+i%3*32}q22 -7 44 0t44 0" stroke="${K}" stroke-width="1.2" fill="none" opacity=".3"/>`;[[90,250,46],[250,268,54],[400,246,50],[540,272,44]].forEach(q=>b+=`<ellipse cx="${q[0]}" cy="${q[1]}" rx="${q[2]}" ry="${q[2]*.26}" fill="#3f5a4a" opacity=".6"/>`);for(let i=0;i<n;i++)b+=lotus(X[i],250-(i%4)*9,84+(i*37)%60,.9+(i%3)*.18);return ridge(9,140,46,.14)+b+seal(18,18,"蓮")},
+    ()=>{const c=(BEAST.M().chs)||{},L=MS.C.chapters.map(x=>x.ch),mx=Math.max(20,...L.map(k=>c[k]||0)),hs=L.map((k,i)=>[90+i*(420/Math.max(1,L.length-1)),18+130*Math.sqrt((c[k]||0)/mx),46]);return `<circle cx="500" cy="60" r="24" fill="#c9553a" opacity=".75"/>`+ridge(3,190,60,.12)+ridge(17,226,30,.3,hs)+ridge(5,262,34,.62)+hs.map((h,i)=>`<text x="${h[0]}" y="${(Math.max(24,212-h[1])-(i%2)*17).toFixed(0)}" text-anchor="middle" font-size="12" fill="${K}" opacity=".62">${esc(MS.C.chapters[i].name.length>7?MS.C.chapters[i].name.slice(0,6)+"…":MS.C.chapters[i].name)}</text>`).join("")+pet(20,206,84,1)+seal(552,252,"山")},
+    ()=>{const n=Math.min(110,MS.state.activeDays||1),R=rng(77);let b=`<rect width="600" height="300" fill="#14192b"/><path d="M0 300V236Q90 210 170 240T360 228T600 246V300Z" fill="#090c16"/>`;for(let i=0;i<n;i++)b+=lamp(24+R()*552,26+R()*188,.42+R()*.5);return b+pet(262,206,84)+seal(552,252,"燈")},
+    ()=>{let b=ridge(12,250,40,.16)+ridge(4,276,26,.3);for(let i=0;i<5;i++){const w=150-i*18,y=262-i*42;b+=`<g fill="${K}"><rect x="${300-w/2+10}" y="${y-26}" width="${w-20}" height="26" opacity=".2"/>${[0,1,2,3].map(j=>`<rect x="${300-w/2+12+j*(w-28)/3}" y="${y-26}" width="4" height="26" opacity=".7"/>`).join("")}<path d="M${300-w/2-16} ${y-24}Q${300-w/2+6} ${y-30} ${300-w/2+20} ${y-42}H${300+w/2-20}Q${300+w/2-6} ${y-30} ${300+w/2+16} ${y-24}Q300 ${y-32} ${300-w/2-16} ${y-24}Z" opacity=".85"/></g>`}return b+pet(262,-4,76)+`<g transform="translate(352 40) rotate(8)"><rect width="34" height="22" fill="#fbf4e2" stroke="${K}"/><path d="M0 0L17 12L34 0" fill="none" stroke="${K}"/></g><path d="M60 70q14 -10 26 0q12 -10 26 0M130 46q9 -7 17 0q8 -7 17 0" stroke="${K}" stroke-width="2" fill="none" opacity=".6"/>`+seal(552,252,"樓")},
+    ()=>{let b=`<rect x="150" y="22" width="256" height="256" fill="#d9bd85" stroke="${K}" stroke-width="2"/>`;for(let i=0;i<9;i++)b+=`<path d="M166 ${38+i*28}H390M${166+i*28} 38V262" stroke="${K}" stroke-width="1" opacity=".65"/>`;[[2,2,0],[3,2,1],[3,3,0],[4,3,1],[2,3,0],[4,4,0],[5,4,1],[5,5,0],[6,4,1],[4,2,1],[6,6,0],[3,5,1],[2,6,1]].forEach(q=>b+=`<circle cx="${166+q[0]*28}" cy="${38+q[1]*28}" r="12" fill="${q[2]?"#fbfaf5":"#1c1a18"}" stroke="${K}"/>`);const s=SCROLL.M().stone;if(s)b+=`<circle cx="${166+5*28}" cy="${38+3*28}" r="12" fill="${s==="白"?"#fbfaf5":"#1c1a18"}" stroke="#b8321f" stroke-width="2.5"/>`;return b+pet(430,120,150,0,1)+seal(18,252,"棋")},
+    ()=>{let b=ridge(3,170,70,.12)+ridge(8,214,50,.26)+`<circle cx="470" cy="70" r="30" fill="#c9553a" opacity=".8"/>`+lotus(70,280,70,1)+lotus(116,286,50,.8)+lamp(200,60,.7)+lamp(150,96,.5)+lamp(250,100,.45)+`<path d="M0 266Q160 240 320 262T600 250V300H0Z" fill="${K}" opacity=".5"/>`;return b+`<g transform="translate(268 150)"><path d="M22 40Q0 60 4 112H56Q60 60 38 40Z" fill="#33506b"/><path d="M30 44L20 112M30 44L42 112" stroke="#fff" opacity=".35"/><circle cx="30" cy="24" r="17" fill="#f3d9bf"/><path d="M12 24Q10 2 30 3Q50 2 48 24Q42 12 30 13Q18 12 12 24Z" fill="${K}"/><path d="M24 26q2 2 4 0M33 26q2 2 4 0M26 33q4 3 8 0" stroke="${K}" fill="none" stroke-width="1.6"/></g>`+pet(330,112,170)+`<text x="582" y="26" font-size="17" fill="${K}" style="writing-mode:vertical-rl">${esc(MS.state.name||"")}</text>`+seal(560,252,"成")}
+  ];
+  const svg=i=>`<svg class="p" data-i="${i}" viewBox="0 0 ${W} ${H}" role="img" aria-label="畫卷：${NAME[i]}"><rect width="600" height="300" fill="#f4ecd8"/>${PIC[i]()}</svg>`;
+  function extra(i){
+    if(i===4){const t=(COHORT.letter||"").trim();return t?`<div class="letter">${esc(t)}</div>`:`<div class="letter">信封裡是空的。署名的地方，有人用鉛筆寫了一個「待」字。</div>`}
+    if(i===5){const s=SCROLL.M().stone;return s?`<p class="note">${s==="黑"?"你拿了黑子。落下的時候，袖子裡飄出幾根羽毛。":"你拿了白子。底下壓著一張避雷符。"}</p>`:`<div class="btns"><button class="btn" data-stone="黑">⚫ 黑</button><button class="btn ghost" data-stone="白">⚪ 白</button></div>`}
+    if(i===6)return `<p class="note">${esc(MS.state.name)}　練功 ${MS.state.activeDays} 天，走到這裡。這一卷沒有第二份，記得截圖。</p>`;return ""}
+  function one(i,demo){
+    const s=demo?3:SCROLL.seen(i),c=demo?3:SCROLL.can(i),t=i===6?100:s*100/3;
+    return `<section class="sc" id="s${demo?"d":""}${i}"><h3>${s>=3?NAME[i]:"第"+"一二三四五六七"[i]+"卷"}</h3><div class="pic">${s?svg(i):`<svg class="p" viewBox="0 0 600 300"><rect width="600" height="300" fill="#f4ecd8"/></svg>`}<div class="cover" style="width:${s?100-t:100}%"></div></div>
+      ${s?`<p class="say">${SAY[i][s-1]}</p>`:""}${s>=3&&!demo?extra(i):""}${c>s?`<button class="btn" data-un="${i}" style="margin-top:8px">${s?"再拉開一點":"拉開"}</button>`:s<3?`<p class="note">拉不動了。好像還不到時候。</p>`:""}</section>`}
+  function render(){
+    if(!MS.state.sid){$("#app").innerHTML='<p>請先登入。</p>';return}
+    let h="";if(!SCROLL.has())h='<p class="lead" style="margin-top:20px">這裡是一面空牆。</p>';else for(let i=SCROLL.N-1;i>=0;i--)if(SCROLL.can(i)>0)h+=one(i);
+    if(MS.isTeacher())h+=`<div class="tbox"><b>🧑‍🏫 老師預覽（學生看不到）</b><p class="note">從「點墨」起每個境界一卷，每升一階展開三分之一。「高樓」那卷的信，內容放在屆別設定的 letter，請老師提供。</p>${Array.from({length:SCROLL.N},(_,i)=>`<h4>${MS.C.realms[SCROLL.FIRST+i]||MS.C.topRealm}</h4>`+one(i,1)).join("")}</div>`;
+    $("#app").innerHTML=h}
+  document.addEventListener("click",e=>{
+    const u=e.target.closest("[data-un]"),st=e.target.closest("[data-stone]"),p=e.target.closest("svg.p[data-i='0']");
+    if(u){const i=+u.dataset.un,a=SCROLL.seen(i);if(!SCROLL.unroll(i))return;UI.render();const c=$("#s"+i+" .cover"),w=c.style.width;c.style.transition="none";c.style.width=(100-a*100/3)+"%";c.getBoundingClientRect();c.style.transition="";c.style.width=w;return}
+    if(st){if(SCROLL.stone(st.dataset.stone))UI.render();return}
+    if(p&&p.closest("#s0")&&SCROLL.seen(0)>=3){const r=p.getBoundingClientRect(),m=SCROLL.M();if(m.ink.length>=40)m.ink.shift();m.ink.push([Math.round((e.clientX-r.left)/r.width*W),Math.round((e.clientY-r.top)/r.height*H),4+Math.round(Math.random()*9)]);MS.save();render()}
+  });
+  UI.render=render;MS.on("login",render);MS.on("logout",render);MS.on("sync",render);UI.mountBar("#msbar");UI.start();render();
+})();
+</script>
+</body>
+</html>

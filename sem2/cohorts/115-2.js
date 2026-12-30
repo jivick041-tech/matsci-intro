@@ -34,6 +34,7 @@ window.COHORT = {
     daily:     { name: "每日修煉", on: true },
     encounter: { name: "奇遇",     on: true },
     fetch:     { name: "靈獸叼東西與小本事", on: true },
+    scroll:    { name: "畫卷", on: true },
     omen:      { name: "天機籤",   on: true },
     beast:     { name: "靈蛋", on: true },
     adult:     { name: "成獸進化", open: null },      // 建議期中考那週：填日期後，境界到的人都能摸牠變成獸
@@ -69,6 +70,9 @@ window.COHORT = {
   realms: ["凡境", "聞弦", "鳴骨", "成丹", "點墨", "種蓮", "觀山", "燃燈", "登樓", "執棋"],
   stages: ["初窺", "入微", "圓滿"],
   topRealm: "畫境",
+
+  /* 畫卷「高樓」裡的信：老師寫給走到「登樓」的學生。留空時，學生看到的是空信封 */
+  letter: "",
 
   /* 靈獸叼回來的東西（學生端不公布）：每份必有一張重點卡；以下是附帶東西的機率 % */
   fetch: {

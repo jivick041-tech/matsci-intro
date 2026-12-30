@@ -32,6 +32,7 @@ sem2/                 下學期練習簿
   ttt.html            第 10 章互動教具（核生成、Avrami、恆溫熱處理、連續冷卻）
   chapters/ch10.js    第 10 章內容；ch10-gen.js 為隨機題型
   js/beast-art.js     成獸、聖獸（各 10 種）與花紋的繪圖
+  scroll.html／js/scroll.js  畫卷（點墨起每境界一卷，共 7 卷；「高樓」的信在 cohorts 的 letter）
   js/fetch.js         靈獸叼東西、小布袋、每日修煉的小幫忙；機率在 cohorts 的 fetch 段
   js/cards.js         重點卡（由 tools/build-cards.js 從章節內容產生；新增或修改章節後要重跑 node tools/build-cards.js）
   js/core.js          核心引擎：存檔、每日結算、修為、有練習判定、雲端同步、事件匯流排

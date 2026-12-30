@@ -6,21 +6,22 @@
 <title>靈蛋｜材料科學與工程導論（下）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="css/wb.css?v=202612302354">
-<link rel="stylesheet" href="css/msbar.css?v=202612302354">
-<script src="cohorts/active.js?v=202612302354"></script>
-<script src="js/boot.js?v=202612302354"></script>
-<script src="js/core.js?v=202612302354"></script>
-<script src="js/gate.js?v=202612302354"></script>
-<script src="js/ui.js?v=202612302354"></script>
-<script src="js/beast.js?v=202612302354"></script>
-<script src="js/beast-art.js?v=202612302354"></script>
-<script src="js/fetch.js?v=202612302354"></script>
-<script src="js/cards.js?v=202612302354"></script>
-<script src="js/omen.js?v=202612302354"></script>
-<script src="js/qgen.js?v=202612302354"></script>
-<script src="js/daily.js?v=202612302354"></script>
-<script src="js/encounter.js?v=202612302354"></script>
+<link rel="stylesheet" href="css/wb.css?v=202612310002">
+<link rel="stylesheet" href="css/msbar.css?v=202612310002">
+<script src="cohorts/active.js?v=202612310002"></script>
+<script src="js/boot.js?v=202612310002"></script>
+<script src="js/core.js?v=202612310002"></script>
+<script src="js/gate.js?v=202612310002"></script>
+<script src="js/ui.js?v=202612310002"></script>
+<script src="js/beast.js?v=202612310002"></script>
+<script src="js/beast-art.js?v=202612310002"></script>
+<script src="js/fetch.js?v=202612310002"></script>
+<script src="js/scroll.js?v=202612310002"></script>
+<script src="js/cards.js?v=202612310002"></script>
+<script src="js/omen.js?v=202612310002"></script>
+<script src="js/qgen.js?v=202612310002"></script>
+<script src="js/daily.js?v=202612310002"></script>
+<script src="js/encounter.js?v=202612310002"></script>
 <style>
 .tw{max-width:960px;margin:0 auto;padding:32px 20px 72px}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
@@ -92,7 +93,7 @@
       <div class="stagebox ${st.ready?"ready":""}" id="stagebox">${BEAST.art(m.el,st.k,md.k,230)}<div class="note">${st.ready?(egg?"輕輕敲一下蛋殼":"摸摸牠"):"點牠一下"}</div></div>
       <div><div><span class="chip" style="background:${r.color};color:#fff">${r.sect}</span> <b>${esc(MS.state.name)}</b></div>
         <h3 style="margin:10px 0 2px">${esc(BEAST.callName())} <button class="btn ghost sm" data-a="rename">取名字</button></h3>
-        <p>${feel}</p>${more}${gift(egg)}
+        <p>${feel}</p>${more}${gift(egg)}${window.SCROLL&&SCROLL.has()?`<a class="gift" href="scroll.html" style="text-decoration:none"><i style="${SCROLL.fresh()?"":"animation:none"}">📜</i><span>${SCROLL.fresh()?"牆角的畫卷，好像動了一下。":"牆角立著一卷畫。"}</span></a>`:""}
         <div class="note">一起走過 ${m.bond||0} 天</div></div></div>`;
   }
 
