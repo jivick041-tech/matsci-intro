@@ -30,7 +30,7 @@ function qHTML(ch,key,no,q){
   else if(q.t==="match")body=`<div class="rows">${q.items.map((it,ii)=>`<div class="row" id="w-${id}-${ii}"><span class="lab">${it[0]}</span><select id="i-${id}-${ii}" aria-label="${esc(it[0])}"><option value="">選擇…</option>${q.opts.map((o,oi)=>`<option value="${oi}">${o}</option>`).join("")}</select><span class="mk"></span></div>`).join("")}</div>`;
   else body=`<textarea id="i-${id}-0" placeholder="先寫下你的答案，再按「看參考答案」對照。" aria-label="你的答案"></textarea>`;
   const btns=q.t==="open"?`<button class="b" data-act="reveal">看參考答案</button>${q.h?'<button class="b ghost" data-act="hint">提示</button>':""}`:`<button class="b" data-act="check">檢查答案</button>${q.h?'<button class="b ghost" data-act="hint">提示</button>':""}<button class="b ghost" data-act="show">看詳解</button>`;
-  return `<div class="q" id="q-${id}"><div class="qh"><span class="no">${no}</span><p class="stem">${q.s.replace(/\n/g,"<br>")}</p><span class="tags">${q.lv?`<span class="tag lv${q.lv}">${q.lv===1?"基礎":"活用"}</span>${q.z?`<span class="tag">${q.z}</span>`:""}`:""}${q.ref?`<span class="tag book">課本 ${q.ref}</span>`:""}<span class="tag">${map[q.t]}</span></span></div>${q.sfig?`<figure class="fig qfig"><div class="figbox">${FIG[q.sfig]()}</div></figure>`:""}${body}<div class="acts">${btns}</div><div class="fbz" aria-live="polite"></div></div>`;
+  return `<div class="q" id="q-${id}"><div class="qh"><span class="no">${no}</span><p class="stem">${q.s.replace(/\n/g,"<br>")}</p><span class="tags">${q.lv?`<span class="tag lv${q.lv}">${q.lv===1?"基礎":"活用"}</span>${q.z?`<span class="tag">${q.z}</span>`:""}`:""}${q.ref?`<span class="tag book">習題 ${q.ref}</span>`:""}<span class="tag">${map[q.t]}</span></span></div>${q.sfig?`<figure class="fig qfig"><div class="figbox">${FIG[q.sfig]()}</div></figure>`:""}${body}<div class="acts">${btns}</div><div class="fbz" aria-live="polite"></div></div>`;
 }
 function solText(q){
   if(q.t==="mc")return `正確答案：(${"ABCD"[q.a]}) ${q.o[q.a]}<br>${q.e}`;
@@ -123,8 +123,8 @@ function render(ci){
   });
   h+=`</section>`;
 
-  h+=`<section class="step" id="sec-practice"><div class="stephead"><span class="sn">STEP 4</span><h3>實力加強</h3><span class="ref">課本章末習題（第十版題號）</span><span class="zsc" id="zs-p"></span></div>
-    <p class="guide" style="margin-top:12px">精選本章最重要的課本習題（第十版題號），完成所有觀念驗證後再做。計算、選擇與配對題會自動批改；問答與作圖題請先自己寫或畫，再對照參考答案自行評分。想多練習的同學，可以做課本 ${ch.moreRange} 的其他習題。</p>
+  h+=`<section class="step" id="sec-practice"><div class="stephead"><span class="sn">STEP 4</span><h3>實力加強</h3><span class="ref">改寫自課本章末習題</span><span class="zsc" id="zs-p"></span></div>
+    <p class="guide" style="margin-top:12px">精選本章最重要的課本習題，完成所有觀念驗證後再做。<b>題號只是練習簿的編號</b>：課本第 10 版有不同版本，題號和數字可能和你手上的課本不同，以這裡的題目為準。計算、選擇與配對題會自動批改；問答與作圖題請先自己寫或畫，再對照參考答案自行評分。想多練習的同學，可以做課本第 ${ch.num} 章章末的其他習題。</p>
     ${ch.practice.map((q,pi)=>(q.grp?`<div class="lab-h">${q.grp}</div>`:"")+qHTML(ch,q.pk,"P"+(pi+1),q)).join("")}</section>`+bankHTML(ch)+feedbackHTML(ch);
 
   h+=`<section class="step" id="sec-review"><div class="stephead"><span class="sn">STEP ${steps.length}</span><h3>名詞總複習</h3><span class="ref">標「課本」者為課本 Important Terms and Concepts</span></div>
