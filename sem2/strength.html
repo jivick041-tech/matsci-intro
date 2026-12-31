@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>強化互動教具｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css?v=202612311725">
+<link rel="stylesheet" href="css/msbar.css?v=202612311725">
+<script src="cohorts/active.js?v=202612311725"></script>
+<script src="js/boot.js?v=202612311725"></script>
+<script src="js/core.js?v=202612311725"></script>
+<script src="js/gate.js?v=202612311725"></script>
+<script src="js/ui.js?v=202612311725"></script>
+<script src="js/beast.js?v=202612311725"></script>
+<script src="js/beast-art.js?v=202612311725"></script>
+<script src="js/fetch.js?v=202612311725"></script>
+<script src="js/scroll.js?v=202612311725"></script>
+<script src="js/omen.js?v=202612311725"></script>
+<script src="js/qgen.js?v=202612311725"></script>
+<script src="js/daily.js?v=202612311725"></script>
+<script src="js/encounter.js?v=202612311725"></script>
+<script src="js/wbfig.js?v=202612311725"></script>
+<script src="js/mech.js?v=202612311725"></script>
+<style>
+.tw{max-width:900px;margin:0 auto;padding:32px 20px 72px}
+.tw section{margin-top:40px;scroll-margin-top:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:.92rem;margin:12px 0 8px}
+.ctl input[type=number],.ctl select{font:inherit;padding:3px 8px;border:1px solid var(--line);background:var(--paper);color:inherit;width:6em}.ctl select{width:auto}
+.ctl input[type=range]{width:180px;max-width:100%}
+.out{font-size:.98rem;margin-top:10px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--paper)}.out b{color:var(--accent)}.out.bad{border-color:var(--bad)}.out.bad b{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./#ch7" style="color:var(--steel);font-weight:700;text-decoration:none">← 回第 7 章 差排與強化機制</a>
+  <div class="eyebrow" style="margin-top:14px">Chapter 7 · 互動教具</div><h2>強化：動手轉轉看</h2>
+  <p class="lead">轉動單晶，看滑動面上的剪應力怎麼變；調整晶粒大小、冷加工量與退火時間，看強度跟著怎麼走。</p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <section id="schmid"><div class="stephead"><span class="sn">教具 1</span><h3>單晶的分解剪應力</h3></div>
+    <div class="ctl"><label>滑動面傾角 φ <input type="range" id="sp" min="0" max="90" value="60"> <b id="spv"></b></label><label>滑動方向偏轉 <input type="range" id="sr" min="0" max="90" value="0"> <b id="srv"></b></label><label>外加拉應力 <input type="range" id="ss" min="1" max="40" value="12"> <b id="ssv"></b></label><label>τ_crss <input type="number" id="st" value="6.2" step="0.1" min="0.1"> MPa</label></div>
+    <div class="figbox" id="sf"></div><div class="out" id="so"></div></section>
+  <section id="hp"><div class="stephead"><span class="sn">教具 2</span><h3>晶粒大小與降伏強度</h3></div>
+    <div class="ctl"><label>晶粒直徑 <input type="range" id="hd" min="-3" max="-0.8" step="0.02" value="-2"> <b id="hdv"></b></label><span>黃銅：σ₀ = 25 MPa，k_y = 12.5 MPa·mm^(1/2)</span></div>
+    <div class="figbox" id="hf"></div><div class="out" id="ho"></div></section>
+  <section id="cw"><div class="stephead"><span class="sn">教具 3</span><h3>冷加工設計</h3></div>
+    <div class="ctl"><label>材料 <select id="cm"><option value="brass">黃銅</option><option value="steel">1040 鋼</option><option value="copper">銅</option></select></label><label>冷加工量 <input type="range" id="cc" min="0" max="60" step="0.5" value="20"> <b id="ccv"></b></label></div>
+    <div class="ctl"><label>要求降伏強度 ≥ <input type="number" id="cy" value="345"> MPa</label><label>要求延性 ≥ <input type="number" id="ce" value="20"> %EL</label></div>
+    <div class="figbox" id="cf"></div><div class="out" id="co"></div></section>
+  <section id="grow"><div class="stephead"><span class="sn">教具 4</span><h3>晶粒成長</h3></div>
+    <div class="ctl"><label>原始直徑 d₀ <input type="number" id="g0" value="0.031" step="0.001" min="0.001"> mm</label><label>K <input type="number" id="gk" value="0.0000544" step="0.000001" min="0" style="width:8.5em"> mm²/min</label><label>時間 <input type="range" id="gt" min="0" max="300" value="100"> <b id="gtv"></b></label></div>
+    <div class="figbox" id="gf"></div><div class="out" id="go"></div></section>
+</div>
+<script>
+(function(){
+  "use strict";if(window.SEM2_LOCKED)return;
+  const $=i=>document.getElementById(i),n=i=>+$(i).value||0,rad=Math.PI/180,M=MECH;
+  let last=0;const use=()=>{if(Date.now()-last>20000&&MS.state.sid){last=Date.now();MS.act(1,"tool")}};
+  const dot=(X,Y,x,y,c)=>C(X(x).toFixed(1),Y(y).toFixed(1),6,c);
+  function schmid(){
+    const p=n("sp"),q=n("sr"),s=n("ss"),tc=n("st"),cl=Math.sin(p*rad)*Math.cos(q*rad),lam=Math.acos(cl)/rad,t=s*Math.cos(p*rad)*cl,sch=Math.cos(p*rad)*cl;
+    $("spv").textContent=p+"°";$("srv").textContent=q+"°";$("ssv").textContent=s+" MPa";
+    const cx=170,cy=150,rx=60,e=p*rad,tilt=-(p),hh=Math.min(110,rx*Math.tan(e));let b=ARROW("ats");
+    /* 側視：圓棒與滑動面（傾角 φ：法線與拉伸軸夾 φ） */
+    b+=`<rect x="${cx-rx}" y="30" width="${rx*2}" height="240" class="fss st"/>`+(p<62?`<path d="M${cx-rx} ${cy+hh}L${cx+rx} ${cy-hh}" class="lna"/>`:`<path d="M${cx-110/Math.tan(e)} ${cy+110}L${cx+110/Math.tan(e)} ${cy-110}" class="lna"/>`);
+    b+=`<path d="M${cx} ${cy}l${(-80*Math.sin(e)).toFixed(1)} ${(-80*Math.cos(e)).toFixed(1)}" class="lns" marker-end="url(#ats)"/>`+L(cx,16,cx,286,"lnm dash")+`<path d="M${cx} 28V4" class="ln" marker-end="url(#ats)"/><path d="M${cx} 272V296" class="ln" marker-end="url(#ats)"/>`+T(cx+12,20,"σ = "+s+" MPa","b","start")+T(cx-76,150-84*Math.cos(e),"法線","sm ts","end")+T(cx+66,cy-Math.min(hh,100)-4,"滑動面","sm ta","start");
+    const x0=350,k=v=>Math.min(1,v)*210;b+=T(x0,70,"cos φ cos λ","b","start")+`<rect x="${x0}" y="80" width="210" height="18" class="ln"/><rect x="${x0}" y="80" width="${k(sch/.5)}" height="18" class="fs"/>`+T(x0+216,94,sch.toFixed(3),"b","start")+T(x0+210,114,"最大 0.5","sm mut","end");
+    const mx=Math.max(t,tc)*1.15||1;b+=T(x0,160,"τ_R 與 τ_crss（MPa）","b","start")+`<rect x="${x0}" y="170" width="210" height="18" class="ln"/><rect x="${x0}" y="170" width="${k(t/mx)}" height="18" class="fa"/>`+L(x0+k(tc/mx),164,x0+k(tc/mx),194,"lns")+T(x0+k(tc/mx),208,"τ_crss","sm ts")+T(x0+216,184,t.toFixed(2),"b ta","start");
+    $("sf").innerHTML=svg(620,300,"單晶受拉與分解剪應力",b);
+    const ok=t>=tc;$("so").className="out"+(ok?"":" bad");$("so").innerHTML=`φ = ${p}°，λ = ${lam.toFixed(1)}°　→　τ_R = ${s} × cos ${p}° × cos ${lam.toFixed(1)}° = <b>${t.toFixed(2)} MPa</b>，${ok?"<b>達到 τ_crss，開始滑移</b>":"<b>還不會滑移</b>"+(sch>.001?`，要 ${(tc/sch).toFixed(1)} MPa 才會降伏`:"，這個方位再大的拉力也不會讓它滑移")}。`;
+  }
+  function hp(){const d=10**n("hd"),x=d**-.5,y=25+12.5*x;$("hdv").textContent=d.toPrecision(2)+" mm";
+    $("hf").innerHTML=M.plot({label:"Hall–Petch 圖",w:560,h:290,x:[0,34,[0,5,10,15,20,25,30],"d⁻¹ᐟ²（mm⁻¹ᐟ²）"],y:[0,450,[0,100,200,300,400],"降伏強度（MPa）"],cs:[{p:[[0,25],[33,437.5]],line:1,c:"lna"}],extra:(X,Y)=>L(X(x),Y(0),X(x),Y(y),"lns dash")+L(X(0),Y(y),X(x),Y(y),"lns dash")+dot(X,Y,x,y,"fs")});
+    $("ho").innerHTML=`d^(−1/2) = ${x.toFixed(1)} mm^(−1/2)　→　σ_y = 25 + 12.5 × ${x.toFixed(1)} = <b>${y.toFixed(0)} MPa</b>`}
+  function cw(){const m=M.CW[$("cm").value],c=n("cc"),ys=n("cy"),el=n("ce"),v=P=>M.val(P,c),lo=ys<=m.ys[0][1]?0:M.inv(m.ys,ys),hi=el>=m.el[0][1]?NaN:el<=m.el[m.el.length-1][1]?60:M.inv(m.el,el);$("ccv").textContent=c+" %CW";
+    const top=m===M.CW.steel?1000:600,ok=lo<=hi,E=m.el.map(p=>[p[0],p[1]/70*top]);
+    $("cf").innerHTML=M.plot({label:"冷加工量與性質",w:580,h:320,r:52,x:[0,60,[0,10,20,30,40,50,60],"冷加工量（%CW）"],y:[0,top,[0,.2,.4,.6,.8,1].map(k=>[k*top,Math.round(k*top)]),"強度（MPa）"],cs:[{p:m.ts.filter(p=>p[0]<=60).concat(m.ts.some(p=>p[0]===60)?[]:[[60,M.val(m.ts,60)]]),c:"lna"},{p:m.ys.filter(p=>p[0]<=60).concat(m.ys.some(p=>p[0]===60)?[]:[[60,M.val(m.ys,60)]]),c:"lna dash"},{p:E.filter(p=>p[0]<=60).concat(E.some(p=>p[0]===60)?[]:[[60,M.val(E,60)]]),c:"lns"}],
+      extra:(X,Y,B)=>(ok?`<rect x="${X(lo)}" y="${B.y1}" width="${Math.max(2,X(Math.min(60,hi))-X(lo))}" height="${B.y0-B.y1}" class="fas" style="opacity:.6"/>`:"")+L(X(c),B.y0,X(c),B.y1,"ln dash")+dot(X,Y,c,v(m.ts),"fa")+dot(X,Y,c,v(m.ys),"fa")+dot(X,Y,c,v(m.el)/70*top,"fs")+[0,14,28,42,56,70].map(k=>T(B.x1+6,Y(k/70*top)+4,k,"sm ts","start")).join("")+`<text transform="translate(572 ${(B.y0+B.y1)/2}) rotate(90)" text-anchor="middle">%EL</text>`+T(B.x1-8,B.y1+16,"實線 TS　虛線 σ_y　藍線 延性","sm","end")});
+    $("co").className="out"+(ok?"":" bad");$("co").innerHTML=`${m.n}冷加工 ${c}%：TS ≈ <b>${v(m.ts).toFixed(0)}</b> MPa、σ_y ≈ <b>${v(m.ys).toFixed(0)}</b> MPa、延性 ≈ <b>${v(m.el).toFixed(0)}</b> %EL<br>`+(ok?`兩個要求都符合的範圍（色塊）：<b>${lo.toFixed(0)}～${hi.toFixed(0)} %CW</b>`:`<b>這組要求做不到</b>：強度與延性的範圍沒有重疊。`)}
+  function grow(){const d0=n("g0"),K=n("gk"),t=n("gt"),f=x=>Math.sqrt(d0*d0+K*x),top=Math.max(.02,Math.ceil(f(300)*1.1*50)/50),P=[];for(let i=0;i<=300;i+=15)P.push([i,f(i)]);$("gtv").textContent=t+" min";
+    $("gf").innerHTML=M.plot({label:"晶粒直徑對時間",w:560,h:280,x:[0,300,[0,50,100,150,200,250,300],"時間（min）"],y:[0,top,[0,.25,.5,.75,1].map(k=>[k*top,(k*top).toFixed(3)]),"晶粒直徑（mm）"],cs:[{p:P,c:"lna"}],extra:(X,Y)=>L(X(t),Y(0),X(t),Y(f(t)),"lns dash")+dot(X,Y,t,f(t),"fs")});
+    $("go").innerHTML=`d = √(${d0}² + ${K} × ${t}) = <b>${f(t).toFixed(3)} mm</b>　依黃銅的 Hall–Petch 關係，σ_y ≈ ${(25+12.5/Math.sqrt(f(t))).toFixed(0)} MPa`}
+  const G=[[["sp","sr","ss","st"],schmid],[["hd"],hp],[["cc","cy","ce"],cw],[["g0","gk","gt"],grow]];
+  G.forEach(([ids,f])=>{ids.forEach(i=>$(i).addEventListener("input",()=>{f();use()}));f()});
+  const DEF={steel:[620,12],brass:[345,20],copper:[250,10]};$("cm").onchange=()=>{const d=DEF[$("cm").value];$("cy").value=d[0];$("ce").value=d[1];cw();use()};
+  UI.mountBar("#msbar");UI.start();
+  if(location.hash){const e=document.querySelector(location.hash);if(e)e.scrollIntoView()}
+})();
+</script>
+</body>
+</html>

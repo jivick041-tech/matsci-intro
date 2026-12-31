@@ -13,7 +13,7 @@ const K=(ch,k)=>"c"+ch.num+"-"+k;
 
 function parseNum(raw){
   const sup={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-"};
-  let s=String(raw).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>sup[c]).replace(/[−–—]/g,"-").replace(/[\s,]/g,"").replace(/[()]/g,"");
+  let s=String(raw).trim().replace(/[０-９．－＋ｅＥ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/，/g,",").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>sup[c]).replace(/[−–—]/g,"-").replace(/[\s,]/g,"").replace(/[()]/g,"");
   s=s.replace(/^([+-]?[\d.]+)[×xX*]10\^?([+-]?\d+)$/,"$1e$2").replace(/^10\^([+-]?\d+)$/,"1e$1");
   if(s===""||!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s))return NaN;
   return Number(s);
@@ -95,7 +95,7 @@ function render(ci){
   const termList=Object.keys(ch.termsMap);
   const zoneOf={};ch.zones.forEach(z=>z.terms.forEach(t=>zoneOf[t]=z.code));
   const steps=[["goals","學習目標","先知道要學會什麼"],["vocab","單字預習",`${vTotal} 個原文用字`],["concepts","觀念講解",`${ch.zones.length} 個觀念區＋觀念驗證`],["practice","實力加強",`${ch.practice.length} 題課本習題`],...(ch.bank&&ch.bank.length?[["bank","題庫練功",`${ch.bank.filter(q=>q.lv===1).length} 基礎＋${ch.bank.filter(q=>q.lv===2).length} 活用`]]:[]),["review","名詞總複習",`${termList.length} 個名詞自我測驗`]];
-  let h=`<div class="strip" role="navigation" aria-label="本章段落">${steps.map((s,i)=>i===2?`<button class="chip" data-go="${s[0]}"><b>${i+1}</b>${s[1]}</button>`+ch.zones.map((z,zi)=>`<button class="chip mini" data-go="z${zi}" title="${z.title}">${z.code.slice(2)}</button>`).join(""):`<button class="chip" data-go="${s[0]}"><b>${i+1}</b>${s[1]}</button>`).join("")}</div>
+  let h=`<div class="strip" role="navigation" aria-label="本章段落">${steps.map((s,i)=>i===2?`<button class="chip" data-go="${s[0]}"><b>${i+1}</b>${s[1]}</button>`+ch.zones.map((z,zi)=>`<button class="chip mini" data-go="z${zi}" title="${z.title}">${z.code.split("-")[1]}</button>`).join(""):`<button class="chip" data-go="${s[0]}"><b>${i+1}</b>${s[1]}</button>`).join("")}</div>
    <div class="eyebrow">Chapter ${ch.num}</div><h2>第 ${ch.num} 章　${ch.name}</h2><p class="en">${ch.en}</p>
    <p class="lead">${ch.lead}</p>${ch.exam?`<p><a class="b" href="exam.html?ch=${ch.num}" style="background:var(--accent);border-color:var(--accent)">📝 本章小考與情境闖關</a></p>`:`<p><span class="b ghost" style="cursor:default;opacity:.7">📝 本章小考與情境闖關（開學後開放）</span></p>`}
    <div class="route" style="--nsteps:${steps.length}" aria-label="建議學習順序">${steps.map((s,i)=>`<button data-go="${s[0]}"><span class="n">STEP ${i+1}</span><span class="t">${s[1]}</span><span class="d">${s[2]}</span></button>`).join("")}</div><div class="syncbox" id="syncbox"></div>`;
@@ -265,8 +265,13 @@ window.GAME={stars(n,f,t){if(!t)return"";const s=n<t?(n>0?1:0):(f>=Math.ceil(t*2
 
 /* ================= 啟動 ================= */
 const CHAPTERS=[],LOCKED=[];
+/* 選擇題選項打散：同一題每次順序都一樣（用題號算），避免正確答案集中在某個位置。數字選項、「做不到」這類選項保持原順序 */
+function mixOpts(ch){if(ch.mixed)return;ch.mixed=1;allQs(ch).forEach(([k,q])=>{
+  if(q.t!=="mc"||q.o.every(o=>/^[約−-]?\s*[\d.]/.test(o))||q.o.some(o=>/^(做不到|可以|不可以|以上|都)/.test(o)))return;
+  let h=MS.hash("mc|"+K(ch,k));const ix=q.o.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822519)>>>0;const j=h%(i+1);[ix[i],ix[j]]=[ix[j],ix[i]]}
+  const o=q.o,a=q.a;q.o=ix.map(i=>o[i]);q.a=ix.indexOf(a)})}
 /* 老師登入後可看未開放的章節，所以登入、登出時要重新整理清單；回傳清單是否有變 */
-function listChapters(){const was=CHAPTERS.map(c=>c.num).join(),keep=CHAPTERS[cur];CHAPTERS.length=LOCKED.length=0;(MS.C.chapters||[]).forEach(c=>{const d=(window.WB_CHAPTERS||{})[c.ch];if(d&&MS.chapterOpen(c))CHAPTERS.push(d);else LOCKED.push(Object.assign({sym:d&&d.sym},c))});
+function listChapters(){const was=CHAPTERS.map(c=>c.num).join(),keep=CHAPTERS[cur];CHAPTERS.length=LOCKED.length=0;(MS.C.chapters||[]).forEach(c=>{const d=(window.WB_CHAPTERS||{})[c.ch];if(d)mixOpts(d);if(d&&MS.chapterOpen(c))CHAPTERS.push(d);else LOCKED.push(Object.assign({sym:d&&d.sym},c))});
   const m=location.hash.match(/^#ch(\d+)$/),i=CHAPTERS.findIndex(c=>m&&c.num===+m[1]);if(was!==CHAPTERS.map(c=>c.num).join())cur=i>=0?i:Math.max(0,CHAPTERS.indexOf(keep));return was!==CHAPTERS.map(c=>c.num).join()}
 listChapters();
 function boot(){

@@ -107,7 +107,7 @@
     let x = 0;
     if (a.ok) {
       if (a.fresh) x = gain(a.xp || 8, a.why || "答對", { silent: a.silent, capped: a.capped });   // 隨機題：每次都是新題，不記入 aw
-      else if (a.id && !S.aw[a.id]) { S.aw[a.id] = 1; x = gain(a.xp || 8, a.why || "答對") }
+      else if (a.id && !S.aw[a.id]) { S.aw[a.id] = 1; x = gain(a.xp || 8, a.why || "答對"); S.aw[a.id] = Math.max(1, x) }   // 記下實得修為，兩台裝置合併時才補得回來
       else if (S.day.rv < R.reviewCap) { const g = Math.min(R.reviewXp, R.reviewCap - S.day.rv); S.day.rv += g; x = gain(g, "溫故", { silent: true }) }
     }
     emit("answer", Object.assign({ gained: x }, a));
@@ -141,7 +141,7 @@
   }
   function push() {
     clearTimeout(syncT); syncT = null;
-    if (!ONLINE || !S.sid || !H_ || loadedFor !== S.sid || !dirty) return;
+    if (!ONLINE || !S.sid || !H_ || loadedFor !== S.sid || !dirty || pulling) return;   // 合併完成後 pull() 會再呼叫 save()
     const L = lvOf(S.xp).lv, sum = emit("summary", {}).filter(Boolean).reduce((o, x) => Object.assign(o, x), {});
     const sid = S.sid, batch = failed.length ? failed.shift() : { sid, bid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), logs: logQ.splice(0) };
     if (batch.sid !== sid) return push();                                  // 換人登入：丟掉前一位沒送出的批次，不混在一起
@@ -171,13 +171,46 @@
   }
   addEventListener("storage", e => { if (e.key === KEY) adopt() });
   addEventListener("pageshow", adopt);
-  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { push(); stash() } else adopt() });
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { push(); stash() } else { adopt(); pull() } });
   addEventListener("pagehide", stash);
+
+  /* 章節作答紀錄：兩台裝置取聯集，答對過就算答對。放在核心，因為在任何一頁登入都可能合併 */
+  function mergeWb(base, other) {
+    const a = (base.mod || {}).wb, b = (other.mod || {}).wb; if (!a || !b || a === b) return;
+    a.q = a.q || {}; Object.entries(b.q || {}).forEach(([k, r]) => { const m = a.q[k]; if (!m || (r.ok && !m.ok)) a.q[k] = r });
+    a.star = Object.assign({}, b.star, a.star);
+    const pa = (a.prog = a.prog || {}).ch = (a.prog || {}).ch || {}, pb = (b.prog || {}).ch || {};
+    Object.entries(pb).forEach(([n, c]) => {
+      const m = pa[n]; if (!m) { pa[n] = c; return } m.qs = m.qs || {};
+      Object.entries(c.qs || {}).forEach(([k, r]) => { const x = m.qs[k]; if (!x) m.qs[k] = r; else { x.ok = !!(x.ok || r.ok); x.tries = Math.max(x.tries || 0, r.tries || 0) } });
+      m.time = Math.max(m.time || 0, c.time || 0); m.self = Object.assign({}, c.self, m.self); m.rating = m.rating || c.rating || 0;
+      if ((c.changed || 0) > (m.changed || 0) && c.comment) m.comment = c.comment; m.changed = Math.max(m.changed || 0, c.changed || 0);
+    });
+  }
+  /* 換到別台裝置練完再回來：先把雲端較新的紀錄拿回來合併，再繼續上傳，避免舊分頁蓋掉新紀錄 */
+  let pulling = false, lastPull = 0, lastUse = Date.now();
+  function pull() {
+    if (!ONLINE || pulling || !S.sid || !H_ || loadedFor !== S.sid || Date.now() - lastPull < 60000) return;
+    const sid = S.sid; pulling = true;
+    jsonp({ action: "login", cohort: C.id, u: sid, n: S.name, h: H_, set: 0 }, txt => {
+      pulling = false; lastPull = Date.now(); if (S.sid !== sid) return;
+      let r = null; try { r = JSON.parse(txt) } catch (e) { }
+      if (r && r.data) try { const d = JSON.parse(r.data); if ((d.ver || 0) !== (S.ver || 0) || d.xp !== S.xp) { merge(d); store(); dirty = true; emit("sync") } } catch (e) { }
+      if (dirty) save();
+    });
+  }
+  ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { const t = Date.now(); if (t - lastUse > 3e5) pull(); lastUse = t }, { passive: true, capture: true }));
 
   function merge(r) {                                                       // 手機、電腦兩邊都有紀錄時，取修為較高的一份，其他欄位取聯集／較大值
     if (!r || typeof r !== "object" || r.cohort !== C.id) return;
     const base = (r.xp || 0) > S.xp ? Object.assign(blank(), r) : S, other = base === S ? r : S;
-    base.aw = Object.assign({}, other.aw || {}, base.aw || {});
+    /* 只在另一台裝置答對過的題目：把當時拿到的修為補進來（已合併過的不會重複加） */
+    const A = base.aw || {}, add = Object.entries(other.aw || {}).reduce((t, [k, v]) => t + (!A[k] && v > 1 ? v : 0), 0); base.xp = (base.xp || 0) + add;
+    base.aw = Object.assign({}, other.aw || {}, A);
+    const da = base.day, db = other.day;                                    // 今天的紀錄：取日期較新的；同一天取較大值
+    if (db && (!da || db.d > da.d)) base.day = Object.assign({}, db);
+    else if (da && db && da.d === db.d) ["xp", "cap", "loginX", "acts", "rv"].forEach(k => { da[k] = Math.max(da[k] || 0, db[k] || 0) }), da.active = da.active || db.active, da.login = da.login || db.login;
+    mergeWb(base, other);
     base.best = Math.max(base.best || 0, other.best || 0); base.activeDays = Math.max(base.activeDays || 0, other.activeDays || 0);
     if ((other.lastActive || "") > (base.lastActive || "")) { base.lastActive = other.lastActive; base.streak = other.streak }
     base.mod = Object.assign({}, other.mod || {}, base.mod || {});
@@ -206,7 +239,7 @@
     if (C.sidPattern && !(C.teachers || []).map(norm0).includes(sid) && !new RegExp(C.sidPattern).test(sid)) return cb("學號格式不對，請再檢查一次");
     let h = o.h || "";
     if (!h) { const pw = String(o.pw || ""); if (pw.length < 4) return cb("密碼至少 4 個字"); h = await pwHash(sid, pw) }
-    const finish = () => { loadedFor = sid; H_ = h; authSet(sid, h); ensureDay(); dailyLogin(); store(); emit("login", S); refill(); save(true); cb(null) };
+    const finish = () => { loadedFor = sid; lastPull = Date.now(); H_ = h; authSet(sid, h); ensureDay(); dailyLogin(); store(); emit("login", S); refill(); save(true); cb(null) };
 
     if (!ONLINE) {                                                          // 沒設定雲端（開發測試）：改在本機比對
       const reg = readAll()._reg || {}, old = reg[sid];

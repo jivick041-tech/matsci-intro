@@ -11,9 +11,10 @@
 .msbar .hint{color:var(--muted,#5b6875);font-size:.82rem}
 .msbar .tpanel{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px dashed var(--line);padding-top:10px;font-size:.9rem}
 .msbar .back{font-size:.85rem;color:var(--steel);text-decoration:none;font-weight:700}
-.btn{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--ink,#1f2a36);color:#fff}
-.btn.ghost{background:transparent;color:#5b6875;border:1px solid var(--line,#e3ddd0)}
+.btn{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--ink,#1f2a36);color:var(--paper,#fff)}
+.btn.ghost{background:transparent;color:var(--muted,#5b6875);border:1px solid var(--line,#e3ddd0)}
 .btn.sm{padding:4px 10px;font-size:.8rem}
+.ov .btn{background:#1f2a36;color:#fff}.ov .btn.ghost{background:transparent;color:#5b6875;border-color:#e3ddd0}   /* 彈窗固定淺色底，深色模式也用深色按鈕 */
 .ov{position:fixed;inset:0;background:rgba(20,25,30,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
 .dlg{background:#fff;border-radius:14px;padding:22px;width:min(380px,100%);color:#1f2a36}
 .dlg h3{margin:0 0 6px}

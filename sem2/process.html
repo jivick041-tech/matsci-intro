@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>熱處理互動教具｜材料科學與工程導論（下）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/wb.css?v=202612311725">
+<link rel="stylesheet" href="css/msbar.css?v=202612311725">
+<script src="cohorts/active.js?v=202612311725"></script>
+<script src="js/boot.js?v=202612311725"></script>
+<script src="js/core.js?v=202612311725"></script>
+<script src="js/gate.js?v=202612311725"></script>
+<script src="js/ui.js?v=202612311725"></script>
+<script src="js/beast.js?v=202612311725"></script>
+<script src="js/beast-art.js?v=202612311725"></script>
+<script src="js/fetch.js?v=202612311725"></script>
+<script src="js/scroll.js?v=202612311725"></script>
+<script src="js/omen.js?v=202612311725"></script>
+<script src="js/qgen.js?v=202612311725"></script>
+<script src="js/daily.js?v=202612311725"></script>
+<script src="js/encounter.js?v=202612311725"></script>
+<script src="js/wbfig.js?v=202612311725"></script>
+<script src="js/mech.js?v=202612311725"></script>
+<style>
+.tw{max-width:900px;margin:0 auto;padding:32px 20px 72px}
+.tw section{margin-top:40px;scroll-margin-top:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:.92rem;margin:12px 0 8px}
+.ctl input[type=number],.ctl select{font:inherit;padding:3px 8px;border:1px solid var(--line);background:var(--paper);color:inherit;width:6em}.ctl select{width:auto}
+.ctl input[type=range]{width:180px;max-width:100%}
+.out{font-size:.98rem;margin-top:10px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--paper)}.out b{color:var(--accent)}.out.bad{border-color:var(--bad)}.out.bad b{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="tw">
+  <a href="./#ch11" style="color:var(--steel);font-weight:700;text-decoration:none">← 回第 11 章 金屬合金的應用與加工</a>
+  <div class="eyebrow" style="margin-top:14px">Chapter 11 · 互動教具</div><h2>熱處理：動手轉轉看</h2>
+  <p class="lead">選一種鋼、一個直徑、一種淬火液，看圓棒由表面到中心有多硬；再替鋁合金挑時效的溫度與時間。</p>
+  <div class="msbar" id="msbar" style="margin-top:14px"></div>
+  <section id="jom"><div class="stephead"><span class="sn">教具 1</span><h3>淬火圓棒的截面硬度</h3></div>
+    <div class="ctl"><label>鋼種 <select id="js"><option>4340</option><option>4140</option><option>8640</option><option selected>5140</option><option>1040</option></select></label><label>淬火液 <select id="jq"><option>油</option><option>水</option></select></label><label>直徑 <input type="range" id="jd" min="15" max="60" value="38"> <b id="jdv"></b></label><label>中心至少 <input type="number" id="jh" value="42"> HRC</label></div>
+    <div class="figbox" id="jf"></div><div class="out" id="jo"></div>
+    <p class="guide">數值由課本圖的讀值內插，適合比較趨勢；½R 等中間位置為估計值。</p></section>
+  <section id="age"><div class="stephead"><span class="sn">教具 2</span><h3>2014 鋁合金的時效</h3></div>
+    <div class="ctl"><label>溫度 <select id="at"><option value="121">121°C</option><option value="149" selected>149°C</option><option value="204">204°C</option><option value="260">260°C</option></select></label><label>時間 <input type="range" id="ah" min="-2" max="4" step="0.05" value="1"> <b id="ahv"></b></label></div>
+    <div class="ctl"><label>要求抗拉強度 ≥ <input type="number" id="ay" value="425"> MPa</label><label>要求延性 ≥ <input type="number" id="ae" value="12"> %EL</label></div>
+    <div class="figbox" id="af"></div><div class="out" id="ao"></div></section>
+</div>
+<script>
+(function(){
+  "use strict";if(window.SEM2_LOCKED)return;
+  const $=i=>document.getElementById(i),n=i=>+$(i).value||0,M=MECH;let last=0;const use=()=>{if(Date.now()-last>20000&&MS.state.sid){last=Date.now();MS.act(1,"tool")}};
+  function jom(){
+    $("jd").max=$("jq").value==="水"?100:60;const J=M.JOM[$("js").value],Q=M.QB[$("jq").value],d=n("jd"),h=n("jh"),c=M.val(Q.c,d),s=M.val(Q.s,d);$("jdv").textContent=d+" mm";
+    /* 徑向位置 r（0 中心～1 表面）：等效距離由中心到表面平滑變化 */
+    const eq=r=>s+(c-s)*(1-Math.abs(r)**2.2),P=[];for(let i=-20;i<=20;i++)P.push([i/20*d/2,M.val(J,eq(i/20))]);
+    const hc=M.val(J,c),hs=M.val(J,s),R=d/2,ok=hc>=h;
+    $("jf").innerHTML=M.plot({label:"圓棒截面硬度分布",w:580,h:310,x:[-R,R,[[-R,"表面"],[-R/2,"½R"],[0,"中心"],[R/2,"½R"],[R,"表面"]],"徑向位置"],y:[15,65,[20,30,40,50,60],"硬度（HRC）"],cs:[{p:P,c:"lna"}],extra:(X,Y,B)=>(h>15&&h<65?L(B.x0,Y(h),B.x1,Y(h),"lns dash")+T(B.x1-6,Y(h)-5,"要求 "+h,"sm ts","end"):"")+C(X(0),Y(hc),6,"fa")+C(X(-R),Y(hs),6,"fs")+C(X(R),Y(hs),6,"fs")});
+    const pass=Object.keys(M.JOM).filter(k=>M.val(M.JOM[k],c)>=h);
+    $("jo").className="out"+(ok?"":" bad");$("jo").innerHTML=`中心的等效距離約 ${c.toFixed(1)} mm、表面約 ${s.toFixed(1)} mm　→　中心 <b>${hc.toFixed(0)} HRC</b>、表面 ${hs.toFixed(0)} HRC，<b>${ok?"符合要求":"中心不夠硬"}</b>。<br>同樣條件下合格的鋼種：${pass.length?pass.join("、"):"沒有，試試小一點的直徑或改用水淬"}`}
+  const hr=v=>v<1?(v*60<1?(v*3600).toFixed(0)+" s":(v*60).toFixed(v*60<10?1:0)+" min"):v<100?v.toPrecision(2).replace(/\.0$/,"")+" h":Math.round(v).toLocaleString()+" h";
+  function age(){
+    const A=M.AGE[$("at").value],x=n("ah"),ts=M.val(A.ts,x),el=M.val(A.el,x),y=n("ay"),e=n("ae"),E=A.el.map(p=>[p[0],150+p[1]/30*350]);$("ahv").textContent=hr(10**x);
+    const W=[];let a=null;for(let v=-2;v<=4.001;v+=.02){const g=M.val(A.ts,v)>=y&&M.val(A.el,v)>=e;if(g&&a===null)a=v;if((!g||v>3.99)&&a!==null){W.push([a,v]);a=null}}
+    const ok=ts>=y&&el>=e;
+    $("af").innerHTML=M.plot({label:"時效曲線",w:590,h:320,r:52,x:[-2,4,[[-2,"0.01"],[-1,"0.1"],[0,"1"],[1,"10"],[2,"10²"],[3,"10³"],[4,"10⁴"]],"析出處理時間（h，對數刻度）"],y:[150,500,[150,200,250,300,350,400,450,500],"抗拉強度（MPa）"],cs:[{p:A.ts,c:"lna"},{p:E,c:"lns"}],
+      extra:(X,Y,B)=>W.map(w=>`<rect x="${X(w[0])}" y="${B.y1}" width="${Math.max(2,X(w[1])-X(w[0]))}" height="${B.y0-B.y1}" class="fas" style="opacity:.6"/>`).join("")+L(X(x),B.y0,X(x),B.y1,"ln dash")+C(X(x),Y(ts),6,"fa")+C(X(x),Y(150+el/30*350),6,"fs")+[0,5,10,15,20,25,30].map(k=>T(B.x1+6,Y(150+k/30*350)+4,k,"sm ts","start")).join("")+`<text transform="translate(582 ${(B.y0+B.y1)/2}) rotate(90)" text-anchor="middle">%EL</text>`+T(B.x1-8,B.y1+16,"橘線 強度　藍線 延性","sm","end")});
+    $("ao").className="out"+(ok?"":" bad");$("ao").innerHTML=`${$("at").value}°C、${hr(10**x)}：抗拉強度 ≈ <b>${ts.toFixed(0)}</b> MPa、延性 ≈ <b>${el.toFixed(0)}</b> %EL，<b>${ok?"符合要求":"不符合"}</b>。<br>`+(W.length?`這個溫度可行的時間：${W.map(w=>hr(10**w[0])+"～"+hr(10**w[1])).join("，")}`:"這個溫度做不到，換一個溫度試試。")}
+  [[["js","jq","jd","jh"],jom],[["at","ah","ay","ae"],age]].forEach(([I,f])=>{I.forEach(i=>$(i).addEventListener("input",()=>{f();use()}));f()});
+  UI.mountBar("#msbar");UI.start();
+  if(location.hash){const e=document.querySelector(location.hash);if(e)e.scrollIntoView()}
+})();
+</script>
+</body>
+</html>
